@@ -407,13 +407,20 @@ async function painelAnuncios(){
   }catch(e){box.innerHTML='<p class="mu">'+esc(e.message)+'</p>'}
 }
 $('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
-document.addEventListener('af-logado',iniciarCreci);
-pintarCreci();iniciarCreci();<script>
+document.addEventListener('af-logado', iniciarCreci);
+pintarCreci(); 
+iniciarCreci();
+
+</script> <!-- ⚠️ IMPORTANTE: Isso fecha o bloco de script principal do sistema -->
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- INÍCIO: Script de Liberação do Usuário Master             -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
 function verificarAcessoMaster() {
-    // 1. Tenta identificar o e-mail do usuário logado
-    // Ajuste 'usuario_logado' ou 'af_user' conforme o nome que seu sistema usa no localStorage
     let emailUsuario = "";
     
+    // Tenta encontrar o e-mail no localStorage (ajuste as chaves se seu sistema usar outro nome)
     const chavesPossiveis = ['usuario_logado', 'af_user', 'user', 'almafluxo_usuario'];
     for (let chave of chavesPossiveis) {
         const dados = localStorage.getItem(chave);
@@ -428,14 +435,13 @@ function verificarAcessoMaster() {
         }
     }
 
-    // Se o seu sistema usa uma variável global em vez de localStorage, descomente e ajuste a linha abaixo:
-    // if (!emailUsuario && window.usuario) emailUsuario = window.usuario.email.toLowerCase().trim();
-
-    // 2. Verifica se é o usuário Master
+    // Verifica se é o e-mail master
     const isMaster = emailUsuario === "tchelojc@gmail.com";
 
     if (isMaster) {
-        // AÇÃO A: Substitui o formulário de CRECI por uma mensagem de acesso liberado
+        console.log("✅ Modo Master ativado: Barreiras de CRECI removidas.");
+
+        // 1. Substitui a seção de CRECI por uma mensagem de acesso liberado
         const secaoCreci = document.getElementById("secao-creci");
         if (secaoCreci) {
             secaoCreci.innerHTML = `
@@ -449,7 +455,16 @@ function verificarAcessoMaster() {
             `;
         }
 
-        // AÇÃO B: Desbloqueia as etapas 2, 3 e 4 da navegação que porventura estejam desabilitadas
+        // 2. Desbloqueia todos os campos, botões e abas da plataforma
+        const camposBloqueados = document.querySelectorAll("button, input, select, textarea");
+        camposBloqueados.forEach(el => {
+            if (el.disabled && !el.classList.contains('master-exclude')) {
+                el.disabled = false;
+            }
+            el.removeAttribute('disabled');
+        });
+
+        // 3. Força a habilitação dos botões de navegação das etapas (2, 3 e 4)
         const botoesEtapas = document.querySelectorAll('.steps button.st');
         botoesEtapas.forEach(btn => {
             btn.disabled = false;
@@ -457,15 +472,9 @@ function verificarAcessoMaster() {
             btn.style.cursor = "pointer";
             btn.style.pointerEvents = "auto";
         });
-
-        console.log("✅ Modo Master ativado: Barreiras de CRECI removidas e etapas liberadas.");
     }
 }
 
 // Executa a verificação assim que o HTML da página terminar de carregar
 document.addEventListener("DOMContentLoaded", verificarAcessoMaster);
-
-// DICA IMPORTANTE: Se o seu login acontece via AJAX/Fetch sem recarregar a página inteira,
-// você também deve chamar a função 'verificarAcessoMaster();' dentro da função de sucesso do seu login.
-// Exemplo: dentro da sua função 'fazerLogin()' ou 'loginSucesso()', adicione: verificarAcessoMaster();
-</script></body></html>
+</script>
