@@ -86,15 +86,28 @@ body.logado .app{visibility:visible}
 <div class="row"><input id="consulta" placeholder="Ex.: 22290-240, Rua Voluntários da Pátria 100 ou Shopping Rio Sul" autocomplete="off"><button class="btn pr" id="go">Iniciar análise territorial</button></div>
 <div class="err" id="e1" role="alert"></div>
 <div class="row noprint"><button class="btn" id="minhas">Minhas análises salvas</button></div><div id="lista"></div>
-<div class="card" id="creciCard" style="text-align:left"><h2>Seu registro de corretor (CRECI)</h2>
-<div class="mu" id="creciSt">Verificando seu cadastro…</div>
-<div id="creciForm" style="display:none"><p class="mu">Cadastre seu CRECI para liberar a plataforma. A validação confere o número com a carteirinha; depois dela você segue para as próximas etapas.</p>
-<div class="grid"><div><label>Número do CRECI</label><input id="cr_n" inputmode="numeric" placeholder="ex.: 123456"></div>
-<div><label>Estado</label><select id="cr_uf"></select></div>
-<div><label>Tipo</label><select id="cr_t"><option value="F">Pessoa física (F)</option><option value="J">Pessoa jurídica (J)</option></select></div>
-<div><label>Nome como está na carteirinha</label><input id="cr_nome" autocomplete="name"></div></div>
-<div class="row" style="margin-top:10px"><button class="btn pr" id="cr_env">Enviar para validação</button></div></div>
-<div class="err" id="e0" role="alert"></div><div id="adminBox"></div></div>
+<!-- ========================================== -->
+<!-- INÍCIO DA MODIFICAÇÃO: Bloco do CRECI      -->
+<!-- ========================================== -->
+<div class="card" id="secao-creci" style="text-align:left">
+    <h2>Seu registro de corretor (CRECI)</h2>
+    <div class="mu" id="creciSt">Verificando seu cadastro…</div>
+    <div id="creciForm" style="display:none">
+        <p class="mu">Cadastre seu CRECI para liberar a plataforma. A validação confere o número com a carteirinha; depois dela você segue para as próximas etapas.</p>
+        <div class="grid">
+            <div><label>Número do CRECI</label><input id="cr_n" inputmode="numeric" placeholder="ex.: 123456"></div>
+            <div><label>Estado</label><select id="cr_uf"></select></div>
+            <div><label>Tipo</label><select id="cr_t"><option value="F">Pessoa física (F)</option><option value="J">Pessoa jurídica (J)</option></select></div>
+            <div><label>Nome como está na carteirinha</label><input id="cr_nome" autocomplete="name"></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn pr" id="cr_env">Enviar para validação</button></div>
+    </div>
+    <div class="err" id="e0" role="alert"></div>
+    <div id="adminBox"></div>
+</div>
+<!-- ========================================== -->
+<!-- FIM DA MODIFICAÇÃO: Bloco do CRECI         -->
+<!-- ========================================== -->
 <p class="mu">Estimativa de decisão. Não é laudo de avaliação, garantia de retorno nem substitui análise técnica e jurídica.</p></div></section>
 
 <section class="scr" id="s2">
@@ -395,5 +408,64 @@ async function painelAnuncios(){
 }
 $('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
 document.addEventListener('af-logado',iniciarCreci);
-pintarCreci();iniciarCreci();
+pintarCreci();iniciarCreci();<script>
+function verificarAcessoMaster() {
+    // 1. Tenta identificar o e-mail do usuário logado
+    // Ajuste 'usuario_logado' ou 'af_user' conforme o nome que seu sistema usa no localStorage
+    let emailUsuario = "";
+    
+    const chavesPossiveis = ['usuario_logado', 'af_user', 'user', 'almafluxo_usuario'];
+    for (let chave of chavesPossiveis) {
+        const dados = localStorage.getItem(chave);
+        if (dados) {
+            try {
+                const parsed = JSON.parse(dados);
+                if (parsed && parsed.email) {
+                    emailUsuario = parsed.email.toLowerCase().trim();
+                    break;
+                }
+            } catch(e) {}
+        }
+    }
+
+    // Se o seu sistema usa uma variável global em vez de localStorage, descomente e ajuste a linha abaixo:
+    // if (!emailUsuario && window.usuario) emailUsuario = window.usuario.email.toLowerCase().trim();
+
+    // 2. Verifica se é o usuário Master
+    const isMaster = emailUsuario === "tchelojc@gmail.com";
+
+    if (isMaster) {
+        // AÇÃO A: Substitui o formulário de CRECI por uma mensagem de acesso liberado
+        const secaoCreci = document.getElementById("secao-creci");
+        if (secaoCreci) {
+            secaoCreci.innerHTML = `
+                <div style="background: #e6fffa; border: 1px solid #38b2ac; border-radius: 8px; padding: 16px; color: #234e52; text-align: center; margin-bottom: 20px;">
+                    <strong style="font-size: 1.1em;">✅ Acesso Master Liberado</strong><br>
+                    <span style="font-size: 0.95em; margin-top: 8px; display: block;">
+                        Olá! Você está logado como administrador (tchelojc@gmail.com).<br>
+                        Todas as funcionalidades de simulação, análise e relatórios estão liberadas sem a necessidade de validação de CRECI.
+                    </span>
+                </div>
+            `;
+        }
+
+        // AÇÃO B: Desbloqueia as etapas 2, 3 e 4 da navegação que porventura estejam desabilitadas
+        const botoesEtapas = document.querySelectorAll('.steps button.st');
+        botoesEtapas.forEach(btn => {
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+            btn.style.pointerEvents = "auto";
+        });
+
+        console.log("✅ Modo Master ativado: Barreiras de CRECI removidas e etapas liberadas.");
+    }
+}
+
+// Executa a verificação assim que o HTML da página terminar de carregar
+document.addEventListener("DOMContentLoaded", verificarAcessoMaster);
+
+// DICA IMPORTANTE: Se o seu login acontece via AJAX/Fetch sem recarregar a página inteira,
+// você também deve chamar a função 'verificarAcessoMaster();' dentro da função de sucesso do seu login.
+// Exemplo: dentro da sua função 'fazerLogin()' ou 'loginSucesso()', adicione: verificarAcessoMaster();
 </script></body></html>
