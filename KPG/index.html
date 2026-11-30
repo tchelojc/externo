@@ -1250,6 +1250,21 @@
 .gb-note{font-size:.76rem;color:var(--texto-suave);margin-top:.5rem}
 @media(max-width:600px){.gb-line{grid-template-columns:1fr 1fr}.gb-total .v{font-size:1.25rem}}
 </style>
+
+<style id="an-css">
+.an-section{max-width:1100px;margin:0 auto 4rem;padding:2rem 1.5rem}
+.an-section h2{font-size:1.9rem;color:#1a5276;margin-bottom:.4rem}.an-sub{color:var(--texto-suave);margin-bottom:1.2rem}
+.an-tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem}.an-tabs button,.an-tabs a{border:2px solid #1a5276;background:#fff;color:#1a5276;border-radius:999px;padding:.55rem 1.1rem;font:inherit;font-weight:700;cursor:pointer}
+.an-tabs .on{background:#1a5276;color:#fff}.an-tabs a{border-color:var(--dourado)}
+.an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.an-card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--sombra);padding:1.1rem;display:flex;flex-direction:column;gap:.45rem}
+.an-card h3{font-size:1.1rem;color:#1a5276}.an-meta{color:var(--texto-suave);font-size:.9rem}.an-tag{display:inline-block;background:#eaf2f8;color:#1a5276;border-radius:999px;padding:.1rem .7rem;font-size:.78rem;font-weight:700}
+.an-live{background:#fdecea;color:#c0392b}.an-av{background:#f4f9f4;border:1px solid #cfe5cf;border-radius:10px;padding:.5rem .7rem;font-size:.84rem}
+.an-acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}.an-btn{background:var(--dourado);color:#1a1a1a;border:0;border-radius:10px;padding:.55rem 1rem;font:inherit;font-weight:800;cursor:pointer}.an-btn.g{background:#fff;border:2px solid #1a5276;color:#1a5276}
+.an-form{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--sombra);padding:1.3rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+.an-form label{font-size:.8rem;font-weight:700;color:var(--texto-suave);display:block;margin-bottom:.2rem}.an-form input,.an-form select,.an-form textarea{width:100%;border:1px solid var(--border);border-radius:9px;padding:.6rem;font:inherit}
+.an-full{grid-column:1/-1}.an-msg{padding:.7rem 1rem;border-radius:10px;font-weight:700}.an-ok{background:#eafaf1;color:#1e8449}.an-er{background:#fdecea;color:#c0392b}.an-hp{position:absolute;left:-9999px}
+</style>
 </head>
 <body>
 
@@ -1262,6 +1277,8 @@
             <li><a href="#inicio" class="active">Início</a></li>
             <li><a href="#servicos">Serviços</a></li>
             <li><a href="#portfolio">Portfólio</a></li>
+            <li><a href="#anuncios">Terrenos</a></li>
+            <li><a href="/conversa/obras" target="_blank" rel="noopener">Obras ao vivo</a></li>
             <li><a href="#faq">FAQ</a></li>
         </ul>
     </nav>
@@ -1521,6 +1538,32 @@
         </div>
     </section>
 
+        <section class="an-section" id="anuncios">
+        <h2>Terrenos e investidores</h2>
+        <p class="an-sub">Anuncie seu terreno para vender, buscar investidor ou construir. Corretores credenciados (CRECI) avaliam o investimento e as obras podem ser acompanhadas ao vivo.</p>
+        <div class="an-tabs"><button class="on" data-t="ver">Ver anúncios</button><button data-t="criar">Anunciar meu terreno</button><a href="/conversa/obras" target="_blank" rel="noopener">📺 Obras ao vivo</a></div>
+        <div id="anLista" class="an-grid"></div>
+        <form id="anForm" class="an-form" style="display:none" autocomplete="off">
+            <div><label>Seu nome</label><input id="anNome" required maxlength="80"></div>
+            <div><label>WhatsApp (com DDD)</label><input id="anWhats" required inputmode="tel" maxlength="20"></div>
+            <div><label>CEP do terreno</label><input id="anCep" required inputmode="numeric" maxlength="9" placeholder="00000-000"></div>
+            <div><label>Endereço / referência</label><input id="anEnd" maxlength="160"></div>
+            <div><label>Bairro</label><input id="anBairro" maxlength="80"></div>
+            <div><label>Cidade</label><input id="anCidade" required maxlength="80"></div>
+            <div><label>UF</label><input id="anUf" maxlength="2"></div>
+            <div><label>Área do terreno (m²)</label><input id="anArea" type="number" min="10" required></div>
+            <div><label>Preço pedido (R$) — opcional</label><input id="anPreco" type="number" min="0"></div>
+            <div><label>O que você quer fazer?</label><select id="anObj" required><option value="">Escolha</option><option value="vender">Vender o terreno</option><option value="investidor">Buscar investidor para construir</option><option value="construir">Construir (quero um orçamento)</option></select></div>
+            <div class="an-full"><label>Título do anúncio</label><input id="anTit" required maxlength="90" placeholder="ex.: Terreno plano de 600 m² perto do metrô"></div>
+            <div class="an-full"><label>Descrição</label><textarea id="anDesc" rows="3" maxlength="600" placeholder="Situação, documentação, o que o terreno permite..."></textarea></div>
+            <div><label>Foto 1 (link https, opcional)</label><input id="anF1" maxlength="280"></div><div><label>Foto 2 (opcional)</label><input id="anF2" maxlength="280"></div><div><label>Foto 3 (opcional)</label><input id="anF3" maxlength="280"></div>
+            <input class="an-hp" id="anSite" tabindex="-1" aria-hidden="true">
+            <label class="an-full" style="display:flex;gap:.5rem;align-items:flex-start;font-weight:600"><input type="checkbox" id="anAceite" style="width:auto;margin-top:.25rem"><span>Concordo que o título, o bairro, a cidade, a área e o preço sejam exibidos aos investidores. Meu nome, WhatsApp e endereço completo ficam reservados à equipe e aos corretores credenciados.</span></label>
+            <div class="an-full"><button class="an-btn" id="anEnv" type="submit">Enviar anúncio para aprovação</button></div>
+            <div class="an-full" id="anMsg"></div>
+        </form>
+    </section>
+
     <section class="faq-section" id="faq" style="max-width: 800px; margin: 0 auto 4rem; padding: 2rem 1.5rem;">
         <h2 class="section-title">Perguntas Frequentes</h2>
         <details class="faq-item" style="border-bottom: 1px solid var(--border); padding: 1.2rem 0;">
@@ -1674,6 +1717,7 @@
         <div class="footer-links">
             <a href="#servicos">Serviços</a>
             <a href="#portfolio">Portfólio</a>
+            <a href="#anuncios">Terrenos e investidores</a>
             <a href="#faq">FAQ</a>
         </div>
         <span>© 2025 KPG Construções - Todos os direitos reservados</span>
@@ -3180,6 +3224,26 @@ let PR={
     estrutura:{economico:1100,medio:1350,alto:1750},
     cozinhaCompacta:4200,
     banheiroPronto:4800
+  },
+
+  // ➕ VILA DE QUITINETES (térrea, duas fileiras em torno de um pátio) — valores de referência provisórios
+  vila:{
+    estrutura:{economico:1000,medio:1250,alto:1650},   // R$/m² construído (sem lajes intermediárias)
+    alicerceML:420,                                     // R$/m de sapata corrida + baldrame (padrão sem sondagem)
+    pateo:110,                                          // R$/m² de pátio e circulação (concreto/intertravado)
+    infraHid:18000,                                     // reservatório + ramal geral de água e esgoto
+    medidor:1400                                        // entrada e medidor individual por unidade
+  },
+
+  // ➕ GALPÃO (pórtico metálico, cobertura, piso industrial) — valores de referência provisórios
+  galpao:{
+    estrutura:{economico:380,medio:520,alto:720},      // R$/m² coberto (pórtico + terças + telhas)
+    fechamento:{economico:95,medio:130,alto:190},       // R$/m² de parede lateral
+    piso:{economico:125,medio:155,alto:210},            // R$/m² de piso industrial 15 cm
+    sapata:1850,                                        // por sapata isolada padrão (1,20 × 1,20 × 0,50 m)
+    baldrameML:260,                                     // R$/m de viga baldrame 20×40
+    doca:6500, escritorio:2800, vestiario:24000,
+    eletrica:78, ilum:46, incendio:42                   // R$/m²
   }
 };
 const L={
@@ -3189,7 +3253,9 @@ const L={
     casa:['🏠','Casa','Casa nova, do projeto à entrega'],
     reforma:['🔧','Reforma total','Reformar toda a construção'],
     predio:['🏢','Prédio / Multifamiliar','Edifício de apartamentos (estrutura + elevador)'],
-    quitinete:['🚪','Quitinete / Studio','Unidade compacta de até ~35 m²']
+    quitinete:['🚪','Quitinete / Studio','Unidade compacta de até ~35 m²'],
+    vila:['🏘️','Vila de quitinetes','Aglomerado térreo de quitinetes ao redor de um pátio'],
+    galpao:['🏭','Galpão','Pórtico, cobertura, piso industrial, docas e escritório']
   },
   padrao:{economico:'Econômico',medio:'Médio',alto:'Alto padrão'},
   piso:{ceramica:'Cerâmica',porcelanato:'Porcelanato',laminado:'Laminado',vinilico:'Vinílico',cimento:'Cimento queimado'},
@@ -3336,6 +3402,50 @@ function calc(g){
     if(circ>0)
       add(CAT.ele,'Quadro de distribuição — '+circ+' circuitos','vb',1,PR.quadroBase+circ*PR.quadroCirc);
 
+  }else if(g.tipo==='vila'){
+    /* ───────── VILA DE QUITINETES ───────── */
+    const padrao = g.padrao || 'medio';
+    const unid   = Math.max(2, num(g.vilaUnid) || 10);
+    const areaUn = Math.max(15, num(g.vilaArea) || 28);
+    area = areaUn * unid;
+    const fileiras = unid>3 ? 2 : 1, perRow = fileiras===2 ? Math.ceil(unid/2) : unid;
+    const bw = Math.max(3,Math.min(5,areaUn/8.5)), prof = Math.max(5,areaUn/bw), W = perRow*bw;
+    const alicerce = fileiras*(2*W+(perRow+1)*prof);
+    const pateoArea = fileiras===2 ? W*3.5 : W*1.5;
+    add(CAT.civ,'Fundação — sapata corrida (alicerce) e baldrame · padrão sem sondagem: 0,45 × 0,30 m, base a 1,2 m','m',alicerce,PR.vila.alicerceML);
+    add(CAT.civ,'Estrutura, alvenaria e cobertura ('+L.padrao[padrao]+')','m²',area*1.1,PR.vila.estrutura[padrao]);
+    add(CAT.civ,'Pátio, circulação e calçadas','m²',pateoArea,PR.vila.pateo);
+    add(CAT.hid,'Cozinha compacta (bancada + cooktop + coifa + pontos)','un',unid,PR.quitinete.cozinhaCompacta);
+    add(CAT.hid,'Banheiro pronto (louças + metais + box)','un',unid,PR.quitinete.banheiroPronto);
+    add(CAT.hid,'Reservatório e ramal geral de água e esgoto','vb',1,PR.vila.infraHid);
+    const kitAcab = ({ economico:18500, medio:26000, alto:38000 })[padrao] || 26000;
+    add(CAT.acab,'Kit acabamento por unidade — '+L.padrao[padrao]+' (piso, parede, forro, elétrica, esquadrias)','un',unid,kitAcab);
+    add(CAT.ele,'Entrada de energia e medidor individual','un',unid,PR.vila.medidor);
+    tomT += unid * 8; luzT += unid * 3;
+    add(CAT.ele,'Quadro de distribuição — '+(Math.ceil(tomT/8)+Math.ceil(luzT/10))+' circuitos','vb',1,PR.quadroBase+(Math.ceil(tomT/8)+Math.ceil(luzT/10))*PR.quadroCirc);
+
+  }else if(g.tipo==='galpao'){
+    /* ───────── GALPÃO ───────── */
+    const padrao = g.padrao || 'medio';
+    const vao  = Math.max(10, num(g.galVao)  || 24);
+    const comp = Math.max(12, num(g.galComp) || 48);
+    const pe   = Math.max(6,  num(g.galPe)   || 8);
+    const docas= Math.max(0, Math.round(num(g.galDocas==null?2:g.galDocas)));
+    const esc  = Math.max(0, num(g.galEscr==null?30:g.galEscr));
+    area = vao*comp;
+    const nx = Math.round(comp/6)+1;
+    add(CAT.civ,'Fundação — sapatas isoladas · padrão sem sondagem: 1,20 × 1,20 × 0,50 m, base a 1,5 m','un',nx*2,PR.galpao.sapata);
+    add(CAT.civ,'Vigas baldrame 20×40 (travamento das sapatas)','m',2*comp+nx*vao,PR.galpao.baldrameML);
+    add(CAT.civ,'Estrutura em pórtico, terças e cobertura ('+L.padrao[padrao]+')','m²',area,PR.galpao.estrutura[padrao]);
+    add(CAT.civ,'Fechamento lateral (painel e alvenaria até 1,2 m)','m²',2*(vao+comp)*pe,PR.galpao.fechamento[padrao]);
+    add(CAT.civ,'Piso industrial (15 cm sobre sub-base compactada)','m²',area,PR.galpao.piso[padrao]);
+    if(docas) add(CAT.esq,'Portão de doca (enrolar ou seccional)','un',docas,PR.galpao.doca);
+    if(esc)   add(CAT.civ,'Escritório (alvenaria, laje e esquadrias)','m²',esc,PR.galpao.escritorio);
+    add(CAT.hid,'Vestiário e banheiros (louças e instalações)','vb',1,PR.galpao.vestiario);
+    add(CAT.ele,'Elétrica industrial e quadros','m²',area,PR.galpao.eletrica);
+    add(CAT.ele,'Iluminação (LED high bay)','m²',area,PR.galpao.ilum);
+    add(CAT.civ,'Prevenção e combate a incêndio (extintores, hidrantes e sinalização)','m²',area,PR.galpao.incendio);
+
   }else{
     /* ───────── CASA / CHALÉ / REFORMA ───────── */
     if(g.tipo==='reforma'){const a=Math.max(0,num(g.reforma.area));add(CAT.ref,'Reforma geral — '+L.estado[g.reforma.estado],'m²',a,PR.reforma[g.reforma.estado]);if(g.reforma.demol)add(CAT.ref,'Demolição, retirada de entulho e proteção','m²',a,PR.reforma.demol);area=a}
@@ -3375,6 +3485,8 @@ function calc(g){
   else if(g.tipo==='reforma')    prazo=Math.round(20+num(g.reforma.area)*1+(g.reforma.demol?7:0));
   else if(g.tipo==='predio')     prazo=Math.round(90+(num(g.predioPav)||4)*30+(num(g.predioApPorPav)||4)*8);
   else if(g.tipo==='quitinete')  prazo=Math.round(45+(num(g.quitUnid)||10)*6+(num(g.quitArea)||28)*1.5);
+  else if(g.tipo==='vila')       prazo=Math.round(60+(num(g.vilaUnid)||10)*5+(num(g.vilaArea)||28)*1);
+  else if(g.tipo==='galpao')     prazo=Math.round(75+(num(g.galVao)||24)*(num(g.galComp)||48)*0.04);
   else                           prazo=Math.round(45+area*1.5);
 
   Object.keys(porCom).forEach(i=>porCom[i]=porCom[i]*k*(1+PR.reserva));
@@ -3383,7 +3495,7 @@ function calc(g){
 
 /* ===== interface ===== */
 const STEPS=['Obra','Medidas','Cômodos','Orçamento','Seus dados'];
-function stepsFor(){return G.tipo==='muro'?[1,2,4,5]:[1,2,3,4,5]}
+function stepsFor(){return ['muro','vila','galpao'].includes(G.tipo)?[1,2,4,5]:[1,2,3,4,5]}
 function head(){
   const ss=stepsFor();
   return `<div class="gb-steps">${ss.map((s,i)=>`<div class="gb-step ${G.passo===s?'on':ss.indexOf(G.passo)>i?'ok':''}">${i+1}. ${STEPS[s-1]}</div>`).join('')}</div>`;
@@ -3435,6 +3547,26 @@ function vBase(){
       </div>
       <div class="gb-warn">Opcional: no próximo passo você pode detalhar cômodos (cozinha, banheiro, sala). Sem detalhamento, aplicamos kit fechado de acabamento por unidade.</div>`;
 
+  }else if(G.tipo==='vila'){
+    b=`<div class="gb-grid">
+        ${fld('Padrão de acabamento',sel('padrao',L.padrao,G.padrao))}
+        ${fld('Pé-direito (m)',numIn('pe',G.pe,'0.1'))}
+        ${fld('Nº de quitinetes',numIn('vilaUnid',G.vilaUnid||10,'1'))}
+        ${fld('Área por quitinete (m²)',numIn('vilaArea',G.vilaArea||28,'1'))}
+      </div>
+      <div class="gb-warn">As quitinetes ficam em duas fileiras de frente para um pátio. A fundação adotada é sapata corrida padrão (0,45 × 0,30 m, base a 1,2 m) até haver sondagem do solo.</div>`;
+
+  }else if(G.tipo==='galpao'){
+    b=`<div class="gb-grid">
+        ${fld('Padrão',sel('padrao',L.padrao,G.padrao))}
+        ${fld('Vão livre (m)',numIn('galVao',G.galVao||24,'1'))}
+        ${fld('Comprimento (m)',numIn('galComp',G.galComp||48,'1'))}
+        ${fld('Pé-direito (m)',numIn('galPe',G.galPe||8,'0.5'))}
+        ${fld('Portões de doca',numIn('galDocas',G.galDocas==null?2:G.galDocas,'1'))}
+        ${fld('Escritório (m²)',numIn('galEscr',G.galEscr==null?30:G.galEscr,'1'))}
+      </div>
+      <div class="gb-warn">Fundação adotada: sapatas isoladas padrão de 1,20 × 1,20 × 0,50 m, base a 1,5 m, a cada 6 m, até haver sondagem do solo e projeto estrutural.</div>`;
+
   }else{
     /* casa / chalé / reforma — inalterado */
     b=`<div class="gb-grid">
@@ -3449,11 +3581,15 @@ function vBase(){
       </div>`;
   }
 
-  const passo = G.tipo==='muro' ? 4 : 3;
+  const passo = ['muro','vila','galpao'].includes(G.tipo) ? 4 : 3;
   return `<div class="gb-card">
       <h3>${L.tipo[G.tipo][0]} ${L.tipo[G.tipo][1]} — medidas básicas</h3>
       <p class="gb-sub">${G.tipo==='muro'
         ? 'Informe as medidas do muro.'
+        : G.tipo==='vila'
+          ? 'Defina padrão, quantidade e área de cada quitinete da vila.'
+          : G.tipo==='galpao'
+            ? 'Defina o vão, o comprimento, o pé-direito, as docas e o escritório.'
         : G.tipo==='predio'
           ? 'Defina padrão, pavimentos e unidades. O apartamento-tipo é montado no próximo passo.'
           : G.tipo==='quitinete'
@@ -3488,9 +3624,10 @@ function vResumo(){
   const c=calc(G),mx=Math.max(1,...Object.values(c.porDisc));
   return `<div class="gb-card"><h3>Seu orçamento guiado</h3><p class="gb-sub">${L.tipo[G.tipo][1]} · ${N1(c.area)} m² · obra fechada (mão de obra, material, administração e reserva incluídos)</p>
   <div class="gb-big">${R$(c.total)}</div><div class="gb-note">Faixa provável: ${R$(c.min)} a ${R$(c.max)} · Prazo estimado: ${c.prazo} dias</div>
+  <div class="gb-note">Composição: custo direto de referência ${R$(c.subtotal)} · administração (BDI) ${R$(c.bdi)} · reserva técnica ${R$(c.reserva)}. A referência vem da tabela KPG e o acréscimo comercial aparece separado.</div>
   <div style="margin-top:1rem">${Object.keys(c.porDisc).map(k=>`<div style="display:flex;justify-content:space-between;font-size:.85rem"><span>${E(k)}</span><b>${R$(c.porDisc[k])}</b></div><div class="gb-barbg"><div class="gb-bar" style="width:${Math.max(2,c.porDisc[k]/mx*100)}%"></div></div>`).join('')}</div></div>
-  ${G.comodos.length?`<div class="gb-card"><h3>Por cômodo</h3><table class="gb-tb"><tr><th>Cômodo</th><th class="n">m²</th><th class="n">Tomadas</th><th class="n">Janelas</th><th class="n">Portas</th><th class="n">Ar</th><th class="n">Valor</th></tr>${G.comodos.map(r=>`<tr><td>${E(r.nome)}</td><td class="n">${N1(r.w*r.h)}</td><td class="n">${r.tom}</td><td class="n">${r.janelas.reduce((a,x)=>a+x.q,0)}</td><td class="n">${r.portas.reduce((a,x)=>a+x.q,0)}</td><td class="n">${r.ar.reduce((a,x)=>a+x.q,0)}</td><td class="n"><b>${R$(c.porCom[r.id]||0)}</b></td></tr>`).join('')}<tr><td>Obra geral (estrutura, cobertura, energia e quadro)</td><td class="n" colspan="5"></td><td class="n"><b>${R$(c.total-Object.values(c.porCom).reduce((a,b)=>a+b,0))}</b></td></tr></table></div>`:''}
-  <div class="gb-warn">Valor de referência para validar o seu projeto. O orçamento final é fechado após visita técnica e projeto executivo.</div>${nav(G.tipo==='muro'?2:3,5,'Enviar para a KPG')}`;
+  ${(G.comodos.length&&!['vila','galpao'].includes(G.tipo))?`<div class="gb-card"><h3>Por cômodo</h3><table class="gb-tb"><tr><th>Cômodo</th><th class="n">m²</th><th class="n">Tomadas</th><th class="n">Janelas</th><th class="n">Portas</th><th class="n">Ar</th><th class="n">Valor</th></tr>${G.comodos.map(r=>`<tr><td>${E(r.nome)}</td><td class="n">${N1(r.w*r.h)}</td><td class="n">${r.tom}</td><td class="n">${r.janelas.reduce((a,x)=>a+x.q,0)}</td><td class="n">${r.portas.reduce((a,x)=>a+x.q,0)}</td><td class="n">${r.ar.reduce((a,x)=>a+x.q,0)}</td><td class="n"><b>${R$(c.porCom[r.id]||0)}</b></td></tr>`).join('')}<tr><td>Obra geral (estrutura, cobertura, energia e quadro)</td><td class="n" colspan="5"></td><td class="n"><b>${R$(c.total-Object.values(c.porCom).reduce((a,b)=>a+b,0))}</b></td></tr></table></div>`:''}
+  <div class="gb-warn">Valor de referência para validar o seu projeto. O orçamento final é fechado após visita técnica e projeto executivo.</div>${nav(['muro','vila','galpao'].includes(G.tipo)?2:3,5,'Enviar para a KPG')}`;
 }
 function vEnvio(){
   const c=calc(G);
@@ -3518,11 +3655,33 @@ function upd(){
 function setPath(p,v){const k=p.split('.');let o=G;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
 
 /* ===== envio ===== */
+function unidadeLayout(areaUn,bw){
+  const h=Math.max(5,areaUn/bw),bh=Math.max(1.9,Math.min(2.3,h*.25)),bt=Math.max(1.5,Math.min(1.9,bw*.5)),r=v=>Math.round(v*100)/100;
+  return {w:r(bw),h:r(h),ambientes:[{id:'cz',nome:'Cozinha',tipo:'cozinha',x:0,y:0,w:r(bw-bt),h:r(bh)},{id:'bn',nome:'Banheiro',tipo:'banheiro',x:r(bw-bt),y:0,w:r(bt),h:r(bh)},{id:'sq',nome:'Sala / quarto',tipo:'quarto',x:0,y:r(bh),w:r(bw),h:r(h-bh)}],sacada:{x:0,y:r(h),w:r(bw),h:1.2},porta:{x:.25,y:0,w:.85},janela:{x:r(bw*.12),y:r(h),w:r(bw*.76)}};
+}
+function descritores(g){
+  const num_=v=>Number(v)||0,hojeISO=new Date().toISOString().slice(0,10),out={referencia:{fonte:'Tabela de referência KPG (PR) — conferir origem e data',data:hojeISO,nota:'O custo de referência e o acréscimo comercial (BDI e reserva) são apresentados separados.'}};
+  const vilaDe=(unid,areaUn,prod)=>{const fil=unid>3?2:1,per=fil===2?Math.ceil(unid/2):unid,bw=Math.max(3,Math.min(5,areaUn/8.5));return {tipologia:'vila',andares:1,porAndar:per,fileiras:fil,unidades:unid,areaUn:areaUn,pe:g.pe||2.8,terreo:'unidades',produto:prod,pateo:3.5,recuos:{f:5,l:1.5,t:2.5},unidade:unidadeLayout(areaUn,bw)}};
+  if(g.tipo==='vila')out.predio=vilaDe(Math.max(2,num_(g.vilaUnid)||10),Math.max(15,num_(g.vilaArea)||28),'Vila de quitinetes');
+  else if(g.tipo==='quitinete')out.predio=vilaDe(Math.max(1,num_(g.quitUnid)||10),Math.max(10,num_(g.quitArea)||28),'Quitinete / Studio');
+  else if(g.tipo==='predio'){const pav=Math.max(1,num_(g.predioPav)||4),ap=Math.max(1,num_(g.predioApPorPav)||4),areaAp=g.comodos.reduce((a,c)=>a+c.w*c.h,0)||45,bw=Math.max(3,Math.min(5,areaAp/8.5));
+    out.predio={tipologia:'predio',andares:pav,porAndar:Math.min(12,ap),unidades:pav*ap,areaUn:areaAp,pe:g.pe||2.8,terreo:'unidades',produto:'Prédio / Multifamiliar',recuos:{f:5,l:1.5,t:2.5},unidade:unidadeLayout(areaAp,bw)}}
+  else if(g.tipo==='galpao'){const vao=Math.max(10,num_(g.galVao)||24),comp=Math.max(12,num_(g.galComp)||48);out.galpao={vao:vao,comprimento:comp,pe:Math.max(6,num_(g.galPe)||8),modulo:6,docas:Math.max(0,Math.round(num_(g.galDocas==null?2:g.galDocas))),area:vao*comp,escritorio:{w:6,d:5},recuos:{f:8,l:3,t:3},produto:'Galpão'}}
+  return out;
+}
+function comodosDe(g){
+  const mk=(id,tipo,nome,w,h,hid,tom,luz)=>({id,tipo,nome,w:Math.round(w*100)/100,h:Math.round(h*100)/100,piso:'ceramica',parede:'pintura',forro:'laje',hid,tomadas:tom,luz,aparelhos:[],janelas:[{tipo:'aluminio',w:1.2,h:1,q:1}],portas:[{tipo:'madeira',q:1}],ar:[],vent:[]});
+  if(g.tipo==='galpao'){const vao=Math.max(10,Number(g.galVao)||24),comp=Math.max(12,Number(g.galComp)||48);return [mk('g1','garagem','Galpão · área útil',vao,Math.max(6,comp-6),'outro',12,8),mk('g2','sala','Escritório',6,5,'outro',8,3),mk('g3','banheiro','Vestiário e banheiros',3,5,'banheiro',2,2)]}
+  const areaUn=Math.max(15,Number(g.vilaArea)||28),U=unidadeLayout(areaUn,Math.max(3,Math.min(5,areaUn/8.5))),n=Math.min(8,Math.max(2,Number(g.vilaUnid)||10)),o=[];
+  for(let k=1;k<=n;k++)U.ambientes.forEach(a=>o.push(mk('u'+k+a.id,a.tipo,'Quitinete '+String(k).padStart(2,'0')+' · '+a.nome,a.w,a.h,a.tipo==='banheiro'?'banheiro':a.tipo==='cozinha'?'cozinha':'outro',a.tipo==='banheiro'?1:6,a.tipo==='quarto'?2:1)));
+  return o;
+}
 function payload(){
   const c=calc(G);const hoje=new Date();const pad=n=>String(n).padStart(2,'0');
   if(!G.enviado)G.enviado=null;const id=(G._id)||(G._id='KPG-'+hoje.getFullYear()+pad(hoje.getMonth()+1)+pad(hoje.getDate())+'-'+uid().toUpperCase().slice(0,4));
   return {formato:'kpg-orcamento-guiado',v:1,id,criadoEm:hoje.toISOString(),origem:(CFG().ORIGEM||'kpgconstrucoes'),cliente:G.cliente,tipo:G.tipo,padrao:G.padrao,offgrid:G.offgrid,pe:G.pe,muro:G.tipo==='muro'?G.muro:null,reforma:G.tipo==='reforma'?G.reforma:null,
-    comodos:G.comodos.map(r=>({id:r.id,tipo:r.tipo,nome:r.nome,w:r.w,h:r.h,piso:r.piso,parede:r.parede,forro:r.forro,hid:r.hid,tomadas:r.tom,luz:r.luz,aparelhos:r.itens,janelas:r.janelas,portas:r.portas,ar:r.ar,vent:r.vent})),
+    ...descritores(G),
+    comodos:(['vila','galpao'].includes(G.tipo)?comodosDe(G):G.comodos).map(r=>(r.tomadas!==undefined?r:{id:r.id,tipo:r.tipo,nome:r.nome,w:r.w,h:r.h,piso:r.piso,parede:r.parede,forro:r.forro,hid:r.hid,tomadas:r.tom,luz:r.luz,aparelhos:r.itens,janelas:r.janelas,portas:r.portas,ar:r.ar,vent:r.vent})),
     itens:c.itens,totais:{subtotal:c.subtotal,bdi:c.bdi,reserva:c.reserva,total:c.total,min:c.min,max:c.max,prazo:c.prazo,area:c.area,porDisciplina:c.porDisc,porComodo:c.porCom},
     precosBase:PR};
 }
@@ -3598,6 +3757,39 @@ render();
 window.GB={calc:()=>calc(G),estado:()=>G,precos:()=>PR};
 })();
 
+</script>
+
+<script id="an-js">
+(function(){
+const API=(location.hostname.endsWith('almafluxo.uk')?'':'https://almafluxo.uk')+'/api/anuncios/';
+const $=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),N=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const OBJ={vender:'Vender o terreno',investidor:'Procura investidor',construir:'Quer construir'};
+async function post(r,b){const x=await fetch(API+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await x.json().catch(()=>({}));if(!x.ok||!d.ok)throw new Error(d.error||'Falha ao enviar ('+x.status+')');return d}
+async function lista(){
+  const box=$('anLista');box.innerHTML='<p class="an-sub">Carregando…</p>';
+  try{const x=await fetch(API+'lista'),d=await x.json();if(!d.ok)throw 0;
+    box.innerHTML=d.anuncios.length?d.anuncios.map(a=>`<article class="an-card" data-id="${E(a.id)}"><div><span class="an-tag">${E(OBJ[a.objetivo]||'')}</span>${a.obra&&a.obra.video?' <a class="an-tag an-live" href="/conversa/obras" target="_blank" rel="noopener">● obra ao vivo</a>':''}</div>
+      <h3>${E(a.titulo)}</h3><div class="an-meta">${E([a.bairro,a.cidade].filter(Boolean).join(', '))} · CEP ${E(a.cep5)}-… · ${N(a.area)} m²${a.preco?' · pedido '+R(a.preco):''}</div><p>${E(a.descricao)}</p>
+      ${(a.avaliacoes||[]).map(v=>`<div class="an-av"><b>${E(v.corretor)}</b><br>${E(v.produto)} · capital ${R(v.investimento)} · retorno líquido ${((+v.yield_liquido||0)*100).toFixed(1)}% ao ano · risco ${E(v.risco||'—')}<br><span class="an-meta">${E(v.aviso)}</span></div>`).join('')}
+      <div class="an-acts"><button class="an-btn" data-i="${E(a.id)}">Tenho interesse</button><a class="an-btn g" href="/corretora?anuncio=${E(a.id)}" target="_blank" rel="noopener">Sou corretor: avaliar</a></div><div class="an-int" style="display:none"></div></article>`).join(''):'<p class="an-sub">Ainda não há anúncios aprovados. Seja o primeiro a anunciar.</p>';
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>interesse(b.closest('.an-card'),b.dataset.i));
+  }catch(e){box.innerHTML='<p class="an-sub">Não foi possível carregar os anúncios agora.</p>'}
+}
+function interesse(card,id){
+  const w=card.querySelector('.an-int');w.style.display='block';
+  w.innerHTML='<div class="an-form" style="box-shadow:none;margin-top:.5rem"><div><label>Seu nome</label><input class="i-n" maxlength="80"></div><div><label>WhatsApp (com DDD)</label><input class="i-w" inputmode="tel"></div><div class="an-full"><label>Mensagem (opcional)</label><input class="i-m" maxlength="300"></div><div class="an-full"><button class="an-btn i-e">Enviar meu interesse</button></div><div class="an-full i-r"></div></div>';
+  w.querySelector('.i-e').onclick=async()=>{const r=w.querySelector('.i-r');r.innerHTML='';try{await post('interesse',{id,nome:w.querySelector('.i-n').value,whats:w.querySelector('.i-w').value,mensagem:w.querySelector('.i-m').value});r.innerHTML='<div class="an-msg an-ok">Recebemos seu interesse. A KPG fala com você pelo WhatsApp e um corretor credenciado avalia o investimento.</div>'}catch(e){r.innerHTML='<div class="an-msg an-er">'+E(e.message)+'</div>'}}
+}
+document.querySelectorAll('.an-tabs [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.an-tabs [data-t]').forEach(x=>x.classList.toggle('on',x===b));const c=b.dataset.t==='criar';$('anForm').style.display=c?'grid':'none';$('anLista').style.display=c?'none':'grid';if(!c)lista()});
+$('anCep').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v});
+$('anCep').addEventListener('blur',async()=>{const c=$('anCep').value.replace(/\D/g,'');if(c.length!==8)return;try{const x=await fetch('https://viacep.com.br/ws/'+c+'/json/'),d=await x.json();if(d&&!d.erro){if(!$('anBairro').value)$('anBairro').value=d.bairro||'';if(!$('anCidade').value)$('anCidade').value=d.localidade||'';if(!$('anUf').value)$('anUf').value=d.uf||'';if(!$('anEnd').value)$('anEnd').value=d.logradouro||''}}catch(e){}});
+$('anForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('anMsg');m.innerHTML='';$('anEnv').disabled=true;
+  try{const d=await post('criar',{nome:$('anNome').value,whats:$('anWhats').value,cep:$('anCep').value,endereco:$('anEnd').value,bairro:$('anBairro').value,cidade:$('anCidade').value,uf:$('anUf').value,area:$('anArea').value,preco:$('anPreco').value,objetivo:$('anObj').value,titulo:$('anTit').value,descricao:$('anDesc').value,fotos:[$('anF1').value,$('anF2').value,$('anF3').value].filter(Boolean),aceite:$('anAceite').checked,site:$('anSite').value});
+    m.innerHTML='<div class="an-msg an-ok">'+E(d.mensagem||'Anúncio recebido.')+' Código: '+E(d.id)+'</div>';$('anForm').reset()}
+  catch(e){m.innerHTML='<div class="an-msg an-er">'+E(e.message)+'</div>'}finally{$('anEnv').disabled=false}});
+lista();
+})();
 </script>
 </body>
 </html>
