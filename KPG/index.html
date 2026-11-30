@@ -1278,6 +1278,7 @@
             <li><a href="#servicos">Serviços</a></li>
             <li><a href="#portfolio">Portfólio</a></li>
             <li><a href="#anuncios">Terrenos</a></li>
+            <li><a href="#obras-invest">Investir em obras</a></li>
             <li><a href="/conversa/obras" target="_blank" rel="noopener">Obras ao vivo</a></li>
             <li><a href="#faq">FAQ</a></li>
         </ul>
@@ -1564,6 +1565,20 @@
         </form>
     </section>
 
+
+<style id="ob-css">
+.ob-bar{background:#e5ebf1;border-radius:99px;height:12px;overflow:hidden}.ob-bar i{display:block;height:100%;border-radius:99px;background:#e67e22}.ob-bar.ok i{background:#27ae60}
+.ob-num{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center;font-size:.8rem;color:var(--texto-suave)}.ob-num b{display:block;font-size:1.02rem;color:#1a5276}
+.ob-grp{margin:1.6rem 0 .7rem;font-size:1.25rem;color:#1a5276}.ob-aviso{font-size:.78rem;color:var(--texto-suave);margin-top:1rem}
+</style>
+
+    <section class="an-section" id="obras-invest">
+        <h2>Obras para investir</h2>
+        <p class="an-sub">Cada obra tem um valor total a arrecadar. O investimento é feito em <b>tokens ALMA</b> e fica em contrato aberto até a meta fechar; só então a obra começa, conforme o contrato. O retorno vem após o término (venda) ou por locação, conforme cada obra.</p>
+        <div id="obLista"><p class="an-sub">Carregando obras…</p></div>
+        <p class="ob-aviso">Investir envolve risco. Os retornos mostrados são estimativas e não garantem resultado. Leia o contrato de cada obra antes de aportar.</p>
+    </section>
+
     <section class="faq-section" id="faq" style="max-width: 800px; margin: 0 auto 4rem; padding: 2rem 1.5rem;">
         <h2 class="section-title">Perguntas Frequentes</h2>
         <details class="faq-item" style="border-bottom: 1px solid var(--border); padding: 1.2rem 0;">
@@ -1718,6 +1733,7 @@
             <a href="#servicos">Serviços</a>
             <a href="#portfolio">Portfólio</a>
             <a href="#anuncios">Terrenos e investidores</a>
+            <a href="#obras-invest">Obras para investir</a>
             <a href="#faq">FAQ</a>
         </div>
         <span>© 2025 KPG Construções - Todos os direitos reservados</span>
@@ -3789,6 +3805,32 @@ $('anForm').addEventListener('submit',async ev=>{ev.preventDefault();const m=$('
     m.innerHTML='<div class="an-msg an-ok">'+E(d.mensagem||'Anúncio recebido.')+' Código: '+E(d.id)+'</div>';$('anForm').reset()}
   catch(e){m.innerHTML='<div class="an-msg an-er">'+E(e.message)+'</div>'}finally{$('anEnv').disabled=false}});
 lista();
+})();
+</script>
+
+<script id="ob-js">
+(function(){
+const API=(location.hostname.endsWith('almafluxo.uk')?'':'https://almafluxo.uk')+'/api/obras/publico';
+const WPP='5521964700935';
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+function card(o){const ok=!!o.fechado,p=Math.max(0,Math.min(100,+o.pct||0));
+ const msg='Olá! Tenho interesse em investir na obra "'+o.nome+'" (código '+o.id+') do site da KPG.';
+ return `<article class="an-card"><div><span class="an-tag">${E(o.tipo||'Obra')}</span> <span class="an-tag" style="background:${ok?'#eafaf1;color:#1e8449':'#fef5e7;color:#b9770e'}">${ok?'Investimento arrecadado':'Captando investimento'}</span></div>
+ <h3>${E(o.nome)}</h3><div class="an-meta">📍 ${E([o.bairro,o.cidade].filter(Boolean).join(', ')||'Local a confirmar')}${o.uf?'/'+E(o.uf):''}</div>
+ <div class="ob-bar ${ok?'ok':''}"><i style="width:${p}%"></i></div>
+ <div class="ob-num"><div><b>${R(o.meta)}</b>valor total</div><div><b>${R(o.arrecadado)}</b>arrecadado</div><div><b>${ok?'Fechado':R(o.falta)}</b>${ok?'meta atingida':'falta'}</div></div>
+ <div class="an-meta">Retorno: ${o.retorno==='locacao'?'por locação':'após o término, com a venda'}${o.rentab?' · estimativa '+E(o.rentab):''}${o.prazo?'<br>Prazo: '+E(o.prazo):''}</div>
+ ${ok&&o.etapa?`<div class="an-av">🏗️ Obra em andamento: <b>${E(o.etapa)}</b> (~${+o.avanco||0}% do avanço estimado)</div>`:''}
+ ${o.corretor?`<div class="an-meta">Corretor responsável: ${E(o.corretor.nome)} · ${E(o.corretor.creci)}</div>`:''}
+ <div class="an-acts">${ok?'':`<a class="an-btn" target="_blank" rel="noopener" href="https://wa.me/${WPP}?text=${encodeURIComponent(msg)}">Quero investir</a>`}</div></article>`}
+async function carregar(){const box=document.getElementById('obLista');
+ try{const r=await fetch(API),d=await r.json();if(!r.ok||!d.ok)throw 0;const a=(d.obras||[]),ab=a.filter(o=>!o.fechado),fe=a.filter(o=>o.fechado);
+  if(!a.length){box.innerHTML='<p class="an-sub">Ainda não há obras abertas para investimento. Volte em breve.</p>';return}
+  box.innerHTML=`<h3 class="ob-grp">⏳ Captando investimento (${ab.length})</h3><div class="an-grid">${ab.map(card).join('')||'<p class="an-sub">Nenhuma obra captando agora.</p>'}</div>
+  <h3 class="ob-grp">✅ Investimento já arrecadado (${fe.length})</h3><div class="an-grid">${fe.map(card).join('')||'<p class="an-sub">Nenhuma obra com meta fechada ainda.</p>'}</div>`}
+ catch(e){box.innerHTML='<p class="an-sub">As obras para investir aparecem aqui em breve.</p>'}}
+carregar();
 })();
 </script>
 </body>
