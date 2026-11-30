@@ -133,7 +133,7 @@ body.logado .app{visibility:visible}
 
 <section class="scr" id="s4"><div class="card"><h2 id="rt"></h2><div id="rb"></div></div>
 <div class="card"><h2>Metodologia e limites</h2><p id="met" class="mu"></p><p class="mu" id="avs"></p></div>
-<div class="row noprint"><input id="titulo" placeholder="Título para salvar" style="max-width:320px"><button class="btn pr" id="salvar">Salvar análise</button><button class="btn" id="imp">Imprimir / PDF</button><button class="btn" id="json">Exportar JSON</button><button class="btn pr" id="proj">Enviar ao Projetar</button><button class="btn" id="projJson">Baixar projeto (.json)</button><button class="btn" data-back="2">Ajustar dados</button></div><div class="err" id="e4" role="alert"></div></section>
+<div class="row noprint"><input id="titulo" placeholder="Título para salvar" style="max-width:320px"><button class="btn pr" id="salvar">Salvar análise</button><button class="btn" id="imp">Imprimir / PDF</button><button class="btn" id="json">Exportar JSON</button><button class="btn pr" id="proj">Enviar ao Projetar</button><button class="btn" id="pubav" style="display:none">Publicar avaliação no anúncio</button><button class="btn" id="projJson">Baixar projeto (.json)</button><button class="btn" data-back="2">Ajustar dados</button></div><div class="err" id="e4" role="alert"></div></section>
 </div>
 <script>
 const $=id=>document.getElementById(id),B=location.hostname.endsWith('almafluxo.uk')?location.origin:'https://almafluxo.uk',API=(window.ALMA_API||B)+'/api/imobiliaria/';
@@ -242,8 +242,8 @@ async function apiKPG(action, corpo){
   return j;
 }
 
-async function api(rota,corpo){const s=sess();if(!s.email||!s.sessionToken)throw new Error('Entre na sua conta ALMAFLUXO e abra esta página pelo portal.');
- let r;try{r=await fetch(API+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...corpo,email:s.email,sessionToken:s.sessionToken})})}catch(e){throw new Error('Sem conexão com o Worker. Verifique a internet e tente de novo.')}
+async function api(rota,corpo,base){const s=sess();if(!s.email||!s.sessionToken)throw new Error('Entre na sua conta ALMAFLUXO e abra esta página pelo portal.');
+ let r;try{r=await fetch((base||API)+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...corpo,email:s.email,sessionToken:s.sessionToken})})}catch(e){throw new Error('Sem conexão com o Worker. Verifique a internet e tente de novo.')}
  const d=await r.json().catch(()=>({}));if(r.status===401){try{localStorage.removeItem('almafluxo_usuario')}catch(e){}setTimeout(()=>location.reload(),1500);throw new Error('Sessão expirada. Entre novamente.')}if(r.status===403&&d.creci!==undefined){S.creci=d.creci;pintarCreci()}if(!r.ok||!d.ok)throw new Error(d.error||'Falha ao processar ('+r.status+')');return d}
 function show(n){S.max=Math.max(S.max,n);document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id==='s'+n));
  document.querySelectorAll('.st').forEach(b=>{const k=+b.dataset.s;b.classList.toggle('on',k===n);b.disabled=k>S.max});scrollTo(0,0)}
@@ -343,9 +343,10 @@ S.creci='carregando';
 function pintarCreci(){
   const st=S.creci,box=$('creciSt'),form=$('creciForm'),c=S.creciDados;
   const R={ativo:['#4cc38a','CRECI validado. Você está liberado para as próximas etapas.'],pendente:['#e0a526','CRECI enviado e em validação. Assim que for conferido você será liberado.'],recusado:['#e5675f','CRECI recusado'+(c&&c.nota?': '+c.nota:'')+'. Corrija os dados e envie de novo.'],sem_cadastro:['#93aaa8','Você ainda não cadastrou o CRECI. Preencha abaixo para liberar a plataforma.'],carregando:['#93aaa8','Verificando seu cadastro…']}[st]||['#93aaa8',''];
+  if(S.admin&&st==='ativo'&&!c)R[1]='Conta master: liberada sem CRECI, com acesso a todas as etapas e à fila de validação.';
   box.innerHTML='<span style="color:'+R[0]+';font-weight:700">'+R[1]+'</span>'+(c&&st!=='sem_cadastro'?'<div class="mu">CRECI-'+esc(c.uf)+' '+esc(c.numero)+'-'+esc(c.tipo)+' · '+esc(c.nome)+'</div>':'')+(st==='pendente'?' <button class="btn" id="cr_ver" style="margin-left:8px">Atualizar situação</button>':'');
   form.style.display=(st==='sem_cadastro'||st==='recusado')?'block':'none';
-  $('go').disabled=st!=='ativo';$('consulta').disabled=st!=='ativo';$('go').title=st==='ativo'?'':'Valide o CRECI para liberar';
+  $('go').disabled=st!=='ativo';if(st==='ativo'||S.admin)setTimeout(carregarAnuncio,0);$('consulta').disabled=st!=='ativo';$('go').title=st==='ativo'?'':'Valide o CRECI para liberar';
   const v=$('cr_ver');if(v)v.onclick=iniciarCreci;
 }
 async function iniciarCreci(){
@@ -362,6 +363,34 @@ async function painelAdmin(){
     box.innerHTML='<h3>Fila de validação de CRECI (administrador)</h3>'+(S.semAdmin?'<div class="warn">Defina a variável CORRETORA_ADMINS no Worker com os e-mails de quem pode validar.</div>':'')+
     (d.itens.length?d.itens.map(x=>`<div class="kv"><span><b>CRECI-${esc(x.uf)} ${esc(x.numero)}-${esc(x.tipo)}</b> · ${esc(x.nome)}<br><span class="mu">${esc(x.email)} · ${esc(x.status)}</span></span><span class="row"><button class="btn" data-a="aprovar" data-e="${esc(x.email)}">Aprovar</button><button class="btn" data-a="recusar" data-e="${esc(x.email)}">Recusar</button></span></div>`).join(''):'<p class="mu">Nenhum cadastro na fila.</p>')+'<p class="mu">Confira o número e o nome na consulta pública do CRECI do estado antes de aprovar.</p>';
     box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const nota=b.dataset.a==='recusar'?(prompt('Motivo da recusa (aparece para o corretor):')||''):'';try{await api('creci',{acao:'decidir',alvo:b.dataset.e,decisao:b.dataset.a,nota});painelAdmin()}catch(x){$('e0').textContent=x.message}});
+  }catch(e){box.innerHTML='<p class="mu">'+esc(e.message)+'</p>'}
+  painelAnuncios();
+}
+
+/* ───────── Anúncios de terreno: do investidor à avaliação do corretor e à obra ao vivo ───────── */
+const n0=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const ANU=API.replace('/imobiliaria/','/anuncios/');
+S.anuncioId=(function(){const q=new URLSearchParams(location.search).get('anuncio')||'';return /^[a-f0-9]{12}$/.test(q)?q:''})();
+async function carregarAnuncio(){
+  if(!S.anuncioId||S.anuncio||S.creci!=='ativo'&&!S.admin)return;
+  try{const d=await api('corretor',{id:S.anuncioId},ANU),a=d.anuncio;S.anuncio=a;
+    let b=$('anuBanner');if(!b){b=document.createElement('div');b.id='anuBanner';b.className='card';b.style.textAlign='left';$('consulta').closest('.hero').insertBefore(b,$('consulta').closest('.row'))}
+    b.innerHTML='<h2>Avaliando o anúncio</h2><div><b>'+esc(a.titulo)+'</b></div><div class="mu">'+esc([a.endereco,a.bairro,a.cidade+(a.uf?'/'+a.uf:'')].filter(Boolean).join(', '))+' · '+n0(a.area)+' m²'+(a.preco?' · pedido '+R(a.preco):'')+'</div><div class="mu">Interesse: '+esc(a.objetivo==='investidor'?'o dono procura investidor':a.objetivo==='vender'?'o dono quer vender':'o dono quer construir')+'. Sua avaliação será publicada no anúncio, com o seu CRECI.</div>';
+    $('consulta').value=a.cep;if(a.area)$('area').value=a.area;if(a.preco)$('terreno').value=a.preco;$('pubav').style.display='';
+  }catch(e){$('e1').textContent=e.message}
+}
+$('pubav').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('pubav'),true,'Publicando…');
+  try{let id=S.savedId;if(!id){const sv=await api('salvar',{inputs:inputs(),titulo:$('titulo').value||(S.anuncio&&S.anuncio.titulo)||'Análise',consulta:S.cons,territorio:S.terr&&S.terr.territorio});id=S.savedId=sv.id}
+    const d=await api('corretor',{id:S.anuncioId,acao:'avaliar',analiseId:id},ANU);e.style.color='var(--ok)';e.textContent='Avaliação publicada no anúncio como '+d.avaliacao.corretor+'.'}
+  catch(x){e.textContent=x.message}finally{busy($('pubav'),false,'Publicar avaliação no anúncio')}};
+async function painelAnuncios(){
+  const box=document.createElement('div');box.id='anuAdm';const velho=$('anuAdm');if(velho)velho.remove();$('adminBox').appendChild(box);
+  try{const d=await api('admin',{acao:'listar'},ANU);
+    box.innerHTML='<h3>Anúncios de terreno (administrador)</h3>'+(d.itens.length?d.itens.map(a=>`<div class="card" style="margin:8px 0;text-align:left"><b>${esc(a.titulo)}</b> <span class="mu">· ${esc(a.status)} · ${esc(a.objetivo)}</span><div class="mu">${esc(a.nome)} · ${esc(a.whats)} · CEP ${esc(a.cep)} · ${esc(a.bairro)}, ${esc(a.cidade)} · ${n0(a.area)} m²${a.preco?' · '+R(a.preco):''}</div><div class="mu">${esc(a.descricao)}</div>${(a.interesses||[]).length?'<div class="mu">Investidores interessados: '+a.interesses.map(i=>esc(i.nome)+' ('+esc(i.whats)+')').join('; ')+'</div>':''}${(a.avaliacoes||[]).length?'<div class="mu">Avaliações: '+a.avaliacoes.length+'</div>':''}
+      <div class="row" style="margin-top:6px"><button class="btn" data-ad="aprovar" data-id="${esc(a.id)}">Aprovar</button><button class="btn" data-ad="recusar" data-id="${esc(a.id)}">Recusar</button><button class="btn" data-ad="arquivar" data-id="${esc(a.id)}">Arquivar</button></div>
+      <div class="row" style="margin-top:6px"><input data-v="${esc(a.id)}" placeholder="link da transmissão ao vivo (YouTube)" value="${a.obra?'https://youtu.be/'+esc(a.obra.video):''}" style="flex:2"><input data-s="${esc(a.id)}" placeholder="fase da obra" value="${a.obra?esc(a.obra.status):''}" style="flex:1"><button class="btn" data-ob="${esc(a.id)}">Ligar obra ao vivo</button></div></div>`).join(''):'<p class="mu">Nenhum anúncio ainda.</p>')+'<p class="mu">A obra ao vivo aparece no canal /conversa/obras para os totens.</p>';
+    box.querySelectorAll('[data-ad]').forEach(b=>b.onclick=async()=>{try{await api('admin',{acao:'decidir',id:b.dataset.id,decisao:b.dataset.ad},ANU);painelAnuncios()}catch(x){$('e0').textContent=x.message}});
+    box.querySelectorAll('[data-ob]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ob;try{await api('admin',{acao:'obra',id,video:box.querySelector('[data-v="'+id+'"]').value,status:box.querySelector('[data-s="'+id+'"]').value},ANU);painelAnuncios()}catch(x){$('e0').textContent=x.message}});
   }catch(e){box.innerHTML='<p class="mu">'+esc(e.message)+'</p>'}
 }
 $('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
