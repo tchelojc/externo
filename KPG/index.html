@@ -2527,158 +2527,156 @@
             console.log('📤 Enviando mensagem para IA:', mensagem);
             
             try {
-                // 🔥 CORREÇÃO 1: Limpa o cache do lead antes de enviar
-                try {
-                    const clearResponse = await fetch(`${CONFIG.API_URL}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            action: 'limparCacheLead',
-                            leadId: sessionId
-                        })
-                    });
-                    console.log('🧹 Cache limpo para lead:', sessionId);
-                } catch (e) {
-                    console.log('ℹ️ Não foi possível limpar cache:', e.message);
-                }
+                // 1. Limpar cache do lead (Fire & Forget: não bloqueia a execução)
+                fetch(`${CONFIG.API_URL}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'limparCacheLead', leadId: sessionId })
+                }).catch(e => console.log('ℹ️ Cache ignore:', e.message));
                 
-                // 🔥 PASSO 1: Salva a mensagem completa no Drive
+                // 2. Enviar mensagem para o Worker (que encaminha para a IA)
                 const payload = {
                     action: 'saveChatAtendente',
                     leadId: sessionId,
                     nomeLead: 'Cliente KPG',
-                    de: 'lead',
+                    mensagem: mensagem, // O worker lê 'mensagem' ou 'texto'
                     texto: mensagem,
                     origem: CONFIG.ORIGEM
                 };
                 
                 console.log('📦 Payload enviado:', payload);
                 
-                const saveResponse = await fetch(CONFIG.API_URL, {
+                const response = await fetch(CONFIG.API_URL, {
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
                         'Accept': 'application/json'
                     },
+                    cache: 'no-store',
                     body: JSON.stringify(payload)
                 });
                 
-                if (!saveResponse.ok) {
-                    console.error('❌ Erro ao salvar mensagem:', saveResponse.status);
-                    throw new Error(`Erro ${saveResponse.status} ao salvar mensagem`);
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP ${response.status} ao enviar mensagem`);
                 }
                 
-                console.log('✅ Mensagem salva com sucesso');
+                const data = await response.json();
+                console.log('📥 Resposta inicial do Worker:', data);
                 
-                // 🔥 PASSO 3: Polling por resposta - MAIS ROBUSTO
-                let resposta = null;
-                const MAX_TENTATIVAS = 50;
-                const INTERVALO_MS = 3000;
-                let tentativas = 0;
-                
-                // 🔥 CORREÇÃO 2: Usa a variável global, não local
-                // const respostasVistas = new Set(); // REMOVER - usar a global
-                
-                console.log('🔍 Iniciando polling por resposta...');
-                
-                while (!resposta && tentativas < MAX_TENTATIVAS) {
-                    tentativas++;
-                    console.log(`⏳ Tentativa ${tentativas}/${MAX_TENTATIVAS}...`);
-                    
-                    await new Promise(r => setTimeout(r, INTERVALO_MS));
-                    
-                    try {
-                        // 🔥 CORREÇÃO 3: Adiciona timestamp para evitar cache do navegador
-
-                        const resp = await fetch(CONFIG.API_URL, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json'
-                            },
-                            cache: 'no-store',
-                            body: JSON.stringify({
-                                action: 'chatAtendenteRespostas',
-                                leadId: sessionId,
-                                origem: CONFIG.ORIGEM
-                            })
-                        });
-                        
-                        const data = await resp.json();
-                        
-                        console.log(
-                            '📥 Resposta do proxy KPG:',
-                            data
-                        );
-                        
-                        if (!resp.ok || data.ok === false) {
-                            console.warn('⚠️ Falha ao consultar respostas KPG:', data.error);
-                        }
-                        
-                        console.log(`📥 Resposta do proxy (tentativa ${tentativas}):`, data);
-                        
-                        if (data.respostas && data.respostas.length > 0) {
-                            // Pega TODAS as respostas não vistas
-                            for (const r of data.respostas) {
-                                if (!r.texto || r.texto.trim() === '') continue;
-                                
-                                // 🔥 CORREÇÃO 4: Usa timestamp + texto como chave
-                                const chave = r.texto.substring(0, 200) + (r.timestamp || '');
-                                if (!respostasVistas.has(chave)) {
-                                    respostasVistas.add(chave);
-                                    
-                                    // Verifica se é uma resposta válida (NÃO é fallback)
-                                    const isFallback = r.texto.includes('Desculpe') || 
-                                                    r.texto.includes('Tô sem conseguir') ||
-                                                    r.texto.includes('estou sem conseguir') ||
-                                                    r.texto.includes('problemas técnicos') ||
-                                                    r.texto.includes('central agora');
-                                    
-                                    if (!isFallback) {
-                                        console.log('✅ Resposta válida encontrada:', r.texto);
-                                        resposta = r.texto;
-                                        break;
-                                    } else {
-                                        console.log('⚠️ Resposta ignorada (fallback):', r.texto.substring(0, 50));
-                                    }
-                                }
-                            }
-                        }
-                        
-                    } catch (e) {
-                        console.log('❌ Erro no polling:', e.message);
-                    }
+                let respostaFinal = null;
+        
+                // 3. Cenário A: A IA respondeu sincronamente (mais rápido)
+                if (data.resposta && data.resposta.trim() !== '') {
+                    console.log('✅ Resposta síncrona recebida');
+                    respostaFinal = data.resposta;
+                } 
+                // 4. Cenário B: A IA respondeu assincronamente (precisa de polling)
+                else if (data.request_id) {
+                    console.log('⏳ Resposta assíncrona. Iniciando polling com request_id:', data.request_id);
+                    respostaFinal = await pollRespostas(data.request_id);
                 }
-                
+        
                 removerDigitando();
-                
-                if (resposta) {
-                    console.log('🎯 Resposta final completa:', resposta);
-                    adicionarMensagem('ai', resposta);
+        
+                // 5. Exibir resultado ou fallback
+                if (respostaFinal) {
+                    // Filtro de segurança contra respostas genéricas de erro da IA
+                    const textoLower = respostaFinal.toLowerCase();
+                    const isFallbackRuim = textoLower.includes('desculpe') || 
+                                           textoLower.includes('sem conseguir') ||
+                                           textoLower.includes('problemas técnicos') ||
+                                           textoLower.includes('central agora');
+                    
+                    if (!isFallbackRuim) {
+                        console.log('🎯 Exibindo resposta final:', respostaFinal);
+                        adicionarMensagem('ai', respostaFinal);
+                    } else {
+                        console.log('⚠️ Resposta da IA foi um fallback genérico. Usando fallback local.');
+                        mostrarFallback();
+                    }
                 } else {
-                    console.log('⚠️ Nenhuma resposta encontrada após', tentativas, 'tentativas');
-                    
-                    // 🔥 CORREÇÃO 5: Fallback melhorado
-                    const fallbackMsg = `👋 Olá! Recebemos sua solicitação.\n\n` +
-                        `📋 Nossa equipe técnica já foi notificada e analisará seu pedido.\n\n` +
-                        `⏱️ Em breve, um de nossos especialistas entrará em contato.\n\n` +
-                        `📱 Enquanto isso, você pode nos chamar no WhatsApp:\n` +
-                        `<a href='https://wa.me/${CONFIG.WHATSAPP_NUMBER}' target='_blank' class='whatsapp-link'>WhatsApp</a>`;
-                    
-                    adicionarMensagem('ai', fallbackMsg);
+                    console.log('⚠️ Nenhuma resposta válida após o tempo limite.');
+                    mostrarFallback();
                 }
                 
             } catch (e) {
-                console.error('❌ Erro geral:', e);
+                console.error('❌ Erro geral no chat:', e);
                 removerDigitando();
-                adicionarMensagem('ai', "❌ Erro ao conectar. Por favor, tente novamente ou entre em contato pelo WhatsApp.");
+                adicionarMensagem('ai', "❌ Erro de conexão com o servidor. Por favor, tente novamente ou use o WhatsApp.");
             } finally {
                 isProcessingChat = false;
-                const sendBtn = document.getElementById('sendBtn');
                 if (sendBtn) sendBtn.disabled = false;
                 const chatInput = document.getElementById('chatInput');
-                if (chatInput) chatInput.focus();
+                if (chatInput) {
+                    chatInput.value = '';
+                    chatInput.focus();
+                }
             }
+        }
+        
+        /**
+         * Função auxiliar para ficar consultando o Worker até a IA terminar de responder
+         */
+        async function pollRespostas(requestId) {
+            const MAX_TENTATIVAS = 30; // 30 tentativas * 2 segundos = 60 segundos de timeout
+            const INTERVALO_MS = 2000;
+            
+            for (let i = 0; i < MAX_TENTATIVAS; i++) {
+                await new Promise(r => setTimeout(r, INTERVALO_MS));
+                
+                try {
+                    const resp = await fetch(CONFIG.API_URL, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        cache: 'no-store',
+                        body: JSON.stringify({
+                            action: 'chatAtendenteRespostas',
+                            leadId: sessionId,
+                            request_id: requestId // O Worker usa isso para buscar no servidor Python
+                        })
+                    });
+                    
+                    const data = await resp.json();
+                    console.log(`🔍 Polling (${i+1}/${MAX_TENTATIVAS}):`, data);
+        
+                    // O Worker retorna { ok: true, texto: "...", respostas: [...] }
+                    if (data.texto && data.texto.trim() !== '') {
+                        return data.texto;
+                    }
+                    if (data.respostas && data.respostas.length > 0) {
+                        const ultima = data.respostas[data.respostas.length - 1];
+                        if (ultima.texto && ultima.texto.trim() !== '') {
+                            return ultima.texto;
+                        }
+                    }
+                    
+                    // Se a IA falhou ou o pedido se perdeu, aborta o polling
+                    if (data.estado === 'erro' || data.estado === 'perdido') {
+                        console.warn('IA falhou ou pedido perdido:', data.erro);
+                        return null;
+                    }
+        
+                } catch (e) {
+                    console.warn('Erro no polling:', e.message);
+                }
+            }
+            return null; // Timeout atingido
+        }
+        
+        /**
+         * Função auxiliar para exibir a mensagem de contingência
+         */
+        function mostrarFallback() {
+            const fallbackMsg = `👋 Olá! Recebemos sua solicitação.\n\n` +
+                `📋 Nossa equipe técnica já foi notificada e analisará seu pedido.\n\n` +
+                `⏱️ Em breve, um de nossos especialistas entrará em contato.\n\n` +
+                `📱 Enquanto isso, você pode nos chamar no WhatsApp:\n` +
+                `<a href='https://wa.me/${CONFIG.WHATSAPP_NUMBER}' target='_blank' class='whatsapp-link'>WhatsApp</a>`;
+            
+            adicionarMensagem('ai', fallbackMsg);
         }
 
         async function enviarMensagem() {
