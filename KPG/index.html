@@ -2475,7 +2475,21 @@
                 
                 try {
                     // Tenta buscar respostas
-                    const resp = await fetch(`${CONFIG.API_URL}?action=chatAtendenteRespostas&leadId=${sessionId}`);
+
+                    const resp = await fetch(CONFIG.API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        cache: 'no-store',
+                        body: JSON.stringify({
+                            action: 'chatAtendenteRespostas',
+                            leadId: sessionId,
+                            origem: CONFIG.ORIGEM
+                        })
+                    });
+                    
                     const data = await resp.json();
                     
                     if (data.respostas && data.respostas.length > 0) {
@@ -2575,9 +2589,31 @@
                     
                     try {
                         // 🔥 CORREÇÃO 3: Adiciona timestamp para evitar cache do navegador
-                        const timestamp = Date.now();
-                        const resp = await fetch(`${CONFIG.API_URL}?action=chatAtendenteRespostas&leadId=${sessionId}&_=${timestamp}`);
+
+                        const resp = await fetch(CONFIG.API_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            cache: 'no-store',
+                            body: JSON.stringify({
+                                action: 'chatAtendenteRespostas',
+                                leadId: sessionId,
+                                origem: CONFIG.ORIGEM
+                            })
+                        });
+                        
                         const data = await resp.json();
+                        
+                        console.log(
+                            '📥 Resposta do proxy KPG:',
+                            data
+                        );
+                        
+                        if (!resp.ok || data.ok === false) {
+                            console.warn('⚠️ Falha ao consultar respostas KPG:', data.error);
+                        }
                         
                         console.log(`📥 Resposta do proxy (tentativa ${tentativas}):`, data);
                         
