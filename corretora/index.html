@@ -413,54 +413,57 @@ chatForm.addEventListener('submit', async (e) => {
 });
 
 /* =========================================================
-   LOGIN
+   LOGIN E SESSÃO (Corrigido para usar fetch no Worker)
    ========================================================= */
 const loginForm = document.getElementById('loginForm');
-const loginMsg  = document.getElementById('loginMsg');
-const btnSair   = document.getElementById('btnSair');
+const loginMsg = document.getElementById('loginMsg');
+const btnSair = document.getElementById('btnSair');
 const plataforma = document.getElementById('plataforma');
 
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   loginMsg.className = 'login-msg';
   loginMsg.textContent = 'Verificando...';
-
   const email = document.getElementById('loginEmail').value.trim();
   const senha = document.getElementById('loginSenha').value;
 
-  try{
-    if (typeof google !== 'undefined' && google.script && google.script.run){
-      google.script.run
-        .withSuccessHandler((resp) => {
-          if(resp && resp.ok){
-            state.sessionToken = resp.sessionToken;
-            state.corretor = resp.corretor || null;
-            loginMsg.className = 'login-msg ok';
-            loginMsg.textContent = 'Bem-vindo, ' + (resp.nome || email);
-            mostrarPlataforma();
-          }else{
-            loginMsg.className = 'login-msg err';
-            loginMsg.textContent = (resp && resp.erro) || 'Credenciais inválidas.';
-          }
-        })
-        .withFailureHandler((err) => {
-          loginMsg.className = 'login-msg err';
-          loginMsg.textContent = 'Falha na comunicação com o servidor.';
-        })
-        .fazerLogin({email, senha});
+  try {
+    const resp = await fetch('/proxy/kpg', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'validarLoginKpg', email, senha })
+    });
+    
+    const data = await resp.json();
+    
+    if (data && data.ok) {
+      state.sessionToken = data.sessionToken;
+      state.corretor = data.usuario || null;
+      
+      // Salva no localStorage para manter a sessão ao recarregar a página
+      localStorage.setItem('kpg_usuario', JSON.stringify({
+        email: email,
+        sessionToken: data.sessionToken,
+        nome: data.usuario.nome
+      }));
+      
+      loginMsg.className = 'login-msg ok';
+      loginMsg.textContent = 'Bem-vindo, ' + (data.usuario.nome || email);
+      mostrarPlataforma();
     } else {
       loginMsg.className = 'login-msg err';
-      loginMsg.textContent = 'Ambiente Apps Script não detectado.';
+      loginMsg.textContent = (data && data.error) || 'Credenciais inválidas.';
     }
-  }catch(err){
+  } catch (err) {
     loginMsg.className = 'login-msg err';
-    loginMsg.textContent = 'Erro inesperado.';
+    loginMsg.textContent = 'Falha na comunicação: ' + err.message;
   }
 });
 
 btnSair.addEventListener('click', () => {
   state.sessionToken = null;
   state.corretor = null;
+  localStorage.removeItem('kpg_usuario'); // Limpa a sessão local
   plataforma.classList.add('hidden');
   document.getElementById('login').classList.remove('hidden');
   loginMsg.textContent = '';
@@ -472,69 +475,32 @@ function mostrarPlataforma(){
   plataforma.classList.remove('hidden');
 }
 
-/* =========================================================
-   NAVEGAÇÃO INTERNA (tiles)
-   ========================================================= */
-document.querySelectorAll('[data-go]').forEach(tile => {
-  tile.addEventListener('click', () => {
-    const alvo = tile.getAttribute('data-go');
-    document.querySelectorAll('#plataforma .section').forEach(s => s.classList.add('hidden'));
-    const mapa = {
-      creci: 'blocoCreci',
-      contratos: 'blocoContratos',
-      operacao: 'blocoOperacao',
-      investir: 'blocoOperacao',
-      terreno: 'blocoTerritorio'
-    };
-    const el = document.getElementById(mapa[alvo]);
-    if(el) el.classList.remove('hidden');
-    el && el.scrollIntoView({behavior:'smooth', block:'start'});
-  });
-});
-
-/* =========================================================
-   CRECI
-   ========================================================= */
-const creciForm = document.getElementById('creciForm');
-const creciMsg  = document.getElementById('creciMsg');
-creciForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  creciMsg.className = 'login-msg';
-  creciMsg.textContent = 'Enviando para validação...';
-  // Integração com Worker via google.script.run.creciEnviar({...})
-  setTimeout(() => {
-    creciMsg.className = 'login-msg ok';
-    creciMsg.textContent = 'CRECI enviado. Aguarde a validação.';
-  }, 500);
-});
-
-/* =========================================================
-   ANÁLISE TERRITORIAL
-   ========================================================= */
-document.getElementById('btnIniciarAnalise').addEventListener('click', () => {
-  const end = document.getElementById('enderecoInput').value.trim();
-  if(!end){ alert('Informe um endereço ou CEP.'); return; }
-  // Integração com Worker via google.script.run.iniciarAnaliseTerritorial({...})
-  alert('Análise iniciada para: ' + end);
-});
-
-/* =========================================================
-   BOOT
-   ========================================================= */
+// Restaurar sessão automaticamente ao carregar a página
 (function boot(){
-  // Se já houver sessão (ex.: restaurada pelo Worker), mostrar plataforma
-  if (typeof google !== 'undefined' && google.script && google.script.run){
-    google.script.run
-      .withSuccessHandler((resp) => {
-        if(resp && resp.ok){
-          state.sessionToken = resp.sessionToken;
-          state.corretor = resp.corretor || null;
+  try {
+    const saved = localStorage.getItem('kpg_usuario');
+    if (saved) {
+      const u = JSON.parse(saved);
+      fetch('/proxy/kpg', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verificarSessao', email: u.email, sessionToken: u.sessionToken })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.ok) {
+          state.sessionToken = data.sessionToken;
+          state.corretor = data.usuario;
           mostrarPlataforma();
+        } else {
+          localStorage.removeItem('kpg_usuario');
         }
       })
-      .withFailureHandler(()=>{})
-      .verificarSessao();
-  }
+      .catch(() => {
+        localStorage.removeItem('kpg_usuario');
+      });
+    }
+  } catch(e) {}
 })();
 </script>
 </body>
