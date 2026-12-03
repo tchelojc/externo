@@ -39,7 +39,12 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px;borde
 .pre{white-space:pre-wrap;font-size:13px;color:var(--mu);margin:8px 0 0}.invbuy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.invbuy input[type=number]{max-width:150px}.invbuy label{display:flex;gap:6px;align-items:flex-start;margin:0;flex:1;min-width:220px}.invbuy label input{width:auto;margin-top:3px}
 .okmsg{color:var(--ok);font-size:14px}.adm-ob{border:1px solid var(--ln);border-radius:8px;padding:10px;margin:8px 0}
 @media print{.inv,.modes{display:none!important}}
-</style>
+/* Orientação operacional ALMAFLUXO */
+.guia-op{border:1px solid var(--ac);background:linear-gradient(135deg,#172b31,#102027);border-radius:10px;padding:14px;display:grid;gap:10px}
+.guia-op h2{margin:0;color:var(--ac)}.guia-op p{margin:0}.guia-op ol{padding-left:22px}.guia-op li{margin:5px 0}.guia-status{display:flex;gap:7px;flex-wrap:wrap}.guia-status span{border:1px solid var(--ln);border-radius:20px;padding:3px 9px;font-size:12px;color:var(--mu)}
+.contrato-ind{border:1px solid var(--ac);border-radius:8px;padding:10px;margin-top:10px;background:#101f25}.contrato-ind b{color:var(--ac)}.contrato-ind .pre{color:var(--tx)}
+.contrato-cor{border:1px solid var(--ln);border-radius:8px;padding:12px;margin:8px 0}.contrato-cor.ativo{border-color:var(--ok)}
+
 
 <!-- Estilos da tela de login -->
 <style>
@@ -91,6 +96,13 @@ body.logado .app{visibility:visible}
 <div class="app">
 <div class="row noprint" style="justify-content:space-between;align-items:center"><span class="mu" id="quem"></span><button class="btn" id="sair">Sair</button></div>
 
+<section class="guia-op noprint" id="guiaOperacional" aria-live="polite">
+  <h2>Como operar na ALMAFLUXO</h2>
+  <p id="guiaResumo">Escolha sua área. A plataforma orienta cada etapa e mantém as operações condicionadas às validações necessárias.</p>
+  <div class="guia-status" id="guiaStatus"><span>Login ALMAFLUXO</span><span>CRECI</span><span>Contratos</span><span>Operação</span></div>
+  <div id="guiaEtapas"></div>
+</section>
+
 <nav class="modes noprint" aria-label="Área"><button class="md on" id="mdInv" type="button">💰 Investir em obras</button><button class="md" id="mdCor" type="button">🏢 Sou corretor: analisar terreno</button></nav>
 
 <section class="inv" id="sinv" aria-label="Investir em obras">
@@ -116,6 +128,7 @@ body.logado .app{visibility:visible}
 <section class="scr on" id="s1"><div class="hero"><h1>Onde está a oportunidade?</h1>
 <p class="mu">Informe o CEP, o endereço ou um ponto de referência. O Worker identifica o território e prepara a orientação para o corretor.</p>
 <div class="row"><input id="consulta" placeholder="Ex.: 22290-240, Rua Voluntários da Pátria 100 ou Shopping Rio Sul" autocomplete="off"><button class="btn pr" id="go">Iniciar análise territorial</button></div>
+<div class="mu" id="projetoSelecionado">Análise geral: selecione um contrato de empreendimento abaixo para vincular esta operação a um projeto específico.</div>
 <div class="err" id="e1" role="alert"></div>
 <div class="row noprint"><button class="btn" id="minhas">Minhas análises salvas</button></div><div id="lista"></div>
 <div class="card" id="creciCard" style="text-align:left"><h2>Seu registro de corretor (CRECI)</h2>
@@ -127,6 +140,7 @@ body.logado .app{visibility:visible}
 <div><label>Nome como está na carteirinha</label><input id="cr_nome" autocomplete="name"></div></div>
 <div class="row" style="margin-top:10px"><button class="btn pr" id="cr_env">Enviar para validação</button></div></div>
 <div class="err" id="e0" role="alert"></div><div id="adminBox"></div></div>
+<div class="card" id="contratosCorretor" style="text-align:left"><h2>Contratos do corretor por empreendimento</h2><p class="mu">Cada empreendimento exige aceite separado para venda e locação. O aceite fica vinculado à sua conta, ao CRECI, à modalidade e à versão do texto apresentado.</p><div id="contratosCorretorLista" class="mu">Aguardando validação do CRECI…</div></div>
 <p class="mu">Estimativa de decisão. Não é laudo de avaliação, garantia de retorno nem substitui análise técnica e jurídica.</p></div></section>
 
 <section class="scr" id="s2">
@@ -258,7 +272,7 @@ function culturalHtml(r){const s=r.sinal_cultural;if(!s||!s.perfil)return'';cons
  return '<h3>Perfil musical do território · '+esc(s.fonte)+'</h3>'+L.map(([k,n])=>`<div class="kv"><span>${n}</span><span style="width:45%;background:var(--p2);border-radius:4px"><span style="display:block;height:8px;border-radius:4px;background:var(--ac);width:${s.perfil[k]}%"></span></span></div>`).join('')+'<p class="mu">'+(s.uso_no_calculo?'Incluído na aderência dos produtos como hipótese de peso limitado; não altera o nível de risco.':'Apenas descritivo; fora do cálculo.')+'</p>'}
 const NV={baixo:'Baixo',medio:'Médio',alto:'Alto'};
 const ST={confirmado:'confirmado',estimado:'estimado',nao_encontrado:'não encontrado'};
-let S={cons:'',terr:null,res:null,ent:null,max:1};
+let S={cons:'',terr:null,res:null,ent:null,max:1,obraId:'',modalidade:'venda'};
 function sess(){let s=window.ALMA_SESSION||{};if(!s.email){try{s=JSON.parse(localStorage.getItem('almafluxo_usuario')||'{}')}catch(e){s={}}}return s}
 
 // ── NOVO: ponte com o Worker do Painel KPG (usa a mesma sessão) ──
@@ -288,7 +302,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.
 $('consulta').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('go').onclick=async()=>{const q=$('consulta').value.trim();$('e1').textContent='';if(S.creci!=='ativo'){$('e1').textContent='Valide o seu CRECI abaixo para liberar a análise.';return}if(q.length<3){$('e1').textContent='Informe um CEP, endereço ou ponto de referência.';return}
  busy($('go'),true,'Analisando o território…');
- try{const d=await api('cep',{consulta:q});S.cons=q;S.terr=d;fillTerr(d);show(2)}catch(e){$('e1').textContent=e.message}finally{busy($('go'),false,'Iniciar análise territorial')}};
+ try{const d=await api('cep',{consulta:q,obraId:S.obraId,modalidade:S.modalidade});S.cons=q;S.terr=d;fillTerr(d);show(2)}catch(e){$('e1').textContent=e.message}finally{busy($('go'),false,'Iniciar análise territorial')}};
 function fillTerr(d){const t=d.territorio,c=t.campos,rot={cep:'CEP',logradouro:'Logradouro',bairro:'Bairro',cidade:'Cidade',uf:'UF',coordenadas:'Coordenadas'};
  $('terr').innerHTML=Object.keys(rot).map(k=>{const x=c[k]||{status:'nao_encontrado'};return `<div class="kv"><span>${rot[k]}: ${esc(x.valor)||'—'}</span><span class="pill ${x.status}">${ST[x.status]}${x.fonte?' · '+esc(x.fonte):''}</span></div>`}).join('')+`<p class="mu">${esc(d.aviso)}</p>`;
  $('cands').innerHTML=(d.candidatos||[]).length?'Outras possibilidades: '+d.candidatos.map(x=>esc(x.display)).join(' | '):'';
@@ -300,7 +314,7 @@ function fillLeit(L){S.nivel=L&&L.nivel||'';const li=a=>a&&a.length?'<ul>'+a.map
  if(!L||!L.nivel){$('leit').innerHTML='<p class="mu">Entorno não levantado: sem dados para classificar o risco territorial. Preencha os tempos manualmente.</p>';return}
  $('leit').innerHTML=`<p>Risco territorial: <span class="nv ${L.nivel}">${NV[L.nivel]}</span> · leitura de ${L.lente==='conforto'?'conforto urbano (vida a pé)':'mobilidade e serviços'} · confiança ${esc(L.confianca)}</p>`+(L.a_favor.length?'<h3>A favor</h3>'+li(L.a_favor):'')+(L.atencao.length?'<h3>Atenção</h3>'+li(L.atencao):'')+'<h3>Confirmar em fontes públicas</h3>'+li(L.verificar)+`<p class="mu">${esc(L.nota)}</p>`}
 $('analisar').onclick=async()=>{$('e2').textContent='';busy($('analisar'),true,'Calculando…');
- try{const d=await api('analisar',{inputs:inputs()});S.savedId=null;S.projeto=null;S.res=d.resultado;S.ent=d.entradas;fillRes(d.resultado);show(3)}catch(e){$('e2').textContent=e.message}finally{busy($('analisar'),false,'Analisar viabilidade')}};
+ try{const d=await api('analisar',{inputs:inputs(),obraId:S.obraId,modalidade:S.modalidade});S.savedId=null;S.projeto=null;S.res=d.resultado;S.ent=d.entradas;fillRes(d.resultado);show(3)}catch(e){$('e2').textContent=e.message}finally{busy($('analisar'),false,'Analisar viabilidade')}};
 function fillRes(r){const p=r.principal,l=p.locacao,v=p.venda,best=r.ranking.renda[0];
  $('reco').innerHTML=`<div class="warn">${esc(r.recomendacao)}</div>`;
  $('alertas').innerHTML=r.alertas.map(a=>`<div class="warn ${a[0]==='bad'?'bad':''}" style="margin-top:8px">${esc(a[1])}</div>`).join('')+(r.lacunas.length?`<p class="mu">Lacunas que aumentam o risco: ${r.lacunas.map(esc).join('; ')}.</p>`:'');
@@ -315,7 +329,7 @@ function fillRes(r){const p=r.principal,l=p.locacao,v=p.venda,best=r.ranking.ren
   `<p><b>Próximos passos:</b> comparáveis reais, zoneamento e custos confirmados, conversa com o proprietário. ${esc(e.notas)}</p>`;
  $('met').textContent=r.metodologia;$('avs').textContent=r.aviso;$('titulo').value=$('titulo').value||$('rt').textContent}
 $('salvar').onclick=async()=>{$('e4').textContent='';busy($('salvar'),true,'Salvando…');
- try{const d=await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio});$('e4').style.color='var(--ok)';S.savedId=d.id;$('e4').textContent='Análise salva. Código: '+d.id}catch(e){$('e4').style.color='';$('e4').textContent=e.message}finally{busy($('salvar'),false,'Salvar análise')}};
+ try{const d=await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio,obraId:S.obraId,modalidade:S.modalidade});$('e4').style.color='var(--ok)';S.savedId=d.id;$('e4').textContent='Análise salva. Código: '+d.id}catch(e){$('e4').style.color='';$('e4').textContent=e.message}finally{busy($('salvar'),false,'Salvar análise')}};
 // ── INTEGRAÇÃO DIRETA COM KPG: listar → localizar/criar pasta → gravar JSON ──
 async function pastaOrcamentosKPG(){
   const sk = 'almafluxo_kpg_orcamentos_pasta:' + String(sess().email || '').toLowerCase();
@@ -347,11 +361,11 @@ async function enviar(){
   if(!S.res || !S.res.principal) throw new Error('Analise a viabilidade antes de enviar.');
   let id = S.savedId;
   if(!id){
-    const salvo = await api('salvar', { inputs: inputs(), titulo: $('titulo').value, consulta: S.cons, territorio: S.terr && S.terr.territorio });
+    const salvo = await api('salvar', { inputs: inputs(), titulo: $('titulo').value, consulta: S.cons, territorio: S.terr && S.terr.territorio, obraId:S.obraId, modalidade:S.modalidade });
     id = S.savedId = salvo.id;
   }
   // O Worker monta o projeto completo (forma do prédio/vila/galpão, terreno, recuos, unidade e cômodos).
-  const gerado = await api('projetar', { id });
+  const gerado = await api('projetar', { id, obraId:S.obraId, modalidade:S.modalidade });
   const proj = gerado.projeto;
   if(!proj || proj.formato !== 'kpg-orcamento-guiado') throw new Error('O Worker não devolveu o projeto completo.');
   S.projetoJson = proj;
@@ -362,7 +376,7 @@ async function enviar(){
 }
 $('proj').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('proj'),true,'Enviando…');
  try{const pr=await enviar();e.style.color='var(--ok)';e.textContent='Projeto '+pr.id+' ('+pr.forma+') gravado em KPG › Orçamentos do site. No Projetar, abra Projetos externos e use Atualizar do Drive.';}catch(x){e.textContent=x.message}finally{busy($('proj'),false,'Enviar ao Projetar')}};
-$('projJson').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';try{if(!S.projetoJson){const g=await api('projetar',{id:S.savedId||(await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio})).id});S.projetoJson=g.projeto}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.projetoJson,null,2)],{type:'application/json'}));a.download=S.projetoJson.id+'.json';a.click();URL.revokeObjectURL(a.href)}catch(x){e.textContent=x.message}};
+$('projJson').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';try{if(!S.projetoJson){const g=await api('projetar',{id:S.savedId||(await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio,obraId:S.obraId,modalidade:S.modalidade})).id});S.projetoJson=g.projeto}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.projetoJson,null,2)],{type:'application/json'}));a.download=S.projetoJson.id+'.json';a.click();URL.revokeObjectURL(a.href)}catch(x){e.textContent=x.message}};
 $('imp').onclick=()=>print();
 $('json').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({consulta:S.cons,territorio:S.terr,entradas:S.ent,resultado:S.res,gerado:new Date().toISOString()},null,2)],{type:'application/json'}));a.download='analise-imobiliaria.json';a.click();URL.revokeObjectURL(a.href)};
 $('minhas').onclick=async()=>{$('e1').textContent='';try{const d=await api('lista',{});$('lista').innerHTML=d.itens.length?d.itens.map(x=>`<div class="kv"><span>${esc(x.titulo)} <span class="mu">${esc(x.ts.slice(0,10))}</span></span><button class="btn" data-id="${esc(x.id)}">Abrir</button></div>`).join(''):'<p class="mu">Nenhuma análise salva ainda.</p>';
@@ -379,15 +393,15 @@ function pintarCreci(){
   box.innerHTML='<span style="color:'+R[0]+';font-weight:700">'+R[1]+'</span>'+(c&&st!=='sem_cadastro'?'<div class="mu">CRECI-'+esc(c.uf)+' '+esc(c.numero)+'-'+esc(c.tipo)+' · '+esc(c.nome)+'</div>':'')+(st==='pendente'?' <button class="btn" id="cr_ver" style="margin-left:8px">Atualizar situação</button>':'');
   form.style.display=(st==='sem_cadastro'||st==='recusado')?'block':'none';
   $('go').disabled=st!=='ativo';if(st==='ativo'||S.admin)setTimeout(carregarAnuncio,0);$('consulta').disabled=st!=='ativo';$('go').title=st==='ativo'?'':'Valide o CRECI para liberar';
-  const v=$('cr_ver');if(v)v.onclick=iniciarCreci;
+  const v=$('cr_ver');if(v)v.onclick=iniciarCreci;renderGuiaOperacional();
 }
 async function iniciarCreci(){
   const s=sess();if(!s.email||!s.sessionToken)return;$('quem').textContent='Conectado como '+s.email;
-  try{const d=await api('creci',{acao:'status'});S.creci=d.status;S.creciDados=d.creci;S.admin=!!d.admin;S.semAdmin=!!d.sem_admin;pintarCreci();if(S.admin)painelAdmin()}
+  try{const d=await api('creci',{acao:'status'});S.creci=d.status;S.creciDados=d.creci;S.admin=!!d.admin;S.semAdmin=!!d.sem_admin;pintarCreci();if(S.admin)painelAdmin();carregarContratosCorretor()}
   catch(e){S.creci='sem_cadastro';pintarCreci();$('e0').textContent=e.message}
 }
 $('cr_env').onclick=async()=>{const e=$('e0');e.style.color='';e.textContent='';busy($('cr_env'),true,'Enviando…');
-  try{const d=await api('creci',{acao:'registrar',numero:$('cr_n').value,uf:$('cr_uf').value,tipo:$('cr_t').value,nome:$('cr_nome').value});S.creci=d.status;S.creciDados=d.creci;pintarCreci()}
+  try{const d=await api('creci',{acao:'registrar',numero:$('cr_n').value,uf:$('cr_uf').value,tipo:$('cr_t').value,nome:$('cr_nome').value});S.creci=d.status;S.creciDados=d.creci;pintarCreci();carregarContratosCorretor()}
   catch(x){e.textContent=x.message}finally{busy($('cr_env'),false,'Enviar para validação')}};
 async function painelAdmin(){
   const box=$('adminBox');
@@ -412,8 +426,8 @@ async function carregarAnuncio(){
   }catch(e){$('e1').textContent=e.message}
 }
 $('pubav').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('pubav'),true,'Publicando…');
-  try{let id=S.savedId;if(!id){const sv=await api('salvar',{inputs:inputs(),titulo:$('titulo').value||(S.anuncio&&S.anuncio.titulo)||'Análise',consulta:S.cons,territorio:S.terr&&S.terr.territorio});id=S.savedId=sv.id}
-    const d=await api('corretor',{id:S.anuncioId,acao:'avaliar',analiseId:id},ANU);e.style.color='var(--ok)';e.textContent='Avaliação publicada no anúncio como '+d.avaliacao.corretor+'.'}
+  try{let id=S.savedId;if(!id){const sv=await api('salvar',{inputs:inputs(),titulo:$('titulo').value||(S.anuncio&&S.anuncio.titulo)||'Análise',consulta:S.cons,territorio:S.terr&&S.terr.territorio,obraId:S.obraId,modalidade:S.modalidade});id=S.savedId=sv.id}
+    const d=await api('corretor',{id:S.anuncioId,acao:'avaliar',analiseId:id,obraId:S.obraId,modalidade:S.modalidade},ANU);e.style.color='var(--ok)';e.textContent='Avaliação publicada no anúncio como '+d.avaliacao.corretor+'.'}
   catch(x){e.textContent=x.message}finally{busy($('pubav'),false,'Publicar avaliação no anúncio')}};
 async function painelAnuncios(){
   const box=document.createElement('div');box.id='anuAdm';const velho=$('anuAdm');if(velho)velho.remove();$('adminBox').appendChild(box);
@@ -448,8 +462,18 @@ function obraHtml(o){const aberta=o.status==='aberta',min=Math.min(o.aporteMin,o
  <div class="bar ${aberta?'':'fim'}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}"><i style="width:${o.pct}%"></i></div>
  <div class="stats">${stat('Arrecadado',o.pct+'%')}${stat('Já aportado',nf(o.arrecadado)+' tokens')}${stat('Falta para a meta',nf(o.faltam)+' tokens')}${stat('Meta da obra',nf(o.metaTokens)+' tokens')}${stat('Investidores',o.investidores)}${stat('Aporte mínimo',nf(o.aporteMin)+' tokens')}</div>
  <div class="mu">${esc(T_RET[o.retornoTipo]||'')}${o.retornoEstimado?' · estimativa: '+esc(o.retornoEstimado):''} · prazo de obra: ${nf(o.prazoMeses)} meses</div>
- <details><summary class="mu">Contrato e condições</summary><p class="pre">${esc(o.contrato)}</p></details>
- ${aberta?`<div class="invbuy noprint"><div><label>Tokens ALMA</label><input type="number" min="${min}" max="${o.faltam}" step="1" value="${min}"></div><label><input type="checkbox"> Li o contrato desta obra e entendo que investir envolve risco e que os tokens ficam em contrato aberto até a meta fechar.</label><button class="btn pr" data-inv="${esc(o.id)}" type="button">Investir tokens ALMA</button></div><div class="err invMsg" role="alert"></div>`:'<p class="mu">Meta atingida: a obra segue conforme o contrato.</p>'}</article>`}
+ <details><summary class="mu">Termos, riscos e condições de saída</summary><p class="pre"><b>Condições gerais:</b> ${esc(o.contrato)}</p><p class="pre"><b>Participação declarada:</b> ${esc(o.participacao||'Não definida no cadastro.')}</p><p class="pre"><b>Riscos informados:</b> ${esc(o.riscos||'Não detalhados no cadastro. A operação não deve ser contratada sem a complementação dos riscos.')}</p><p class="pre"><b>Saída / encerramento:</b> ${esc(o.saida||'Não detalhada no cadastro. Exija instrumento complementar antes de qualquer aporte.')}</p></details>
+ ${aberta?`<div class="contrato-ind"><b>Instrumento individual deste aporte</b><p class="mu">A prévia abaixo calcula apenas a proporção matemática do valor sobre a meta de captação. Isso não significa participação societária, propriedade do imóvel ou retorno garantido. Os direitos econômicos e a forma jurídica precisam estar descritos nos termos contratuais.</p><div class="pre" data-contract-preview>Informe o valor do aporte para montar a prévia individual.</div><div class="invbuy noprint"><div><label>Tokens ALMA</label><input type="number" min="${min}" max="${o.faltam}" step="1" value="${min}" data-contract-amount></div><label><input type="checkbox" data-contract-accept> Li os termos desta obra, os riscos, o prazo, a forma de remuneração e as condições de saída. Solicito registrar o aceite individual deste aporte. Sei que o registro eletrônico não substitui instrumento jurídico completo nem garante retorno.</label><button class="btn pr" data-inv="${esc(o.id)}" type="button" disabled>Confirmar aporte e aceite</button></div></div><div class="err invMsg" role="alert"></div>`:'<p class="mu">Meta atingida ou captação encerrada: consulte os termos e o histórico da obra.</p>'}</article>`}
+
+function atualizarPreviaContrato(card,o){
+ const input=card.querySelector('[data-contract-amount]'),box=card.querySelector('[data-contract-preview]'),aceite=card.querySelector('[data-contract-accept]'),btn=card.querySelector('[data-inv]');
+ if(!input||!box||!btn)return;
+ const n=Math.floor(Number(input.value)||0),pct=o.metaTokens?Math.min(100,n/o.metaTokens*100):0;
+ const valido=n>=Math.min(o.aporteMin,o.faltam)&&n<=o.faltam;
+ box.textContent='Obra: '+o.titulo+'\nAporte individual: '+nf(n)+' tokens ALMA\nProporção matemática sobre a meta: '+pct.toFixed(4).replace('.',',')+'% (não equivale a participação societária)\nModalidade de retorno declarada: '+(T_RET[o.retornoTipo]||'não informada')+'\nParticipação declarada: '+(o.participacao||'não especificada')+'\nRemuneração / critério de retorno: '+(o.retornoEstimado||'não especificado')+'\nPrazo informado: '+nf(o.prazoMeses)+' meses\nRiscos: '+(o.riscos||'não detalhados')+'\nCondições de saída: '+(o.saida||'não detalhadas')+'\nCondições gerais: '+(o.contrato||'não informadas')+'\nVersão do instrumento: '+(o.contratoVersao||1);
+ btn.disabled=!(valido&&aceite&&aceite.checked);
+}
+function ligarPreviaContratos(){document.querySelectorAll('.ob').forEach(card=>{const o=S.obras.find(x=>x.id===card.dataset.id);if(!o)return;const i=card.querySelector('[data-contract-amount]'),c=card.querySelector('[data-contract-accept]');if(i)i.addEventListener('input',()=>atualizarPreviaContrato(card,o));if(c)c.addEventListener('change',()=>atualizarPreviaContrato(card,o));atualizarPreviaContrato(card,o)})}
 function invRender(){
  const ufs={};S.corrs.forEach(c=>{ufs[c.uf]=1});S.obras.forEach(o=>{if(o.corretor&&o.corretor.uf)ufs[o.corretor.uf]=1});const L=Object.keys(ufs).sort(),nC=u=>S.corrs.filter(c=>c.uf===u).length;
  $('invUf').innerHTML='<option value="">Todos os estados</option>'+L.map(u=>`<option value="${esc(u)}"${u===S.uf?' selected':''}>${esc(u)} · ${nC(u)} corretor(es) · ${S.abertasUf[u]||0} obra(s) aberta(s)</option>`).join('');
@@ -458,23 +482,23 @@ function invRender(){
  $('invCorr').innerHTML=(ativo?`<p>Mostrando só as obras de <b>${esc(ativo.nome)}</b> (${esc(ativo.creci)}). <button class="btn" data-corr="" type="button">Ver todas do estado</button></p>`:'')+
   (!S.uf?'<p>Escolha um estado acima para ver os corretores credenciados (CRECI validado) e as obras de cada um.</p>':cs.length?cs.map(c=>`<div class="kv"><span><b>${esc(c.nome)}</b><br><span class="mu">${esc(c.creci)} · ${c.obrasAbertas} obra(s) aberta(s)</span></span><button class="btn" data-corr="${esc(c.chave)}" type="button">Ver obras</button></div>`).join(''):'<p>Nenhum corretor credenciado neste estado ainda.</p>');
  const obras=obrasFiltradas();
- $('invLista').innerHTML=obras.length?obras.map(obraHtml).join(''):'<div class="card"><p class="mu">'+(S.obras.length?'Nenhuma obra com esses filtros.':'Ainda não há obras abertas para investimento. Volte em breve.')+'</p></div>'}
+ $('invLista').innerHTML=obras.length?obras.map(obraHtml).join(''):'<div class="card"><p class="mu">'+(S.obras.length?'Nenhuma obra com esses filtros.':'Ainda não há obras abertas para investimento. Volte em breve.')+'</p></div>';ligarPreviaContratos()}
 $('invUf').onchange=()=>{S.uf=$('invUf').value;S.corr='';invRender()};$('invOrd').onchange=$('invRet').onchange=invRender;
 $('invChips').onclick=e=>{const b=e.target.closest('[data-uf]');if(!b)return;S.uf=b.dataset.uf;S.corr='';invRender()};
 $('invCorr').onclick=e=>{const b=e.target.closest('[data-corr]');if(!b)return;S.corr=b.dataset.corr;invRender()};
 $('invAtualizar').onclick=async()=>{$('eInv').textContent='';try{await obrasCarregar();await corrCarregar();invRender()}catch(e){$('eInv').textContent=e.message}};
 $('invLista').addEventListener('click',async ev=>{const b=ev.target.closest('[data-inv]');if(!b)return;
- const card=b.closest('.ob'),msg=card.querySelector('.invMsg'),tok=card.querySelector('input[type=number]').value,ac=card.querySelector('input[type=checkbox]').checked;
+ const card=b.closest('.ob'),msg=card.querySelector('.invMsg'),tok=card.querySelector('[data-contract-amount]').value,ac=card.querySelector('[data-contract-accept]').checked;
  msg.textContent='';$('invOk').textContent='';
  if(!(+tok>=1)){msg.textContent='Informe a quantidade de tokens ALMA.';return}
- if(!ac){msg.textContent='Marque que leu o contrato e entende o risco.';return}
+ if(!ac){msg.textContent='Leia a prévia individual e marque o aceite do contrato.';return}
  if(!confirm('Confirmar o aporte de '+nf(tok)+' tokens ALMA? Eles saem do seu saldo agora e ficam em contrato aberto até a meta fechar.'))return;
  busy(b,true,'Investindo…');
- try{const d=await api('investir',{id:b.dataset.inv,tokens:tok,aceite:true},OBR);await obrasCarregar();invRender();$('invOk').textContent='Aporte registrado: '+nf(d.aporte.tokens)+' tokens ALMA (código '+d.aporte.ref+').'+(d.fechou?' Você completou a meta desta obra.':'');scrollTo(0,0)}
+ try{const obra=S.obras.find(x=>x.id===b.dataset.inv);const d=await api('investir',{id:b.dataset.inv,tokens:tok,aceite:true,aceiteContrato:true,contratoVersao:Number(obra&&obra.contratoVersao||1)},OBR);await obrasCarregar();invRender();$('invOk').textContent='Aporte registrado: '+nf(d.aporte.tokens)+' tokens ALMA (código '+d.aporte.ref+'). O aceite individual foi registrado pelo Worker.'+(d.fechou?' Você completou a meta desta obra.':'');scrollTo(0,0)}
  catch(e){msg.textContent=e.message;busy(b,false,'Investir tokens ALMA')}});
 $('invMeus').onclick=async()=>{const box=$('invMeusBox');$('eInv').textContent='';
  try{const d=await api('meus',{},OBR),ST={ativo:'ativo',estornado:'estornado',estorno_pendente:'estorno pendente'};
-  box.innerHTML='<div class="card"><h2>Meus aportes</h2>'+(d.aportes.length?d.aportes.map(a=>`<div class="kv"><span>${esc(a.titulo)}<br><span class="mu">${esc(String(a.em).slice(0,10))} · código ${esc(a.ref)} · obra: ${esc(T_ST[a.obraStatus]||a.obraStatus)}</span></span><span>${nf(a.tokens)} tokens · ${esc(ST[a.status]||a.status)}</span></div>`).join(''):'<p class="mu">Você ainda não investiu em nenhuma obra.</p>')+'</div>'}
+  box.innerHTML='<div class="card"><h2>Meus aportes e instrumentos individuais</h2>'+(d.aportes.length?d.aportes.map(a=>`<div class="kv"><span>${esc(a.titulo)}<br><span class="mu">${esc(String(a.em).slice(0,10))} · código ${esc(a.ref)} · obra: ${esc(T_ST[a.obraStatus]||a.obraStatus)}</span></span><span>${nf(a.tokens)} tokens · ${esc(ST[a.status]||a.status)}</span></div>${a.contratoIndividual?`<details><summary class="mu">Abrir instrumento do aporte ${esc(a.ref)}</summary><div class="pre">Versão: ${esc(a.contratoIndividual.versao)}\nAceito em: ${esc(a.contratoIndividual.aceitoEm)}\nAporte: ${nf(a.contratoIndividual.tokens)} tokens\nProporção sobre a meta: ${Number(a.contratoIndividual.proporcaoMetaPct||0).toFixed(4).replace('.',',')}%\nNatureza: ${esc(a.contratoIndividual.naturezaProporcao)}\nRetorno: ${esc(a.contratoIndividual.retornoTipo)}\nParticipação declarada: ${esc(a.contratoIndividual.participacaoDeclarada)}\nRemuneração declarada: ${esc(a.contratoIndividual.remuneracaoDeclarada)}\nPrazo: ${esc(a.contratoIndividual.prazoMeses)} meses\nRiscos: ${esc(a.contratoIndividual.riscos)}\nSaída: ${esc(a.contratoIndividual.condicoesSaida)}\nCondições gerais: ${esc(a.contratoIndividual.condicoesGerais)}\nAviso: ${esc(a.contratoIndividual.aviso)}</div></details>`:''}`).join(''):'<p class="mu">Você ainda não investiu em nenhuma obra.</p>')+'</div>'}
  catch(e){$('eInv').textContent=e.message}};
 /* Administrador: cadastrar obra para investimento e acompanhar os aportes */
 async function invAdmin(){
@@ -486,21 +510,44 @@ async function invAdmin(){
  <div><label>Título</label><input id="oa_t" maxlength="90"></div><div><label>Tipo</label><select id="oa_tipo">${Object.keys(T_OBRA).map(k=>`<option value="${k}">${T_OBRA[k]}</option>`).join('')}</select></div>
  <div><label>Estado da obra</label><select id="oa_uf">${ufs}</select></div><div><label>Cidade</label><input id="oa_cid"></div><div><label>Bairro</label><input id="oa_bai"></div>
  <div><label>Meta (tokens ALMA)</label><input id="oa_meta" type="number" min="1"></div><div><label>Aporte mínimo (tokens)</label><input id="oa_min" type="number" min="1"></div><div><label>Prazo da obra (meses)</label><input id="oa_pz" type="number" min="1"></div>
- <div><label>Tipo de retorno</label><select id="oa_ret"><option value="venda">Após a venda</option><option value="locacao">Por locação</option><option value="misto">Venda ou locação</option></select></div><div><label>Retorno estimado (texto)</label><input id="oa_re" maxlength="80" placeholder="ex.: 12% a 18% ao ano, estimado"></div>
+ <div><label>Tipo de retorno</label><select id="oa_ret"><option value="venda">Após a venda</option><option value="locacao">Por locação</option><option value="misto">Venda ou locação</option></select></div><div><label>Remuneração / critério de retorno (texto)</label><input id="oa_re" maxlength="80" placeholder="Descreva o critério contratual, sem prometer retorno automático."></div><div><label>Critério de participação do investidor</label><textarea id="oa_participacao" rows=3 maxlength="2000" placeholder="Defina a participação econômica proporcional ao aporte, base de cálculo e condições. Não presuma sociedade ou propriedade."></textarea></div>
  <div><label>Corretor responsável</label><select id="oa_cor"><option value="">Equipe ALMAFLUXO (sem corretor)</option>${cl.map(c=>`<option value="${esc(c.email)}">${esc(c.nome)} · CRECI-${esc(c.uf)} ${esc(c.numero)}-${esc(c.tipo)}</option>`).join('')}</select></div><div><label>Código do anúncio (opcional)</label><input id="oa_an" maxlength="12"></div></div>
- <label style="margin-top:8px">Contrato e condições</label><textarea id="oa_ct" rows="5" maxlength="2000"></textarea>
+ <label style="margin-top:8px">Condições gerais do empreendimento</label><textarea id="oa_ct" rows="4" maxlength="2000" placeholder="Descreva a estrutura jurídica, obrigações, condições e documentos do empreendimento."></textarea>
+ <div class="grid"><div><label>Riscos específicos</label><textarea id="oa_riscos" rows="3" maxlength="2000" placeholder="Riscos de obra, mercado, licenças, crédito, execução e liquidez."></textarea></div><div><label>Condições de saída / encerramento</label><textarea id="oa_saida" rows="3" maxlength="2000" placeholder="Como ocorre encerramento, liquidação, devolução ou saída, conforme instrumento jurídico."></textarea></div></div>
+ <h3>Contrato de atuação do corretor (individual por modalidade)</h3><div class="grid"><div><label>Contrato de corretagem — venda</label><textarea id="oa_cc_venda" rows="3" maxlength="3000" placeholder="Comissão, base de cálculo, gatilho de pagamento, exclusividade, prazo e responsabilidades."></textarea></div><div><label>Contrato de corretagem — locação</label><textarea id="oa_cc_locacao" rows="3" maxlength="3000" placeholder="Remuneração, administração, prazo, responsabilidades e condições de encerramento."></textarea></div></div>
+ <p class="mu">Se houver corretor responsável, os dois textos de corretagem são obrigatórios. O aceite do corretor será registrado separadamente para venda e locação.</p>
  <div class="row" style="margin-top:10px"><button class="btn pr" id="oa_pub" type="button">Publicar obra</button></div><div class="err" id="oa_e" role="alert"></div></div>
- <div class="card noprint"><h2>Obras e aportes (administrador)</h2>${itens.length?itens.map(o=>{const pend=(o.aportes||[]).filter(a=>a.status==='estorno_pendente').length;return `<div class="adm-ob"><b>${esc(o.titulo)}</b> <span class="mu">· ${esc(T_ST[o.status]||o.status)} · ${o.pct}% de ${nf(o.metaTokens)} tokens · ${o.investidores} investidor(es)${pend?' · <b style="color:var(--no)">'+pend+' estorno(s) pendente(s)</b>':''}</span><div class="row" style="margin-top:6px">${['aberta','cancelada','encerrada'].filter(s=>s!==o.status&&!(s==='aberta'&&o.pct>=100)).map(s=>`<button class="btn" data-st="${s}" data-id="${esc(o.id)}" type="button">${s==='aberta'?'Reabrir':s==='cancelada'?'Cancelar':'Encerrar'}</button>`).join('')}${o.status==='cancelada'?`<button class="btn" data-est="${esc(o.id)}" type="button">Estornar aportes</button>`:''}</div></div>`}).join(''):'<p class="mu">Nenhuma obra cadastrada ainda.</p>'}<div class="err" id="oa_e2" role="alert"></div></div>`;
+ <div class="card noprint"><h2>Obras e aportes (administrador)</h2>${itens.length?itens.map(o=>{const pend=(o.aportes||[]).filter(a=>a.status==='estorno_pendente').length;return `<div class="adm-ob"><b>${esc(o.titulo)}</b> <span class="mu">· ${esc(T_ST[o.status]||o.status)} · ${o.pct}% de ${nf(o.metaTokens)} tokens · ${o.investidores} investidor(es)${pend?' · <b style="color:var(--no)">'+pend+' estorno(s) pendente(s)</b>':''}</span><div class="row" style="margin-top:6px">${['aberta','cancelada','encerrada'].filter(s=>s!==o.status&&!(s==='aberta'&&o.pct>=100)).map(s=>`<button class="btn" data-st="${s}" data-id="${esc(o.id)}" type="button">${s==='aberta'?'Reabrir':s==='cancelada'?'Cancelar':'Encerrar'}</button>`).join('')}${o.status==='cancelada'?`<button class="btn" data-est="${esc(o.id)}" type="button">Estornar aportes</button>`:''}</div><details style="margin-top:8px"><summary class="mu">Completar / atualizar contratos e riscos</summary><div class="grid"><div><label>Condições gerais</label><textarea data-tc="${esc(o.id)}" rows=3>${esc(o.contrato||'')}</textarea></div><div><label>Participação do investidor</label><textarea data-tp="${esc(o.id)}" rows=3>${esc(o.participacao||'')}</textarea></div><div><label>Remuneração / critério de retorno</label><input data-trt="${esc(o.id)}" value="${esc(o.retornoEstimado||'')}" maxlength=80></div><div><label>Riscos</label><textarea data-tr="${esc(o.id)}" rows=3>${esc(o.riscos||'')}</textarea></div><div><label>Saída / encerramento</label><textarea data-ts="${esc(o.id)}" rows=3>${esc(o.saida||'')}</textarea></div><div><label>Corretagem — venda</label><textarea data-tv="${esc(o.id)}" rows=3>${esc(o.contratosCorretor&&o.contratosCorretor.venda||'')}</textarea></div><div><label>Corretagem — locação</label><textarea data-tl="${esc(o.id)}" rows=3>${esc(o.contratosCorretor&&o.contratosCorretor.locacao||'')}</textarea></div></div><button class="btn" data-termos="${esc(o.id)}" type="button">Salvar termos e criar nova versão</button></details></div>`}).join(''):'<p class="mu">Nenhuma obra cadastrada ainda.</p>'}<div class="err" id="oa_e2" role="alert"></div></div>`;
  $('oa_pub').onclick=async()=>{const e=$('oa_e');e.textContent='';busy($('oa_pub'),true,'Publicando…');
-  try{await api('publicar',{acao:'criar',titulo:$('oa_t').value,tipo:$('oa_tipo').value,uf:$('oa_uf').value,cidade:$('oa_cid').value,bairro:$('oa_bai').value,metaTokens:$('oa_meta').value,aporteMin:$('oa_min').value,prazoMeses:$('oa_pz').value,retornoTipo:$('oa_ret').value,retornoEstimado:$('oa_re').value,corretorEmail:$('oa_cor').value,anuncioId:$('oa_an').value,contrato:$('oa_ct').value},OBR);await obrasCarregar();invRender();invAdmin()}
+  try{await api('publicar',{acao:'criar',titulo:$('oa_t').value,tipo:$('oa_tipo').value,uf:$('oa_uf').value,cidade:$('oa_cid').value,bairro:$('oa_bai').value,metaTokens:$('oa_meta').value,aporteMin:$('oa_min').value,prazoMeses:$('oa_pz').value,retornoTipo:$('oa_ret').value,retornoEstimado:$('oa_re').value,corretorEmail:$('oa_cor').value,anuncioId:$('oa_an').value,contrato:$('oa_ct').value,participacao:$('oa_participacao').value,riscos:$('oa_riscos').value,saida:$('oa_saida').value,contratoCorretorVenda:$('oa_cc_venda').value,contratoCorretorLocacao:$('oa_cc_locacao').value},OBR);await obrasCarregar();invRender();invAdmin()}
   catch(x){e.textContent=x.message}finally{busy($('oa_pub'),false,'Publicar obra')}};
  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{if(b.dataset.st==='cancelada'&&!confirm('Cancelar a obra? Depois use "Estornar aportes" para devolver os tokens.'))return;try{await api('publicar',{acao:'status',id:b.dataset.id,status:b.dataset.st},OBR);await obrasCarregar();invRender();invAdmin()}catch(x){$('oa_e2').textContent=x.message}});
+ box.querySelectorAll('[data-termos]').forEach(b=>b.onclick=async()=>{const id=b.dataset.termos,valor=sel=>box.querySelector('['+sel+'=\"'+id+'\"]')?.value||'';if(!confirm('Salvar os novos termos? A versão contratual será incrementada e os aceites de corretagem anteriores serão invalidados.'))return;try{await api('publicar',{acao:'termos',id,contrato:valor('data-tc'),participacao:valor('data-tp'),retornoEstimado:valor('data-trt'),riscos:valor('data-tr'),saida:valor('data-ts'),contratoCorretorVenda:valor('data-tv'),contratoCorretorLocacao:valor('data-tl')},OBR);await obrasCarregar();invRender();invAdmin()}catch(x){$('oa_e2').textContent=x.message}});
  box.querySelectorAll('[data-est]').forEach(b=>b.onclick=async()=>{if(!confirm('Devolver os tokens de todos os aportes desta obra cancelada?'))return;try{const d=await api('publicar',{acao:'estornar',id:b.dataset.est},OBR);$('oa_e2').style.color='var(--ok)';$('oa_e2').textContent='Estornados: '+d.estornados+' · pendentes: '+d.pendentes;if(d.pendentes)$('oa_e2').style.color='var(--no)'}catch(x){$('oa_e2').textContent=x.message}})}
 const _pintarCreciOrig=pintarCreci;pintarCreci=function(){_pintarCreciOrig.apply(this,arguments);if(S.admin&&!S._admObras){S._admObras=1;invAdmin()}else if(!S.admin){$('invAdm').innerHTML=''}};
+async function carregarContratosCorretor(){
+ const box=$('contratosCorretorLista');if(!box)return;
+ if(S.admin&&!S.creciDados){box.textContent='A conta administradora não precisa aceitar contratos de corretagem. Use esta área somente com uma conta de corretor vinculada a CRECI ativo.';return}
+ if(S.creci!=='ativo'&&!S.admin){box.textContent='O acesso aos contratos por empreendimento será liberado após a validação do CRECI.';return}
+ box.textContent='Consultando empreendimentos vinculados ao seu CRECI…';
+ try{const d=await api('governanca',{acao:'meus'},OBR),it=d.contratos||[];
+  if(!it.length){box.textContent='Ainda não há empreendimentos atribuídos a este corretor.';return}
+  box.innerHTML=it.map(x=>`<article class="contrato-cor ${x.aceitoVenda&&x.aceitoLocacao?'ativo':''}"><b>${esc(x.titulo)}</b><div class="mu">${esc([x.cidade,x.uf].filter(Boolean).join('/'))} · CRECI ${esc(x.creci||'')}</div>${['venda','locacao'].map(mod=>{const ok=mod==='venda'?x.aceitoVenda:x.aceitoLocacao,txt=mod==='venda'?x.contratoVenda:x.contratoLocacao;return `<details><summary>${mod==='venda'?'Venda':'Locação'} — ${ok?'aceito':'aceite pendente'}</summary><p class="pre">${esc(txt||'Contrato não configurado.')}</p><div class="row"><button class="btn" data-aceitar-cor="${esc(x.id)}" data-modalidade="${mod}" data-versao="${esc(x.versao||1)}" type="button" ${ok?'disabled':''}>${ok?'Aceite registrado':'Ler e aceitar contrato de '+mod}</button><button class="btn" data-usar-obra="${esc(x.id)}" data-modalidade="${mod}" type="button" ${!ok?'disabled':''}>Usar neste empreendimento</button></div></details>`}).join('')}</article>`).join('');
+  box.querySelectorAll('[data-aceitar-cor]').forEach(b=>b.onclick=async()=>{if(!confirm('Confirmar que leu e aceita o contrato de '+b.dataset.modalidade+' deste empreendimento?'))return;b.disabled=true;try{await api('governanca',{acao:'aceitarCorretor',obraId:b.dataset.aceitarCor,modalidade:b.dataset.modalidade,aceite:true,versao:Number(b.dataset.versao||1)},OBR);await carregarContratosCorretor()}catch(e){box.insertAdjacentHTML('beforeend','<p class="err">'+esc(e.message)+'</p>');b.disabled=false}});
+  box.querySelectorAll('[data-usar-obra]').forEach(b=>b.onclick=()=>{S.obraId=b.dataset.usarObra;S.modalidade=b.dataset.modalidade;$('projetoSelecionado').textContent='Empreendimento selecionado: '+b.dataset.usarObra+' · modalidade '+S.modalidade+'. As próximas análises e gravações serão vinculadas a este contrato.';setModo('cor');$('consulta').focus()});
+ }catch(e){box.textContent=e.message}
+}
 async function iniciarInv(){const s=sess();if(!s.email||!s.sessionToken)return;$('invLista').innerHTML='<div class="card"><p class="mu">Carregando obras…</p></div>';$('eInv').textContent='';
  try{await obrasCarregar()}catch(e){$('eInv').textContent=e.message}await corrCarregar();invRender()}
 document.addEventListener('af-logado',iniciarInv);
-setModo(S.anuncioId||location.hash==='#corretor'?'cor':'inv');iniciarInv();
+function renderGuiaOperacional(){
+ const inv=document.body.classList.contains('modo-inv'),box=$('guiaEtapas'),res=$('guiaResumo');if(!box)return;
+ if(inv){res.textContent='Área do investidor: consulte empreendimentos, leia as condições e riscos, confira a prévia individual do aporte e acompanhe seus registros.';box.innerHTML='<ol><li>Entre com sua conta ALMAFLUXO.</li><li>Escolha o empreendimento e confira responsável, meta, prazo e andamento.</li><li>Leia condições gerais, riscos e condições de saída.</li><li>Informe o valor; confira a proporção matemática do aporte sobre a meta (não é participação societária).</li><li>Marque o aceite individual e confirme. O Worker deve registrar a versão e a cópia dos termos junto ao aporte.</li><li>Acompanhe em “Meus aportes”.</li></ol>'}
+ else{res.textContent='Área do corretor: valide o CRECI, aceite os contratos específicos de cada empreendimento e modalidade e só então conduza a análise.';box.innerHTML='<ol><li>Cadastre seu CRECI com número, UF, tipo e nome conforme a carteira.</li><li>Aguarde a validação administrativa. Cadastro pendente não libera análises.</li><li>Em “Contratos do corretor”, leia e aceite separadamente venda e locação para cada empreendimento atribuído.</li><li>Selecione o empreendimento e a modalidade para vincular a análise.</li><li>Informe CEP/endereço, confira dados territoriais e complete matrícula, zoneamento, custos, comparáveis e riscos.</li><li>Compare cenários, salve a análise e envie ao KPG/Projetar.</li><li>Publique avaliação vinculada ao anúncio somente após conferir os dados e os documentos.</li></ol>'}
+ const tags=$('guiaStatus');if(tags){const s=sess(),cre=S.creci||'carregando';tags.innerHTML='<span>Login: '+(s.email?'ativo':'necessário')+'</span><span>CRECI: '+esc(cre)+'</span><span>Empreendimento: '+(S.obraId?'selecionado':'não selecionado')+'</span><span>Modalidade: '+esc(S.modalidade||'—')+'</span>'}
+}
+const _setModoOriginal=setModo;setModo=function(m){_setModoOriginal(m);renderGuiaOperacional()};
+setModo(S.anuncioId||location.hash==='#corretor'?'cor':'inv');iniciarInv();renderGuiaOperacional();
 
 $('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
 document.addEventListener('af-logado',iniciarCreci);
