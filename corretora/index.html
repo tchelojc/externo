@@ -287,24 +287,6 @@
 <div class="row noprint"><input id="titulo" placeholder="Título para salvar" style="max-width:320px"><button class="btn pr" id="salvar">Salvar análise</button><button class="btn" id="imp">Imprimir / PDF</button><button class="btn" id="json">Exportar JSON</button><button class="btn pr" id="proj">Enviar ao Projetar</button><button class="btn" id="pubav" style="display:none">Publicar avaliação no anúncio</button><button class="btn" id="projJson">Baixar projeto (.json)</button><button class="btn" data-back="2">Ajustar dados</button></div><div class="err" id="e4" role="alert"></div></section>
 </div>
 
-<!-- ═══ CHAT DE ATENDIMENTO ALMAFLUXO ═══ -->
-<div id="afChatFab" class="af-chat-fab" aria-label="Abrir atendimento">💬</div>
-<div id="afChatBox" class="af-chat-box oculta" role="dialog" aria-label="Atendimento">
-  <header class="af-chat-head">
-    <div>
-      <strong>Atendimento ALMAFLUXO</strong>
-      <span class="af-chat-status">● disponível</span>
-    </div>
-    <button id="afChatClose" aria-label="Fechar">×</button>
-  </header>
-  <div id="afChatMsgs" class="af-chat-msgs"></div>
-  <form id="afChatForm" class="af-chat-form" autocomplete="off">
-    <input id="afChatInput" type="text" placeholder="Escreva sua mensagem…" required />
-    <button type="submit" id="afChatSend">Enviar</button>
-  </form>
-  <footer class="af-chat-foot">Atendimento público · suas mensagens são registradas para resposta da equipe.</footer>
-</div>
-
 <script>
 
   // ═══════════════════════════════════════
@@ -711,9 +693,27 @@
   $('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
   document.addEventListener('af-logado',iniciarCreci);
   pintarCreci();iniciarCreci();
-</script> <!-- ✅ CORREÇÃO: Faltava fechar a tag script anterior aqui -->
+</script>
 
-<!-- ═══ CHAT DE ATENDIMENTO ALMAFLUXO (VERSÃO FINAL E LIMPA) ═══ -->
+<!-- ═══ CHAT DE ATENDIMENTO ALMAFLUXO (HTML) ═══ -->
+<div id="afChatFab" class="af-chat-fab" aria-label="Abrir atendimento">💬</div>
+<div id="afChatBox" class="af-chat-box oculta" role="dialog" aria-label="Atendimento">
+  <header class="af-chat-head">
+    <div>
+      <strong>Atendimento ALMAFLUXO</strong>
+      <span class="af-chat-status">● disponível</span>
+    </div>
+    <button id="afChatClose" aria-label="Fechar">×</button>
+  </header>
+  <div id="afChatMsgs" class="af-chat-msgs"></div>
+  <form id="afChatForm" class="af-chat-form" autocomplete="off">
+    <input id="afChatInput" type="text" placeholder="Escreva sua mensagem…" required />
+    <button type="submit" id="afChatSend">Enviar</button>
+  </form>
+  <footer class="af-chat-foot">Atendimento público · suas mensagens são registradas para resposta da equipe.</footer>
+</div>
+
+<!-- ═══ CHAT DE ATENDIMENTO ALMAFLUXO (JAVASCRIPT) ═══ -->
 <script>
 (function(){
   const CHAT_KEY = 'almafluxo_chat_historico';
@@ -776,6 +776,7 @@
   close.onclick = () => box.classList.add('oculta');
 
   async function enviarParaIA(mensagem){
+    console.log("✅ VERSÃO NOVA DO CHAT CARREGADA COM SUCESSO!");
     const s = sess();
     const payload = {
       action: 'atendimento',
