@@ -657,7 +657,7 @@
     <input id="afChatInput" type="text" placeholder="Escreva sua mensagem…" required />
     <button type="submit" id="afChatSend">Enviar</button>
   </form>
-  <footer class="af-chat-foot">Atendimento público · suas mensagens são registradas para resposta da equipe.</footer>
+  <footer class="af-chat-foot">Atendimento virtual · não envie senhas, códigos ou dados bancários.</footer>
 </div>
 
 <style>
@@ -751,7 +751,7 @@
       msgs.innerHTML = '';
       const hist = loadHistory();
       if(hist.length === 0) {
-        addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou investimento em obras?', 'bot');
+        addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou dúvidas sobre obras?', 'bot');
       } else {
         hist.forEach(m => addMsg(m.texto, m.tipo));
       }
@@ -765,31 +765,49 @@
     console.log('📤 Enviando para IA:', mensagem);
     
     // ✅ PAYLOAD 100% LIMPO: sem leadId, sem email, sem sessionToken
+    const hist = loadHistory().slice(0, -1).slice(-6).map(m => ({ tipo: m.tipo, texto: m.texto }));
     const payload = {
       action: 'atendimento',
       mensagem: mensagem,
       pergunta: mensagem,
       texto: mensagem,
       origem: 'almafluxo',
-      contexto: 'corretora_almafluxo'
+      contexto: 'corretora_almafluxo',
+      historico: hist
     };
     
     console.log('📦 Payload:', JSON.stringify(payload));
     
-    const r = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    
-    const d = await r.json().catch(() => ({}));
-    console.log('📥 Resposta:', d);
-    
-    if(!r.ok || d.ok === false){
-      throw new Error(d.error || d.message || 'Falha na comunicação.');
+    async function chamar(corpo){
+      const r = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo)
+      });
+      const d = await r.json().catch(() => ({}));
+      if(!r.ok || d.ok === false){
+        throw new Error(d.error || d.message || 'Falha na comunicação.');
+      }
+      return d;
     }
-    
-    return d.resposta || d.message || d.texto || d.reply || 'Recebido. A equipe retornará em breve.';
+
+    const d = await chamar(payload);
+    console.log('📥 Resposta:', d);
+    if(d.resposta) return d.resposta;
+
+    // Resposta assíncrona: a IA trabalha em segundo plano e o chat consulta até ficar pronta.
+    if(d.request_id){
+      const fim = Date.now() + 150000;
+      let espera = 2000;
+      while(Date.now() < fim){
+        await new Promise(r => setTimeout(r, espera));
+        espera = Math.min(4000, espera + 500);
+        const p = await chamar({ action: 'atendimentoResposta', request_id: d.request_id });
+        if(p.estado === 'pronto' && p.resposta) return p.resposta;
+      }
+      throw new Error('A resposta demorou mais que o normal.');
+    }
+    return 'Recebido. A equipe retornará em breve.';
   }
   
   form.addEventListener('submit', async (e) => {
