@@ -796,20 +796,20 @@
     async function enviarParaIA(mensagem){
       const s = sess();
       
-      // ✅ USA A MESMA ROTA E ACTION DO ATENDIMENTO KPG (que já está funcionando com o prompt unificado)
+      // ✅ PAYLOAD LIMPO, SEM VARIÁVEIS NÃO DEFINIDAS
       const payload = {
-        action: 'atendimento',       // Mesma action que a KPG usa e que o Worker/Apps Script já processa
+        action: 'atendimento',
         mensagem: mensagem,
-        pergunta: mensagem,          // Redundância segura para o Worker
-        texto: mensagem,             // Redundância segura para o Worker
+        pergunta: mensagem,
+        texto: mensagem,
         email: s.email || null,
         sessionToken: s.sessionToken || null,
-        origem: 'almafluxo',         // Identifica para a IA que a dúvida veio da corretora
+        origem: 'almafluxo',
         contexto: 'corretora_almafluxo'
       };
   
       const base = location.hostname.endsWith('almafluxo.uk') ? '' : 'https://almafluxo.uk';
-      const ENDPOINT = base + '/proxy/kpg'; // ✅ MESMA ROTA DA KPG
+      const ENDPOINT = base + '/proxy/kpg';
   
       const r = await fetch(ENDPOINT, {
         method: 'POST',
@@ -822,7 +822,6 @@
         throw new Error(d.error || d.message || 'Falha na comunicação com o atendimento.');
       }
       
-      // Normaliza a resposta (o Apps Script da KPG pode retornar em 'resposta', 'message' ou 'texto')
       return d.resposta || d.message || d.texto || d.reply || 'Recebido. A equipe retornará em breve.';
     }
 
