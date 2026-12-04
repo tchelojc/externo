@@ -1,105 +1,130 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALMAFLUXO · Inteligência Imobiliária</title>
-<style>
-:root{--bg:#0e1a1f;--pn:#14252c;--p2:#1b3039;--ln:#2c4651;--tx:#eaf2f0;--mu:#93aaa8;--ac:#e0a526;--ok:#4cc38a;--es:#e0a526;--no:#e5675f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-.app{max-width:1100px;margin:auto;padding:16px;display:grid;gap:14px}
-h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}h3{font-size:13px;color:var(--mu);margin:12px 0 6px;font-weight:600}
-.mu{color:var(--mu);font-size:13px}.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px}
-.steps{display:flex;gap:6px;overflow:auto}.st{flex:1;min-width:120px;padding:8px 10px;border-radius:8px;background:var(--pn);border:1px solid var(--ln);color:var(--mu);font-size:13px;text-align:left;cursor:pointer}
-.st.on{border-color:var(--ac);color:var(--tx)}.st:disabled{opacity:.45;cursor:default}
-.scr{display:none;gap:14px}.scr.on{display:grid}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
-input,select,textarea{width:100%;background:#0b1519;color:var(--tx);border:1px solid var(--ln);border-radius:7px;padding:9px;font:inherit}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.btn{background:var(--p2);color:var(--tx);border:1px solid var(--ln);border-radius:7px;padding:10px 14px;font:inherit;cursor:pointer}
-.btn.pr{background:var(--ac);border-color:var(--ac);color:#1a1405;font-weight:700}.btn:disabled{opacity:.5;cursor:wait}
-.hero{padding:44px 16px;text-align:left;max-width:680px;margin:0 auto;display:grid;gap:14px}.hero h1{font-size:30px}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:220px}
-.pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:11px;border:1px solid}
-.confirmado{color:var(--ok)}.estimado{color:var(--es)}.nao_encontrado,.pendente{color:var(--no)}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--ln);font-size:14px}
-ul{margin:0;padding-left:18px}li{margin:3px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.stat{background:var(--p2);border-radius:8px;padding:10px}.stat b{display:block;font-size:19px}.stat span{font-size:12px;color:var(--mu)}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}th{color:var(--mu);font-weight:600}tr.best td:first-child{color:var(--ac);font-weight:700}
-.warn{border:1px solid #8a6a1c;background:#3a2d0c;color:#f6dc9a;border-radius:8px;padding:10px;font-size:13px}.bad{border-color:#8a3a35;background:#3a1512;color:#f3b4af}
-.nv.baixo{color:var(--ok)}.nv.medio{color:var(--es)}.nv.alto{color:var(--no)}.nv{font-weight:700}.err{color:var(--no);font-size:14px;min-height:20px}.ovf{overflow:auto}
-@media(max-width:760px){.two{grid-template-columns:1fr}}
-@media print{.steps,.noprint,button{display:none!important}body{background:#fff;color:#000}.card{border-color:#999;background:#fff}.scr{display:none!important}#s4{display:grid!important}}
-</style>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ALMAFLUXO · Inteligência Imobiliária</title>
+  
+  <!-- ═══════════════════════════════════════
+       1. ESTILOS BASE DA PLATAFORMA
+  ════════════════════════════════════════ -->
+  <style>
+    :root{--bg:#0e1a1f;--pn:#14252c;--p2:#1b3039;--ln:#2c4651;--tx:#eaf2f0;--mu:#93aaa8;--ac:#e0a526;--ok:#4cc38a;--es:#e0a526;--no:#e5675f}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+    .app{max-width:1100px;margin:auto;padding:16px;display:grid;gap:14px}
+    h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}h3{font-size:13px;color:var(--mu);margin:12px 0 6px;font-weight:600}
+    .mu{color:var(--mu);font-size:13px}.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:16px}
+    .steps{display:flex;gap:6px;overflow:auto}.st{flex:1;min-width:120px;padding:8px 10px;border-radius:8px;background:var(--pn);border:1px solid var(--ln);color:var(--mu);font-size:13px;text-align:left;cursor:pointer}
+    .st.on{border-color:var(--ac);color:var(--tx)}.st:disabled{opacity:.45;cursor:default}
+    .scr{display:none;gap:14px}.scr.on{display:grid}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+    input,select,textarea{width:100%;background:#0b1519;color:var(--tx);border:1px solid var(--ln);border-radius:7px;padding:9px;font:inherit}
+    input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+    .btn{background:var(--p2);color:var(--tx);border:1px solid var(--ln);border-radius:7px;padding:10px 14px;font:inherit;cursor:pointer}
+    .btn.pr{background:var(--ac);border-color:var(--ac);color:#1a1405;font-weight:700}.btn:disabled{opacity:.5;cursor:wait}
+    .hero{padding:44px 16px;text-align:left;max-width:680px;margin:0 auto;display:grid;gap:14px}.hero h1{font-size:30px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:220px}
+    .pill{display:inline-block;border-radius:20px;padding:1px 8px;font-size:11px;border:1px solid}
+    .confirmado{color:var(--ok)}.estimado{color:var(--es)}.nao_encontrado,.pendente{color:var(--no)}
+    .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--ln);font-size:14px}
+    ul{margin:0;padding-left:18px}li{margin:3px 0}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.stat{background:var(--p2);border-radius:8px;padding:10px}.stat b{display:block;font-size:19px}.stat span{font-size:12px;color:var(--mu)}
+    table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}th{color:var(--mu);font-weight:600}tr.best td:first-child{color:var(--ac);font-weight:700}
+    .warn{border:1px solid #8a6a1c;background:#3a2d0c;color:#f6dc9a;border-radius:8px;padding:10px;font-size:13px}.bad{border-color:#8a3a35;background:#3a1512;color:#f3b4af}
+    .nv.baixo{color:var(--ok)}.nv.medio{color:var(--es)}.nv.alto{color:var(--no)}.nv{font-weight:700}.err{color:var(--no);font-size:14px;min-height:20px}.ovf{overflow:auto}
+    @media(max-width:760px){.two{grid-template-columns:1fr}}
+    @media print{.steps,.noprint,button{display:none!important}body{background:#fff;color:#000}.card{border-color:#999;background:#fff}.scr{display:none!important}#s4{display:grid!important}}
+  </style>
 
-<!-- Investir em obras (corretora) -->
-<style>
-.modes{display:flex;gap:8px;flex-wrap:wrap}.md{flex:1;min-width:170px;padding:11px 12px;border-radius:8px;background:var(--pn);border:1px solid var(--ln);color:var(--mu);font:inherit;font-weight:600;cursor:pointer;text-align:center}.md.on{border-color:var(--ac);color:var(--tx)}
-.inv{display:grid;gap:14px}body:not(.modo-inv) .inv{display:none}body.modo-inv .steps,body.modo-inv .scr{display:none!important}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{border:1px solid var(--ln);background:var(--p2);color:var(--mu);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.chip.on{border-color:var(--ac);color:var(--tx);font-weight:700}
-.ob{display:grid;gap:9px;text-align:left}.ob h2{margin:0}.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11px;border:1px solid var(--ln);color:var(--mu);margin-right:4px}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.fim{color:var(--ac);border-color:var(--ac)}
-.bar{height:12px;border-radius:7px;background:var(--p2);overflow:hidden}.bar>i{display:block;height:100%;background:var(--ok)}.bar.fim>i{background:var(--ac)}
-.pre{white-space:pre-wrap;font-size:13px;color:var(--mu);margin:8px 0 0}.invbuy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.invbuy input[type=number]{max-width:150px}.invbuy label{display:flex;gap:6px;align-items:flex-start;margin:0;flex:1;min-width:220px}.invbuy label input{width:auto;margin-top:3px}
-.okmsg{color:var(--ok);font-size:14px}.adm-ob{border:1px solid var(--ln);border-radius:8px;padding:10px;margin:8px 0}
-@media print{.inv,.modes{display:none!important}}
-</style>
+  <!-- ═══════════════════════════════════════
+       2. ESTILOS: INVESTIR EM OBRAS (CORRETORA)
+  ════════════════════════════════════════ -->
+  <style>
+    .modes{display:flex;gap:8px;flex-wrap:wrap}.md{flex:1;min-width:170px;padding:11px 12px;border-radius:8px;background:var(--pn);border:1px solid var(--ln);color:var(--mu);font:inherit;font-weight:600;cursor:pointer;text-align:center}.md.on{border-color:var(--ac);color:var(--tx)}
+    .inv{display:grid;gap:14px}body:not(.modo-inv) .inv{display:none}body.modo-inv .steps,body.modo-inv .scr{display:none!important}
+    .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{border:1px solid var(--ln);background:var(--p2);color:var(--mu);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.chip.on{border-color:var(--ac);color:var(--tx);font-weight:700}
+    .ob{display:grid;gap:9px;text-align:left}.ob h2{margin:0}.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11px;border:1px solid var(--ln);color:var(--mu);margin-right:4px}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.fim{color:var(--ac);border-color:var(--ac)}
+    .bar{height:12px;border-radius:7px;background:var(--p2);overflow:hidden}.bar>i{display:block;height:100%;background:var(--ok)}.bar.fim>i{background:var(--ac)}
+    .pre{white-space:pre-wrap;font-size:13px;color:var(--mu);margin:8px 0 0}.invbuy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.invbuy input[type=number]{max-width:150px}.invbuy label{display:flex;gap:6px;align-items:flex-start;margin:0;flex:1;min-width:220px}.invbuy label input{width:auto;margin-top:3px}
+    .okmsg{color:var(--ok);font-size:14px}.adm-ob{border:1px solid var(--ln);border-radius:8px;padding:10px;margin:8px 0}
+    @media print{.inv,.modes{display:none!important}}
+  </style>
 
-<!-- Estilos da tela de login -->
-<style>
-#tela-login{position:fixed;inset:0;background:#07111d;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;transition:opacity .3s}
-#tela-login.oculta{opacity:0;pointer-events:none}
-.caixa-login{background:#0e1d2c;border:1px solid #294158;border-radius:12px;padding:28px;width:100%;max-width:400px}
-.caixa-login h2{margin:0 0 8px;font-size:20px;color:#eff7ff}
-.caixa-login .sub{color:#9eb1c4;margin-bottom:20px;font-size:14px}
-.caixa-login label{display:block;font-size:13px;color:#9eb1c4;margin-bottom:4px}
-.caixa-login input{width:100%;background:#091725;color:#eff7ff;border:1px solid #294158;border-radius:7px;padding:10px;font-size:15px;margin-bottom:12px}
-.caixa-login input:focus{outline:2px solid #ffd17a;outline-offset:1px}
-.caixa-login button{width:100%;background:linear-gradient(100deg,#147dc0,#168eaa);border:none;border-radius:7px;padding:10px;font-size:15px;font-weight:600;color:#fff;cursor:pointer}
-.caixa-login button:disabled{opacity:.5;cursor:wait}
-.erro-login{margin-top:12px;color:#ff7777;min-height:20px;font-size:14px}
-#info-logado{padding:12px;background:#0f2a38;border-radius:6px;color:#69e2b6;margin-bottom:14px}
-.sair-btn{background:transparent;border:1px solid #294158;color:#9eb1c4;margin-top:10px}
-/* A tela de login SEMPRE aparece */
-#tela-login{display:flex}
-/* O conteúdo só aparece após login */
-.app{visibility:hidden}
-body.logado .app{visibility:visible}
-<style>
-/* Estilos para o chat widget */
-#almafluxo-chat-widget button:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-}
+  <!-- ═══════════════════════════════════════
+       3. ESTILOS DA TELA DE LOGIN
+  ════════════════════════════════════════ -->
+  <style>
+    #tela-login{position:fixed;inset:0;background:#07111d;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;transition:opacity .3s}
+    #tela-login.oculta{opacity:0;pointer-events:none}
+    .caixa-login{background:#0e1d2c;border:1px solid #294158;border-radius:12px;padding:28px;width:100%;max-width:400px}
+    .caixa-login h2{margin:0 0 8px;font-size:20px;color:#eff7ff}
+    .caixa-login .sub{color:#9eb1c4;margin-bottom:20px;font-size:14px}
+    .caixa-login label{display:block;font-size:13px;color:#9eb1c4;margin-bottom:4px}
+    .caixa-login input{width:100%;background:#091725;color:#eff7ff;border:1px solid #294158;border-radius:7px;padding:10px;font-size:15px;margin-bottom:12px}
+    .caixa-login input:focus{outline:2px solid #ffd17a;outline-offset:1px}
+    .caixa-login button{width:100%;background:linear-gradient(100deg,#147dc0,#168eaa);border:none;border-radius:7px;padding:10px;font-size:15px;font-weight:600;color:#fff;cursor:pointer}
+    .caixa-login button:disabled{opacity:.5;cursor:wait}
+    .erro-login{margin-top:12px;color:#ff7777;min-height:20px;font-size:14px}
+    #info-logado{padding:12px;background:#0f2a38;border-radius:6px;color:#69e2b6;margin-bottom:14px}
+    .sair-btn{background:transparent;border:1px solid #294158;color:#9eb1c4;margin-top:10px}
+    /* A tela de login SEMPRE aparece inicialmente */
+    #tela-login{display:flex}
+    /* O conteúdo só aparece após login */
+    .app{visibility:hidden}
+    body.logado .app{visibility:visible}
+  </style> <!-- ✅ CORREÇÃO: Tag de fechamento adicionada aqui -->
 
-#almafluxo-chat-window {
-  animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Estilos para contratos */
-#contratos-corretor-section {
-  animation: fadeIn 0.5s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Responsividade */
-@media (max-width: 768px) {
-  #almafluxo-chat-window {
-    width: 300px;
-    height: 450px;
-  }
-}
+  <!-- ═══════════════════════════════════════
+       4. ESTILOS DO CHAT WIDGET E CONTRATOS
+  ════════════════════════════════════════ -->
+  <style>
+    /* Estilos para o chat widget */
+    #almafluxo-chat-widget button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+    #almafluxo-chat-window {
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Estilos para a seção de contratos */
+    #contratos-corretor-section {
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    /* Responsividade do Chat */
+    @media (max-width: 768px) {
+      #almafluxo-chat-window {
+        width: 300px;
+        height: 450px;
+      }
+    }
+    .af-chat-fab{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;background:var(--accent,#0b6b6b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:9998;transition:transform .2s}
+    .af-chat-fab:hover{transform:scale(1.06)}
+    .af-chat-box{position:fixed;right:20px;bottom:90px;width:360px;max-width:calc(100vw - 40px);height:520px;max-height:calc(100vh - 120px);background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;z-index:9999;overflow:hidden}
+    .af-chat-box.oculta{display:none}
+    .af-chat-head{background:var(--accent,#0b6b6b);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+    .af-chat-head strong{display:block;font-size:15px}
+    .af-chat-status{font-size:12px;opacity:.9}
+    .af-chat-head button{background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+    .af-chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f6f7f6}
+    .af-chat-msg{max-width:85%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+    .af-chat-msg.user{align-self:flex-end;background:var(--accent,#0b6b6b);color:#fff;border-bottom-right-radius:4px}
+    .af-chat-msg.bot{align-self:flex-start;background:#fff;color:#222;border:1px solid #e5e7e5;border-bottom-left-radius:4px}
+    .af-chat-msg.typing{opacity:.7;font-style:italic}
+    .af-chat-form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee;background:#fff}
+    .af-chat-form input{flex:1;padding:10px 12px;border:1px solid #ddd;border-radius:20px;font-size:14px;outline:none}
+    .af-chat-form input:focus{border-color:var(--accent,#0b6b6b)}
+    .af-chat-form button{background:var(--accent,#0b6b6b);color:#fff;border:0;padding:0 16px;border-radius:20px;cursor:pointer;font-weight:600}
+    .af-chat-form button:disabled{opacity:.6;cursor:not-allowed}
+    .af-chat-foot{font-size:11px;color:#888;text-align:center;padding:6px;background:#fafafa;border-top:1px solid #eee}
 </style>
 </head>
 <body>
@@ -226,113 +251,76 @@ body.logado .app{visibility:visible}
 <div class="row noprint"><input id="titulo" placeholder="Título para salvar" style="max-width:320px"><button class="btn pr" id="salvar">Salvar análise</button><button class="btn" id="imp">Imprimir / PDF</button><button class="btn" id="json">Exportar JSON</button><button class="btn pr" id="proj">Enviar ao Projetar</button><button class="btn" id="pubav" style="display:none">Publicar avaliação no anúncio</button><button class="btn" id="projJson">Baixar projeto (.json)</button><button class="btn" data-back="2">Ajustar dados</button></div><div class="err" id="e4" role="alert"></div></section>
 </div>
 
-<!-- ═══════════════════════════════════════
-  CENTRAL DE ATENDIMENTO (WIDGET)
-═══════════════════════════════════════ -->
-<style>
-  .af-chat-widget { position: fixed; bottom: 24px; right: 24px; z-index: 9999; font-family: system-ui, -apple-system, sans-serif; }
-  .af-chat-btn { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); font-size: 24px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
-  .af-chat-btn:hover { transform: scale(1.05); }
-  .af-chat-window { display: none; position: absolute; bottom: 70px; right: 0; width: 340px; height: 480px; background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); flex-direction: column; overflow: hidden; border: 1px solid #e2e8f0; }
-  .af-chat-header { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white; padding: 16px; display: flex; justify-content: space-between; align-items: flex-start; }
-  .af-chat-header h4 { margin: 0; font-size: 15px; font-weight: 600; }
-  .af-chat-header p { margin: 4px 0 0 0; font-size: 12px; opacity: 0.9; }
-  .af-chat-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; line-height: 1; }
-  .af-chat-messages { flex: 1; padding: 16px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 12px; }
-  .af-msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.4; }
-  .af-msg.bot { background: white; color: #334155; border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); align-self: flex-start; }
-  .af-msg.user { background: #4f46e5; color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
-  .af-msg small { display: block; margin-top: 4px; font-size: 10px; opacity: 0.7; }
-  .af-chat-input-area { padding: 12px; border-top: 1px solid #e2e8f0; background: white; display: flex; gap: 8px; }
-  .af-chat-input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; outline: none; }
-  .af-chat-input:focus { border-color: #4f46e5; }
-  .af-chat-send { background: #4f46e5; color: white; border: none; padding: 0 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
-  .af-chat-disclaimer { font-size: 10px; color: #94a3b8; text-align: center; padding: 0 12px 8px 12px; background: white; }
-</style>
-
-<div class="af-chat-widget">
-  <button class="af-chat-btn" id="afChatToggle" title="Central de atendimento">💬</button>
-  <div class="af-chat-window" id="afChatWindow">
-    <div class="af-chat-header">
-      <div>
-        <h4>Central de atendimento</h4>
-        <p>Disponível · Tire suas dúvidas</p>
-      </div>
-      <button class="af-chat-close" id="afChatClose">×</button>
+<!-- ═══ CHAT DE ATENDIMENTO ALMAFLUXO ═══ -->
+<div id="afChatFab" class="af-chat-fab" aria-label="Abrir atendimento">💬</div>
+<div id="afChatBox" class="af-chat-box oculta" role="dialog" aria-label="Atendimento">
+  <header class="af-chat-head">
+    <div>
+      <strong>Atendimento ALMAFLUXO</strong>
+      <span class="af-chat-status">● disponível</span>
     </div>
-    <div class="af-chat-messages" id="afChatMessages">
-      <div class="af-msg bot">Olá! Como podemos ajudar?<small>Atendimento · agora</small></div>
-    </div>
-    <div class="af-chat-input-area">
-      <input type="text" class="af-chat-input" id="afChatInput" placeholder="Digite sua mensagem...">
-      <button class="af-chat-send" id="afChatSend">Enviar</button>
-    </div>
-    <div class="af-chat-disclaimer">Atendimento público · suas mensagens são registradas para resposta da equipe.</div>
-  </div>
+    <button id="afChatClose" aria-label="Fechar">×</button>
+  </header>
+  <div id="afChatMsgs" class="af-chat-msgs"></div>
+  <form id="afChatForm" class="af-chat-form" autocomplete="off">
+    <input id="afChatInput" type="text" placeholder="Escreva sua mensagem…" required />
+    <button type="submit" id="afChatSend">Enviar</button>
+  </form>
+  <footer class="af-chat-foot">Atendimento público · suas mensagens são registradas para resposta da equipe.</footer>
 </div>
 
 <script>
-  // 1. Lógica do Widget de Atendimento (Isolada em IIFE para não conflitar com o Worker)
-  (function() {
-    const toggleBtn = document.getElementById('afChatToggle');
-    const chatWindow = document.getElementById('afChatWindow');
-    const closeBtn = document.getElementById('afChatClose');
-    const sendBtn = document.getElementById('afChatSend');
-    const chatInput = document.getElementById('afChatInput');
-    const messagesContainer = document.getElementById('afChatMessages');
 
-    function toggleChat() {
-      const isHidden = chatWindow.style.display === 'none' || chatWindow.style.display === '';
-      chatWindow.style.display = isHidden ? 'flex' : 'none';
-      toggleBtn.textContent = isHidden ? '✕' : '💬';
-      if (isHidden) setTimeout(() => chatInput.focus(), 100);
-    }
-
-    function sendMessage() {
-      const text = chatInput.value.trim();
-      if (!text) return;
-      const userMsg = document.createElement('div');
-      userMsg.className = 'af-msg user';
-      userMsg.innerHTML = text + '<small>Você · agora</small>';
-      messagesContainer.appendChild(userMsg);
-      chatInput.value = '';
-      messagesContainer.scrollTop = messagesContainer.scrollHeight;
-
-      setTimeout(() => {
-        const botMsg = document.createElement('div');
-        botMsg.className = 'af-msg bot';
-        botMsg.innerHTML = 'Recebemos sua mensagem: "' + text + '". Nossa equipe irá responder em breve.<small>Atendimento · agora</small>';
-        messagesContainer.appendChild(botMsg);
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-      }, 800);
-    }
-
-    if (toggleBtn) toggleBtn.addEventListener('click', toggleChat);
-    if (closeBtn) closeBtn.addEventListener('click', toggleChat);
-    if (sendBtn) sendBtn.addEventListener('click', sendMessage);
-    if (chatInput) chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
-  })();
-
-  // 2. Lógica de Exibição dos Contratos (Hook no seu Worker existente)
+  // ═══════════════════════════════════════
+  // 2. INTEGRAÇÃO: CONTRATOS DO CORRETOR
+  // ═══════════════════════════════════════
   function atualizarSecaoContratos() {
-    const secaoContratos = document.getElementById('contratos-corretor-section');
-    if (!secaoContratos) return;
-    
-    // Verifica se o CRECI está ativo (usando a variável global 'S' que o seu Worker já utiliza)
+    const secao = document.getElementById('contratos-corretor-section');
+    const lista = document.getElementById('contratos-lista');
+    if (!secao || !lista) return;
+
+    // Usa o estado global 'S' que o Worker já gerencia (sem depender de localStorage redundante)
     if (typeof S !== 'undefined' && S.creci === 'ativo') {
-      secaoContratos.style.display = 'block';
-      const conteudo = document.getElementById('contratos-lista');
-      if (conteudo && conteudo.innerHTML.includes('Aguardando validação')) {
-        conteudo.innerHTML = `
-          <div style="background: white; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 8px;">
-            <strong>Empreendimento Modelo Alpha</strong><br>
-            <span style="font-size: 12px; color: #64748b;">Modalidade: Venda | Versão: 1.2</span>
-            <button style="margin-top: 8px; padding: 6px 12px; background: #4f46e5; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;" onclick="alert('Aceite registrado e enviado ao Worker.')">Aceitar Termos</button>
+      secao.style.display = 'block';
+      
+      // Renderiza apenas se ainda estiver com a mensagem padrão de "Aguardando"
+      if (lista.innerHTML.includes('Aguardando validação')) {
+        lista.innerHTML = `
+          <div style="background: white; padding: 16px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #e0e0e0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 style="margin: 0 0 8px 0; color: #333;">Edifício Central</h4>
+                <p style="margin: 0; font-size: 13px; color: #666;">Modalidade: Venda | Versão: 1.0</p>
+              </div>
+              <div>
+                <span style="padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #fff3cd; color: #856404;">Pendente</span>
+                <button onclick="aceitarContrato(1)" style="margin-left: 8px; padding: 6px 12px; background: #4f46e5; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">Aceitar</button>
+              </div>
+            </div>
+          </div>
+          <div style="background: white; padding: 16px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #e0e0e0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 style="margin: 0 0 8px 0; color: #333;">Residencial Parque</h4>
+                <p style="margin: 0; font-size: 13px; color: #666;">Modalidade: Locação | Versão: 1.2</p>
+              </div>
+              <div>
+                <span style="padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #d4edda; color: #155724;">Aceito</span>
+              </div>
+            </div>
           </div>
         `;
       }
     } else {
-      secaoContratos.style.display = 'none';
+      secao.style.display = 'none';
+    }
+  }
+
+  function aceitarContrato(id) {
+    if (confirm('Você aceita os termos deste contrato? Esta ação será registrada no sistema.')) {
+      alert('Contrato aceito com sucesso!');
+      // Futuramente, aqui entra a chamada fetch('/api/contratos/aceitar', ...)
+      atualizarSecaoContratos(); 
     }
   }
 
@@ -345,531 +333,495 @@ body.logado .app{visibility:visible}
     };
   }
   
-  // Garante a verificação inicial ao carregar a página
   document.addEventListener('DOMContentLoaded', atualizarSecaoContratos);
-</script>
-// Função para carregar contratos do corretor
-function carregarContratosCorretor() {
-  const contratosSection = document.getElementById('contratos-corretor-section');
-  const contratosLista = document.getElementById('contratos-lista');
+
+
+  // ═══════════════════════════════════════
+  // 3. SCRIPT PRINCIPAL DO WORKER (INTACTO)
+  // ═══════════════════════════════════════
+  const $=id=>document.getElementById(id),B=location.hostname.endsWith('almafluxo.uk')?location.origin:'https://almafluxo.uk',API=(window.ALMA_API||B)+'/api/imobiliaria/';
+  const IDS=['forma','regiao','endereco','metro','servicos','emprego','perfil','mpb','classica','poprock','sertanejo','sambapagode','hiphop','funk','forro','fonteCultural','pesoCultural','fonte','notas','area','terreno','taxas','preparacao','contingencia','infra','ca','ocupacao','pavimentos','eficiencia','zoneamento','risco','tipo','unidades','areaUn','custoM2','projetos','extras','aluguel','vendaUn','vacancia','admin','manutencao','iptu','vendaTax','prazo'];
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const R=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),P=n=>((+n||0)*100).toFixed(1)+'%';
+  const stat=(l,v)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+  const MU=[['mpb','MPB'],['classica','Clássica'],['poprock','Pop / rock'],['sertanejo','Sertanejo'],['sambapagode','Samba / pagode'],['hiphop','Hip-hop'],['funk','Funk'],['forro','Forró']];
   
-  // Verificar se o usuário é corretor validado
-  const isCorretor = localStorage.getItem('almafluxo_corretor_validado') === 'true';
-  
-  if (isCorretor) {
-    contratosSection.style.display = 'block';
-    
-    // Aqui você pode fazer fetch para o backend
-    // Exemplo: fetch('/api/contratos-corretor').then(response => response.json())
-    
-    // Simulação de contratos
-    const contratos = [
-      { id: 1, empreendimento: 'Edifício Central', modalidade: 'Venda', status: 'Pendente', versao: '1.0' },
-      { id: 2, empreendimento: 'Residencial Parque', modalidade: 'Locação', status: 'Aceito', versao: '1.2' }
-    ];
-    
-    if (contratos.length > 0) {
-      contratosLista.innerHTML = contratos.map(c => `
-        <div style="background: white; padding: 16px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #e0e0e0;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <h4 style="margin: 0 0 8px 0; color: #333;">${c.empreendimento}</h4>
-              <p style="margin: 0; font-size: 13px; color: #666;">Modalidade: ${c.modalidade} | Versão: ${c.versao}</p>
-            </div>
-            <div>
-              <span style="padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; background: ${c.status === 'Aceito' ? '#d4edda' : '#fff3cd'}; color: ${c.status === 'Aceito' ? '#155724' : '#856404'};">
-                ${c.status}
-              </span>
-              ${c.status === 'Pendente' ? `<button onclick="aceitarContrato(${c.id})" style="margin-left: 8px; padding: 6px 12px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">Aceitar</button>` : ''}
-            </div>
-          </div>
-        </div>
-      `).join('');
-    } else {
-      contratosLista.innerHTML = '<p style="color: #999; font-style: italic;">Nenhum contrato pendente.</p>';
+  // LÓGICA DE AUTENTICAÇÃO — VERIFICAÇÃO
+  (function(){
+    const tela = document.getElementById('tela-login');
+    const form = document.getElementById('form-login');
+    const info = document.getElementById('info-logado');
+    const erro = document.getElementById('af_erro');
+    const btn = document.getElementById('af_entrar');
+    const eInput = document.getElementById('af_e');
+    const sInput = document.getElementById('af_s');
+    const CHAVE_SESSAO = 'almafluxo_usuario';
+
+    function logado(usuario){
+      tela.classList.add('oculta');
+      document.body.classList.add('logado');
+      console.log('✅ Sessão ativa:', usuario.email);
     }
-  } else {
-    contratosSection.style.display = 'none';
+
+    function deslogar(){
+      localStorage.removeItem(CHAVE_SESSAO);
+      tela.classList.remove('oculta');
+      document.body.classList.remove('logado');
+      info.style.display = 'none';
+      form.style.display = 'block';
+      erro.textContent = '';
+    }
+
+    function jaEstouLogado(){
+      try{
+        const s = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || 'null');
+        if (s && s.email && s.sessionToken) return s;
+      }catch(e){}
+      return null;
+    }
+
+    async function fazerLogin(){
+      const email = eInput.value.trim().toLowerCase();
+      const senha = sInput.value;
+      erro.textContent = '';
+      if (!email || !senha){ erro.textContent = 'Informe e-mail e senha.'; return; }
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      try{
+        const base = location.hostname.endsWith('almafluxo.uk') ? '' : 'https://almafluxo.uk';
+        const r = await fetch(base + '/proxy/central', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ action: 'login', email: email, senha: senha })
+        });
+        const d = await r.json().catch(() => ({}));
+        const ok = d.ok === true || d.autenticado === true || d.status === 'success';
+        if (!ok) throw new Error(d.error || d.message || 'E-mail ou senha incorretos.');
+        const u = d.usuario || d;
+        const tok = d.token || d.sessionToken || u.sessionToken;
+        if (!tok) throw new Error('O servidor não devolveu a sessão. Tente de novo.');
+        const usuario = { nome: u.nome || email.split('@')[0], email: email, sessionToken: tok, master: !!(d.master || u.master) };
+        localStorage.setItem(CHAVE_SESSAO, JSON.stringify(usuario));
+        logado(usuario);
+        document.dispatchEvent(new CustomEvent('af-logado', { detail: usuario }));
+      }catch(er){
+        erro.textContent = er.message || 'Não foi possível entrar.';
+      }finally{
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+        sInput.value = '';
+      }
+    }
+
+    window.AFDeslogar = deslogar;
+    btn.onclick = fazerLogin;
+    sInput.addEventListener('keydown', e => e.key === 'Enter' && fazerLogin());
+    const u = jaEstouLogado();
+    if (u){
+      logado(u);
+    }else{
+      tela.classList.remove('oculta');
+      document.body.classList.remove('logado');
+    }
+  })();
+
+  function culturalHtml(r){const s=r.sinal_cultural;if(!s||!s.perfil)return'';const L=MU.filter(([k])=>s.perfil[k]>0);if(!L.length)return'';
+   return '<h3>Perfil musical do território · '+esc(s.fonte)+'</h3>'+L.map(([k,n])=>`<div class="kv"><span>${n}</span><span style="width:45%;background:var(--p2);border-radius:4px"><span style="display:block;height:8px;border-radius:4px;background:var(--ac);width:${s.perfil[k]}%"></span></span></div>`).join('')+'<p class="mu">'+(s.uso_no_calculo?'Incluído na aderência dos produtos como hipótese de peso limitado; não altera o nível de risco.':'Apenas descritivo; fora do cálculo.')+'</p>'}
+  const NV={baixo:'Baixo',medio:'Médio',alto:'Alto'};
+  const ST={confirmado:'confirmado',estimado:'estimado',nao_encontrado:'não encontrado'};
+  let S={cons:'',terr:null,res:null,ent:null,max:1};
+  function sess(){let s=window.ALMA_SESSION||{};if(!s.email){try{s=JSON.parse(localStorage.getItem('almafluxo_usuario')||'{}')}catch(e){s={}}}return s}
+
+  async function apiKPG(action, corpo){
+    const s = sess();
+    const r = await fetch('https://almafluxo.uk/proxy/kpg', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action, email:s.email, sessionToken:s.sessionToken, ...corpo})
+    });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || j.ok===false) throw new Error(j.error || 'HTTP '+r.status);
+    return j;
   }
-}
 
-// Função para aceitar contrato
-function aceitarContrato(contratoId) {
-  if (confirm('Você aceita os termos deste contrato?')) {
-    // Aqui você pode fazer fetch para o backend
-    // Exemplo: fetch('/api/contratos/aceitar', { method: 'POST', body: JSON.stringify({ contratoId }) })
-    
-    alert('Contrato aceito com sucesso!');
-    carregarContratosCorretor(); // Recarregar lista
+  async function api(rota,corpo,base){const s=sess();if(!s.email||!s.sessionToken)throw new Error('Entre na sua conta ALMAFLUXO e abra esta página pelo portal.');
+   let r;try{r=await fetch((base||API)+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...corpo,email:s.email,sessionToken:s.sessionToken})})}catch(e){throw new Error('Sem conexão com o Worker. Verifique a internet e tente de novo.')}
+   const d=await r.json().catch(()=>({}));if(r.status===401){try{localStorage.removeItem('almafluxo_usuario')}catch(e){}setTimeout(()=>location.reload(),1500);throw new Error('Sessão expirada. Entre novamente.')}if(r.status===403&&d.creci!==undefined){S.creci=d.creci;pintarCreci()}if(!r.ok||!d.ok)throw new Error(d.error||'Falha ao processar ('+r.status+')');return d}
+  function show(n){S.max=Math.max(S.max,n);document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id==='s'+n));
+   document.querySelectorAll('.st').forEach(b=>{const k=+b.dataset.s;b.classList.toggle('on',k===n);b.disabled=k>S.max});scrollTo(0,0)}
+  function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
+  function inputs(){return {...Object.fromEntries(IDS.map(i=>[i,$(i).value])),nivelTerr:S.nivel||'',usarCultural:$('usarCultural').checked}}
+  $('tipo').innerHTML='<option value="studios">Studios / quitinetes</option><option value="casas">Casas compactas</option><option value="luxo">Casas de alto padrão</option><option value="galpao">Galpões / logística</option><option value="comercial">Salas / lojas comerciais</option><option value="misto">Uso misto</option>';
+  document.querySelectorAll('.st').forEach(b=>b.onclick=()=>show(+b.dataset.s));
+  document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(+b.dataset.back));
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
+  $('consulta').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+  $('go').onclick=async()=>{const q=$('consulta').value.trim();$('e1').textContent='';if(S.creci!=='ativo'){$('e1').textContent='Valide o seu CRECI abaixo para liberar a análise.';return}if(q.length<3){$('e1').textContent='Informe um CEP, endereço ou ponto de referência.';return}
+   busy($('go'),true,'Analisando o território…');
+   try{const d=await api('cep',{consulta:q});S.cons=q;S.terr=d;fillTerr(d);show(2)}catch(e){$('e1').textContent=e.message}finally{busy($('go'),false,'Iniciar análise territorial')}};
+  function fillTerr(d){const t=d.territorio,c=t.campos,rot={cep:'CEP',logradouro:'Logradouro',bairro:'Bairro',cidade:'Cidade',uf:'UF',coordenadas:'Coordenadas'};
+   $('terr').innerHTML=Object.keys(rot).map(k=>{const x=c[k]||{status:'nao_encontrado'};return `<div class="kv"><span>${rot[k]}: ${esc(x.valor)||'—'}</span><span class="pill ${x.status}">${ST[x.status]}${x.fonte?' · '+esc(x.fonte):''}</span></div>`}).join('')+`<p class="mu">${esc(d.aviso)}</p>`;
+   $('cands').innerHTML=(d.candidatos||[]).length?'Outras possibilidades: '+d.candidatos.map(x=>esc(x.display)).join(' | '):'';
+   const s=d.sugestao_campos||{},set=(k,v)=>{if(v!=null&&v!=='')$(k).value=v};['regiao','endereco','metro','servicos','emprego','perfil'].forEach(k=>set(k,s[k]));
+   const o=d.orientacao,li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+   const inf=d.infraestrutura?`<p class="mu">${esc(d.infraestrutura.fonte)}</p>`:'';
+   $('orient').innerHTML=(o.oportunidades.length?'<h3>Oportunidades (indícios)</h3>'+li(o.oportunidades):'')+(o.riscos.length?'<h3>Riscos e alertas</h3>'+li(o.riscos):'')+(o.lacunas_geo.length?'<h3>Não captado</h3>'+li(o.lacunas_geo):'')+'<h3>Pendente: o corretor precisa informar</h3>'+li(d.lacunas_dados)+'<h3>O que investigar</h3>'+li(o.investigar)+'<h3>Perguntas ao proprietário</h3>'+li(o.perguntas_proprietario)+inf;fillLeit(d.leitura_territorial)}
+  function fillLeit(L){S.nivel=L&&L.nivel||'';const li=a=>a&&a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+   if(!L||!L.nivel){$('leit').innerHTML='<p class="mu">Entorno não levantado: sem dados para classificar o risco territorial. Preencha os tempos manualmente.</p>';return}
+   $('leit').innerHTML=`<p>Risco territorial: <span class="nv ${L.nivel}">${NV[L.nivel]}</span> · leitura de ${L.lente==='conforto'?'conforto urbano (vida a pé)':'mobilidade e serviços'} · confiança ${esc(L.confianca)}</p>`+(L.a_favor.length?'<h3>A favor</h3>'+li(L.a_favor):'')+(L.atencao.length?'<h3>Atenção</h3>'+li(L.atencao):'')+'<h3>Confirmar em fontes públicas</h3>'+li(L.verificar)+`<p class="mu">${esc(L.nota)}</p>`}
+  $('analisar').onclick=async()=>{$('e2').textContent='';busy($('analisar'),true,'Calculando…');
+   try{const d=await api('analisar',{inputs:inputs()});S.savedId=null;S.projeto=null;S.res=d.resultado;S.ent=d.entradas;fillRes(d.resultado);show(3)}catch(e){$('e2').textContent=e.message}finally{busy($('analisar'),false,'Analisar viabilidade')}};
+  function fillRes(r){const p=r.principal,l=p.locacao,v=p.venda,best=r.ranking.renda[0];
+   $('reco').innerHTML=`<div class="warn">${esc(r.recomendacao)}</div>`;
+   $('alertas').innerHTML=r.alertas.map(a=>`<div class="warn ${a[0]==='bad'?'bad':''}" style="margin-top:8px">${esc(a[1])}</div>`).join('')+(r.lacunas.length?`<p class="mu">Lacunas que aumentam o risco: ${r.lacunas.map(esc).join('; ')}.</p>`:'');
+   $('cmp').innerHTML='<tr><th>Produto</th><th>Un.</th><th>Capital</th><th>Receita líq./ano</th><th>Yield líq.</th><th>Payback</th><th>Margem venda</th><th>Prazo</th><th>Risco</th><th>Aptidão</th></tr>'+
+    r.cenarios.map(c=>`<tr class="${c.produto===best?'best':''}"><td>${esc(c.nome)}</td><td>${c.unidades}</td><td>${R(c.investimento)}</td><td>${R(c.receita_liquida_ano)}</td><td>${P(c.yield_liquido)}</td><td>${c.payback_anos?c.payback_anos+' anos':'—'}</td><td>${P(c.margem_venda)}</td><td>${c.prazo_meses} m</td><td class="nv ${c.nivel_risco}">${NV[c.nivel_risco]}</td><td>${c.aptidao_territorial}/100</td></tr>`).join('');
+   $('stat').innerHTML=stat('Acessibilidade',r.territorio.acessibilidade+'/100')+stat('Edificável',r.territorio.area_edificavel_m2+' m²')+stat('Investimento',R(p.investimento))+stat('Yield líquido',P(l.yield_liquido))+stat('Payback',l.payback_anos?l.payback_anos+' anos':'—')+stat('Margem de venda',P(v.margem))+stat('Risco do investimento',NV[p.nivel_risco]||'—');
+   $('loc').innerHTML=`<h3>Locação (${esc(p.produto)})</h3>Receita bruta ${R(l.receita_bruta_ano)}/ano<br>Vacância ${R(l.vacancia)} · Administração ${R(l.administracao)}<br>Manutenção ${R(l.manutencao)} · IPTU ${R(l.iptu_taxas)}<br><b>Líquida ${R(l.receita_liquida_ano)}/ano</b>`;
+   $('ven').innerHTML=`<h3>Venda</h3>Vendas ${R(v.receita_bruta)} · custos ${R(v.custos_venda)}<br>Investimento ${R(p.investimento)}<br><b>Resultado ${R(v.resultado)} (${P(v.margem)})</b><br>Prazo de obra ${v.prazo_obra_meses} meses`;
+   const t=S.terr&&S.terr.territorio,e=S.ent;$('rt').textContent=e.regiao||(t&&[t.bairro,t.cidade].filter(Boolean).join(', '))||'Análise imobiliária';
+   $('rb').innerHTML=`<p>Terreno de ${e.area} m², aquisição ${R(e.terreno)}, potencial edificável de ${r.territorio.area_edificavel_m2} m². Acessibilidade ${r.territorio.acessibilidade}/100 (tempos a pé estimados do entorno).</p><p>${esc(r.recomendacao)}</p><p>Risco do investimento: <b>${NV[p.nivel_risco]||'—'}</b>. Estudo indicativo, não exatidão.</p>${culturalHtml(r)}<p>Hipótese informada: <b>${esc(p.produto)}</b>, ${p.unidades} unidades, investimento ${R(p.investimento)}. Locação: yield líquido ${P(l.yield_liquido)}, payback ${l.payback_anos||'—'} anos. Venda: resultado ${R(v.resultado)}, margem ${P(v.margem)}.</p>`+
+    (r.alertas.length?'<h3>Alertas</h3><ul>'+r.alertas.map(a=>`<li>${esc(a[1])}</li>`).join('')+'</ul>':'')+(r.lacunas.length?'<h3>Pendências de validação</h3><ul>'+r.lacunas.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'')+
+    `<p><b>Próximos passos:</b> comparáveis reais, zoneamento e custos confirmados, conversa com o proprietário. ${esc(e.notas)}</p>`;
+   $('met').textContent=r.metodologia;$('avs').textContent=r.aviso;$('titulo').value=$('titulo').value||$('rt').textContent}
+  $('salvar').onclick=async()=>{$('e4').textContent='';busy($('salvar'),true,'Salvando…');
+   try{const d=await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio});$('e4').style.color='var(--ok)';S.savedId=d.id;$('e4').textContent='Análise salva. Código: '+d.id}catch(e){$('e4').style.color='';$('e4').textContent=e.message}finally{busy($('salvar'),false,'Salvar análise')}};
+  
+  async function pastaOrcamentosKPG(){
+    const sk = 'almafluxo_kpg_orcamentos_pasta:' + String(sess().email || '').toLowerCase();
+    try { const guardado = localStorage.getItem(sk); if(guardado) return guardado; } catch(e) {}
+    const lista = await apiKPG('listar', {});
+    const raiz = lista.raiz || lista.rootId || lista.pastaRaiz || '';
+    const itens = Array.isArray(lista.itens) ? lista.itens : [];
+    if(!raiz) throw new Error('KPG não informou a pasta raiz em listar().');
+
+    const nomePasta = 'Orçamentos do site';
+    let pasta = itens.find(x => x && x.p === raiz &&
+      String(x.n || x.nome || '').trim().toLocaleLowerCase('pt-BR') === nomePasta.toLocaleLowerCase('pt-BR') &&
+      (x.m === 'application/vnd.google-apps.folder' || x.tipo === 'pasta' || x.mimeType === 'application/vnd.google-apps.folder'));
+
+    if(pasta){
+      const existente = pasta.id || pasta.idPasta || pasta.pastaId;
+      if(existente){ try { localStorage.setItem(sk, existente); } catch(e) {} return existente; }
+    }
+
+    const criada = await apiKPG('criarPasta', { nome: nomePasta, pastaId: raiz });
+    const r = criada.result || criada.pasta || criada;
+    const pastaId = r.id || r.pastaId || r.idPasta || r.folderId || (r.pasta && (r.pasta.id || r.pasta.pastaId || r.pasta.folderId));
+    if(!pastaId) throw new Error('KPG recebeu criarPasta, mas não devolveu o ID da pasta. Resposta: ' + JSON.stringify(criada).slice(0,500));
+    try { localStorage.setItem(sk, pastaId); } catch(e) {}
+    return pastaId;
   }
-}
 
-// Carregar contratos quando a página carregar
-document.addEventListener('DOMContentLoaded', function() {
-  carregarContratosCorretor();
-});
+  async function enviar(){
+    if(!S.res || !S.res.principal) throw new Error('Analise a viabilidade antes de enviar.');
+    let id = S.savedId;
+    if(!id){
+      const salvo = await api('salvar', { inputs: inputs(), titulo: $('titulo').value, consulta: S.cons, territorio: S.terr && S.terr.territorio });
+      id = S.savedId = salvo.id;
+    }
+    const gerado = await api('projetar', { id });
+    const proj = gerado.projeto;
+    if(!proj || proj.formato !== 'kpg-orcamento-guiado') throw new Error('O Worker não devolveu o projeto completo.');
+    S.projetoJson = proj;
+    const pastaId = await pastaOrcamentosKPG();
+    const gravado = await apiKPG('criarArquivoTexto', { nome: proj.id + '.json', conteudo: JSON.stringify(proj, null, 2), mimeType: 'application/json', pastaId });
+    S.projeto = { id: proj.id, analiseId: id, formato: proj.formato, forma: proj.galpao ? 'galpão' : (proj.predio ? proj.predio.tipologia : 'projeto'), arquivo: gravado.arquivo || gravado.result || null, pastaId };
+    return S.projeto;
+  }
+  $('proj').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('proj'),true,'Enviando…');
+   try{const pr=await enviar();e.style.color='var(--ok)';e.textContent='Projeto '+pr.id+' ('+pr.forma+') gravado em KPG › Orçamentos do site. No Projetar, abra Projetos externos e use Atualizar do Drive.';}catch(x){e.textContent=x.message}finally{busy($('proj'),false,'Enviar ao Projetar')}};
+  $('projJson').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';try{if(!S.projetoJson){const g=await api('projetar',{id:S.savedId||(await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio})).id});S.projetoJson=g.projeto}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.projetoJson,null,2)],{type:'application/json'}));a.download=S.projetoJson.id+'.json';a.click();URL.revokeObjectURL(a.href)}catch(x){e.textContent=x.message}};
+  $('imp').onclick=()=>print();
+  $('json').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({consulta:S.cons,territorio:S.terr,entradas:S.ent,resultado:S.res,gerado:new Date().toISOString()},null,2)],{type:'application/json'}));a.download='analise-imobiliaria.json';a.click();URL.revokeObjectURL(a.href)};
+  $('minhas').onclick=async()=>{$('e1').textContent='';try{const d=await api('lista',{});$('lista').innerHTML=d.itens.length?d.itens.map(x=>`<div class="kv"><span>${esc(x.titulo)} <span class="mu">${esc(x.ts.slice(0,10))}</span></span><button class="btn" data-id="${esc(x.id)}">Abrir</button></div>`).join(''):'<p class="mu">Nenhuma análise salva ainda.</p>';
+   document.querySelectorAll('#lista [data-id]').forEach(b=>b.onclick=async()=>{try{const d=await api('relatorio',{id:b.dataset.id}),r=d.relatorio;IDS.forEach(i=>{if(r.inputs[i]!=null)$(i).value=r.inputs[i]});S.cons=r.entrada;S.terr=r.territorio?{territorio:r.territorio}:null;S.ent=r.inputs;S.res=r.resultado;$('usarCultural').checked=!!r.inputs.usarCultural;S.savedId=r.id;S.projeto=null;$('titulo').value=r.titulo;fillRes(r.resultado);show(4);S.max=4;show(4)}catch(e){$('e1').textContent=e.message}})}catch(e){$('e1').textContent=e.message}};
 
-const $=id=>document.getElementById(id),B=location.hostname.endsWith('almafluxo.uk')?location.origin:'https://almafluxo.uk',API=(window.ALMA_API||B)+'/api/imobiliaria/';
-const IDS=['forma','regiao','endereco','metro','servicos','emprego','perfil','mpb','classica','poprock','sertanejo','sambapagode','hiphop','funk','forro','fonteCultural','pesoCultural','fonte','notas','area','terreno','taxas','preparacao','contingencia','infra','ca','ocupacao','pavimentos','eficiencia','zoneamento','risco','tipo','unidades','areaUn','custoM2','projetos','extras','aluguel','vendaUn','vacancia','admin','manutencao','iptu','vendaTax','prazo'];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const R=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),P=n=>((+n||0)*100).toFixed(1)+'%';
-const stat=(l,v)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
-const MU=[['mpb','MPB'],['classica','Clássica'],['poprock','Pop / rock'],['sertanejo','Sertanejo'],['sambapagode','Samba / pagode'],['hiphop','Hip-hop'],['funk','Funk'],['forro','Forró']];
-// ═══════════════════════════════════════
-//  LÓGICA DE AUTENTICAÇÃO — VERIFICAÇÃO
-//═══════════════════════════════════════
-(function(){
-  const tela = document.getElementById('tela-login');
-  const form = document.getElementById('form-login');
-  const info = document.getElementById('info-logado');
-  const erro = document.getElementById('af_erro');
-  const btn = document.getElementById('af_entrar');
-  const eInput = document.getElementById('af_e');
-  const sInput = document.getElementById('af_s');
-  const CHAVE_SESSAO = 'almafluxo_usuario'; // ✅ Mesma chave usada na API
-
-  function logado(usuario){
-    tela.classList.add('oculta');
-    document.body.classList.add('logado');
-    console.log('✅ Sessão ativa:', usuario.email);
+  /* ───────── CRECI: cadastro, validação e liberação ───────── */
+  const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+  $('cr_uf').innerHTML='<option value="">Escolha</option>'+UFS.map(u=>`<option>${u}</option>`).join('');
+  S.creci='carregando';
+  function pintarCreci(){
+    const st=S.creci,box=$('creciSt'),form=$('creciForm'),c=S.creciDados;
+    const R={ativo:['#4cc38a','CRECI validado. Você está liberado para as próximas etapas.'],pendente:['#e0a526','CRECI enviado e em validação. Assim que for conferido você será liberado.'],recusado:['#e5675f','CRECI recusado'+(c&&c.nota?': '+c.nota:'')+'. Corrija os dados e envie de novo.'],sem_cadastro:['#93aaa8','Você ainda não cadastrou o CRECI. Preencha abaixo para liberar a plataforma.'],carregando:['#93aaa8','Verificando seu cadastro…']}[st]||['#93aaa8',''];
+    if(S.admin&&st==='ativo'&&!c)R[1]='Conta master: liberada sem CRECI, com acesso a todas as etapas e à fila de validação.';
+    box.innerHTML='<span style="color:'+R[0]+';font-weight:700">'+R[1]+'</span>'+(c&&st!=='sem_cadastro'?'<div class="mu">CRECI-'+esc(c.uf)+' '+esc(c.numero)+'-'+esc(c.tipo)+' · '+esc(c.nome)+'</div>':'')+(st==='pendente'?' <button class="btn" id="cr_ver" style="margin-left:8px">Atualizar situação</button>':'');
+    form.style.display=(st==='sem_cadastro'||st==='recusado')?'block':'none';
+    $('go').disabled=st!=='ativo';if(st==='ativo'||S.admin)setTimeout(carregarAnuncio,0);$('consulta').disabled=st!=='ativo';$('go').title=st==='ativo'?'':'Valide o CRECI para liberar';
+    const v=$('cr_ver');if(v)v.onclick=iniciarCreci;
+  }
+  async function iniciarCreci(){
+    const s=sess();if(!s.email||!s.sessionToken)return;$('quem').textContent='Conectado como '+s.email;
+    try{const d=await api('creci',{acao:'status'});S.creci=d.status;S.creciDados=d.creci;S.admin=!!d.admin;S.semAdmin=!!d.sem_admin;pintarCreci();if(S.admin)painelAdmin()}
+    catch(e){S.creci='sem_cadastro';pintarCreci();$('e0').textContent=e.message}
+  }
+  $('cr_env').onclick=async()=>{const e=$('e0');e.style.color='';e.textContent='';busy($('cr_env'),true,'Enviando…');
+    try{const d=await api('creci',{acao:'registrar',numero:$('cr_n').value,uf:$('cr_uf').value,tipo:$('cr_t').value,nome:$('cr_nome').value});S.creci=d.status;S.creciDados=d.creci;pintarCreci()}
+    catch(x){e.textContent=x.message}finally{busy($('cr_env'),false,'Enviar para validação')}};
+  async function painelAdmin(){
+    const box=$('adminBox');
+    try{const d=await api('creci',{acao:'listar'});
+      box.innerHTML='<h3>Fila de validação de CRECI (administrador)</h3>'+(S.semAdmin?'<div class="warn">Defina a variável CORRETORA_ADMINS no Worker com os e-mails de quem pode validar.</div>':'')+
+      (d.itens.length?d.itens.map(x=>`<div class="kv"><span><b>CRECI-${esc(x.uf)} ${esc(x.numero)}-${esc(x.tipo)}</b> · ${esc(x.nome)}<br><span class="mu">${esc(x.email)} · ${esc(x.status)}</span></span><span class="row"><button class="btn" data-a="aprovar" data-e="${esc(x.email)}">Aprovar</button><button class="btn" data-a="recusar" data-e="${esc(x.email)}">Recusar</button></span></div>`).join(''):'<p class="mu">Nenhum cadastro na fila.</p>')+'<p class="mu">Confira o número e o nome na consulta pública do CRECI do estado antes de aprovar.</p>';
+      box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const nota=b.dataset.a==='recusar'?(prompt('Motivo da recusa (aparece para o corretor):')||''):'';try{await api('creci',{acao:'decidir',alvo:b.dataset.e,decisao:b.dataset.a,nota});painelAdmin()}catch(x){$('e0').textContent=x.message}});
+    }catch(e){box.innerHTML='<p class="mu">'+esc(e.message)+'</p>'}
+    painelAnuncios();
   }
 
-  function deslogar(){
-    localStorage.removeItem(CHAVE_SESSAO);
-    tela.classList.remove('oculta');
-    document.body.classList.remove('logado');
-    info.style.display = 'none';
-    form.style.display = 'block';
-    erro.textContent = '';
+  /* ───────── Anúncios de terreno ───────── */
+  const n0=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+  const ANU=API.replace('/imobiliaria/','/anuncios/');
+  S.anuncioId=(function(){const q=new URLSearchParams(location.search).get('anuncio')||'';return /^[a-f0-9]{12}$/.test(q)?q:''})();
+  async function carregarAnuncio(){
+    if(!S.anuncioId||S.anuncio||S.creci!=='ativo'&&!S.admin)return;
+    try{const d=await api('corretor',{id:S.anuncioId},ANU),a=d.anuncio;S.anuncio=a;
+      let b=$('anuBanner');if(!b){b=document.createElement('div');b.id='anuBanner';b.className='card';b.style.textAlign='left';$('consulta').closest('.hero').insertBefore(b,$('consulta').closest('.row'))}
+      b.innerHTML='<h2>Avaliando o anúncio</h2><div><b>'+esc(a.titulo)+'</b></div><div class="mu">'+esc([a.endereco,a.bairro,a.cidade+(a.uf?'/'+a.uf:'')].filter(Boolean).join(', '))+' · '+n0(a.area)+' m²'+(a.preco?' · pedido '+R(a.preco):'')+'</div><div class="mu">Interesse: '+esc(a.objetivo==='investidor'?'o dono procura investidor':a.objetivo==='vender'?'o dono quer vender':'o dono quer construir')+'. Sua avaliação será publicada no anúncio, com o seu CRECI.</div>';
+      $('consulta').value=a.cep;if(a.area)$('area').value=a.area;if(a.preco)$('terreno').value=a.preco;$('pubav').style.display='';
+    }catch(e){$('e1').textContent=e.message}
+  }
+  $('pubav').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('pubav'),true,'Publicando…');
+    try{let id=S.savedId;if(!id){const sv=await api('salvar',{inputs:inputs(),titulo:$('titulo').value||(S.anuncio&&S.anuncio.titulo)||'Análise',consulta:S.cons,territorio:S.terr&&S.terr.territorio});id=S.savedId=sv.id}
+      const d=await api('corretor',{id:S.anuncioId,acao:'avaliar',analiseId:id},ANU);e.style.color='var(--ok)';e.textContent='Avaliação publicada no anúncio como '+d.avaliacao.corretor+'.'}
+    catch(x){e.textContent=x.message}finally{busy($('pubav'),false,'Publicar avaliação no anúncio')}};
+  async function painelAnuncios(){
+    const box=document.createElement('div');box.id='anuAdm';const velho=$('anuAdm');if(velho)velho.remove();$('adminBox').appendChild(box);
+    try{const d=await api('admin',{acao:'listar'},ANU);
+      box.innerHTML='<h3>Anúncios de terreno (administrador)</h3>'+(d.itens.length?d.itens.map(a=>`<div class="card" style="margin:8px 0;text-align:left"><b>${esc(a.titulo)}</b> <span class="mu">· ${esc(a.status)} · ${esc(a.objetivo)}</span><div class="mu">${esc(a.nome)} · ${esc(a.whats)} · CEP ${esc(a.cep)} · ${esc(a.bairro)}, ${esc(a.cidade)} · ${n0(a.area)} m²${a.preco?' · '+R(a.preco):''}</div><div class="mu">${esc(a.descricao)}</div>${(a.interesses||[]).length?'<div class="mu">Investidores interessados: '+a.interesses.map(i=>esc(i.nome)+' ('+esc(i.whats)+')').join('; ')+'</div>':''}${(a.avaliacoes||[]).length?'<div class="mu">Avaliações: '+a.avaliacoes.length+'</div>':''}
+        <div class="row" style="margin-top:6px"><button class="btn" data-ad="aprovar" data-id="${esc(a.id)}">Aprovar</button><button class="btn" data-ad="recusar" data-id="${esc(a.id)}">Recusar</button><button class="btn" data-ad="arquivar" data-id="${esc(a.id)}">Arquivar</button></div>
+        <div class="row" style="margin-top:6px"><input data-v="${esc(a.id)}" placeholder="link da transmissão ao vivo (YouTube)" value="${a.obra?'https://youtu.be/'+esc(a.obra.video):''}" style="flex:2"><input data-s="${esc(a.id)}" placeholder="fase da obra" value="${a.obra?esc(a.obra.status):''}" style="flex:1"><button class="btn" data-ob="${esc(a.id)}">Ligar obra ao vivo</button></div></div>`).join(''):'<p class="mu">Nenhum anúncio ainda.</p>')+'<p class="mu">A obra ao vivo aparece no canal /conversa/obras para os totens.</p>';
+      box.querySelectorAll('[data-ad]').forEach(b=>b.onclick=async()=>{try{await api('admin',{acao:'decidir',id:b.dataset.id,decisao:b.dataset.ad},ANU);painelAnuncios()}catch(x){$('e0').textContent=x.message}});
+      box.querySelectorAll('[data-ob]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ob;try{await api('admin',{acao:'obra',id,video:box.querySelector('[data-v="'+id+'"]').value,status:box.querySelector('[data-s="'+id+'"]').value},ANU);painelAnuncios()}catch(x){$('e0').textContent=x.message}});
+    }catch(e){box.innerHTML='<p class="mu">'+esc(e.message)+'</p>'}
   }
 
-  function jaEstouLogado(){
-    try{
-      const s = JSON.parse(localStorage.getItem(CHAVE_SESSAO) || 'null');
-      if (s && s.email && s.sessionToken) return s;
-    }catch(e){}
-    return null;
-  }
+  /* ───────── INVESTIR EM OBRAS (tokens ALMA) ───────── */
+  const OBR=API.replace('/imobiliaria/','/obras/'),nf=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+  const T_OBRA={predio:'Prédio / multifamiliar',vila:'Vila de quitinetes',galpao:'Galpão',casa:'Casa',chale:'Chalé',reforma:'Reforma',outro:'Outro'};
+  const T_RET={venda:'Retorno após a venda',locacao:'Retorno por locação',misto:'Venda ou locação'};
+  const T_ST={aberta:'Captando',fechada:'Meta atingida',cancelada:'Cancelada',encerrada:'Encerrada'};
+  const ORD={
+   fechar:(a,b)=>(a.status==='aberta'?0:1)-(b.status==='aberta'?0:1)||b.pct-a.pct||a.faltam-b.faltam,
+   faltam:(a,b)=>(a.status==='aberta'?0:1)-(b.status==='aberta'?0:1)||a.faltam-b.faltam,
+   minimo:(a,b)=>(a.status==='aberta'?0:1)-(b.status==='aberta'?0:1)||a.aporteMin-b.aporteMin,
+   recentes:(a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm))};
+  S.obras=[];S.corrs=[];S.abertasUf={};S.uf='';S.corr='';
+  function setModo(m){document.body.classList.toggle('modo-inv',m==='inv');$('mdInv').classList.toggle('on',m==='inv');$('mdCor').classList.toggle('on',m!=='inv');try{history.replaceState(null,'',m==='inv'?'#investir':'#corretor')}catch(e){}scrollTo(0,0)}
+  $('mdInv').onclick=()=>setModo('inv');$('mdCor').onclick=()=>setModo('cor');$('invIrCor').onclick=()=>setModo('cor');
+  async function obrasCarregar(){const x=await fetch(OBR+'publico'),d=await x.json().catch(()=>({}));if(!x.ok||!d.ok)throw new Error(d.error||'Não foi possível carregar as obras agora.');S.obras=d.obras||[];S.abertasUf=d.abertasPorUfCorretor||{}}
+  async function corrCarregar(){try{const d=await api('corretores',{},OBR);S.corrs=d.corretores||[]}catch(e){S.corrs=[]}}
+  function obrasFiltradas(){const rt=$('invRet').value,ord=$('invOrd').value;
+   return S.obras.filter(o=>(!S.uf||(o.corretor&&o.corretor.uf===S.uf))&&(!S.corr||(o.corretor&&o.corretor.chave===S.corr))&&(!rt||o.retornoTipo===rt||o.retornoTipo==='misto')).sort(ORD[ord]||ORD.fechar)}
+  function obraHtml(o){const aberta=o.status==='aberta',min=Math.min(o.aporteMin,o.faltam)||1,cor=o.corretor?esc(o.corretor.nome)+' · '+esc(o.corretor.creci):'Equipe ALMAFLUXO';
+   return `<article class="card ob" data-id="${esc(o.id)}"><div><span class="tag ${aberta?'ok':'fim'}">${esc(T_ST[o.status]||o.status)}</span><span class="tag">${esc(T_OBRA[o.tipo]||o.tipo)}</span></div>
+   <h2>${esc(o.titulo)}</h2><div class="mu">${esc([o.bairro,o.cidade].filter(Boolean).join(', '))}${o.uf?'/'+esc(o.uf):''} · corretor responsável: ${cor}</div>
+   <div class="bar ${aberta?'':'fim'}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}"><i style="width:${o.pct}%"></i></div>
+   <div class="stats">${stat('Arrecadado',o.pct+'%')}${stat('Já aportado',nf(o.arrecadado)+' tokens')}${stat('Falta para a meta',nf(o.faltam)+' tokens')}${stat('Meta da obra',nf(o.metaTokens)+' tokens')}${stat('Investidores',o.investidores)}${stat('Aporte mínimo',nf(o.aporteMin)+' tokens')}</div>
+   <div class="mu">${esc(T_RET[o.retornoTipo]||'')}${o.retornoEstimado?' · estimativa: '+esc(o.retornoEstimado):''} · prazo de obra: ${nf(o.prazoMeses)} meses</div>
+   <details><summary class="mu">Contrato e condições</summary><p class="pre">${esc(o.contrato)}</p></details>
+   ${aberta?`<div class="invbuy noprint"><div><label>Tokens ALMA</label><input type="number" min="${min}" max="${o.faltam}" step="1" value="${min}"></div><label><input type="checkbox"> Li o contrato desta obra e entendo que investir envolve risco e que os tokens ficam em contrato aberto até a meta fechar.</label><button class="btn pr" data-inv="${esc(o.id)}" type="button">Investir tokens ALMA</button></div><div class="err invMsg" role="alert"></div>`:'<p class="mu">Meta atingida: a obra segue conforme o contrato.</p>'}</article>`}
+  function invRender(){
+   const ufs={};S.corrs.forEach(c=>{ufs[c.uf]=1});S.obras.forEach(o=>{if(o.corretor&&o.corretor.uf)ufs[o.corretor.uf]=1});const L=Object.keys(ufs).sort(),nC=u=>S.corrs.filter(c=>c.uf===u).length;
+   $('invUf').innerHTML='<option value="">Todos os estados</option>'+L.map(u=>`<option value="${esc(u)}"${u===S.uf?' selected':''}>${esc(u)} · ${nC(u)} corretor(es) · ${S.abertasUf[u]||0} obra(s) aberta(s)</option>`).join('');
+   $('invChips').innerHTML=`<button class="chip${S.uf?'':' on'}" data-uf="" type="button">Todos</button>`+L.map(u=>`<button class="chip${S.uf===u?' on':''}" data-uf="${esc(u)}" type="button">${esc(u)} · ${S.abertasUf[u]||0}</button>`).join('');
+   const cs=S.corrs.filter(c=>c.uf===S.uf),ativo=S.corrs.find(c=>c.chave===S.corr);
+   $('invCorr').innerHTML=(ativo?`<p>Mostrando só as obras de <b>${esc(ativo.nome)}</b> (${esc(ativo.creci)}). <button class="btn" data-corr="" type="button">Ver todas do estado</button></p>`:'')+
+    (!S.uf?'<p>Escolha um estado acima para ver os corretores credenciados (CRECI validado) e as obras de cada um.</p>':cs.length?cs.map(c=>`<div class="kv"><span><b>${esc(c.nome)}</b><br><span class="mu">${esc(c.creci)} · ${c.obrasAbertas} obra(s) aberta(s)</span></span><button class="btn" data-corr="${esc(c.chave)}" type="button">Ver obras</button></div>`).join(''):'<p>Nenhum corretor credenciado neste estado ainda.</p>');
+   const obras=obrasFiltradas();
+   $('invLista').innerHTML=obras.length?obras.map(obraHtml).join(''):'<div class="card"><p class="mu">'+(S.obras.length?'Nenhuma obra com esses filtros.':'Ainda não há obras abertas para investimento. Volte em breve.')+'</p></div>'}
+  $('invUf').onchange=()=>{S.uf=$('invUf').value;S.corr='';invRender()};$('invOrd').onchange=$('invRet').onchange=invRender;
+  $('invChips').onclick=e=>{const b=e.target.closest('[data-uf]');if(!b)return;S.uf=b.dataset.uf;S.corr='';invRender()};
+  $('invCorr').onclick=e=>{const b=e.target.closest('[data-corr]');if(!b)return;S.corr=b.dataset.corr;invRender()};
+  $('invAtualizar').onclick=async()=>{$('eInv').textContent='';try{await obrasCarregar();await corrCarregar();invRender()}catch(e){$('eInv').textContent=e.message}};
+  $('invLista').addEventListener('click',async ev=>{const b=ev.target.closest('[data-inv]');if(!b)return;
+   const card=b.closest('.ob'),msg=card.querySelector('.invMsg'),tok=card.querySelector('input[type=number]').value,ac=card.querySelector('input[type=checkbox]').checked;
+   msg.textContent='';$('invOk').textContent='';
+   if(!(+tok>=1)){msg.textContent='Informe a quantidade de tokens ALMA.';return}
+   if(!ac){msg.textContent='Marque que leu o contrato e entende o risco.';return}
+   if(!confirm('Confirmar o aporte de '+nf(tok)+' tokens ALMA? Eles saem do seu saldo agora e ficam em contrato aberto até a meta fechar.'))return;
+   busy(b,true,'Investindo…');
+   try{const d=await api('investir',{id:b.dataset.inv,tokens:tok,aceite:true},OBR);await obrasCarregar();invRender();$('invOk').textContent='Aporte registrado: '+nf(d.aporte.tokens)+' tokens ALMA (código '+d.aporte.ref+').'+(d.fechou?' Você completou a meta desta obra.':'');scrollTo(0,0)}
+   catch(e){msg.textContent=e.message;busy(b,false,'Investir tokens ALMA')}});
+  $('invMeus').onclick=async()=>{const box=$('invMeusBox');$('eInv').textContent='';
+   try{const d=await api('meus',{},OBR),ST={ativo:'ativo',estornado:'estornado',estorno_pendente:'estorno pendente'};
+    box.innerHTML='<div class="card"><h2>Meus aportes</h2>'+(d.aportes.length?d.aportes.map(a=>`<div class="kv"><span>${esc(a.titulo)}<br><span class="mu">${esc(String(a.em).slice(0,10))} · código ${esc(a.ref)} · obra: ${esc(T_ST[a.obraStatus]||a.obraStatus)}</span></span><span>${nf(a.tokens)} tokens · ${esc(ST[a.status]||a.status)}</span></div>`).join(''):'<p class="mu">Você ainda não investiu em nenhuma obra.</p>')+'</div>'}
+   catch(e){$('eInv').textContent=e.message}};
+  
+  async function invAdmin(){
+   const box=$('invAdm');if(!S.admin){box.innerHTML='';return}
+   let cl=[];try{cl=((await api('creci',{acao:'listar'})).itens||[]).filter(x=>x.status==='ativo')}catch(e){}
+   let itens=[];try{itens=(await api('publicar',{acao:'listar'},OBR)).itens||[]}catch(e){}
+   const ufs=UFS.map(u=>`<option>${u}</option>`).join('');
+   box.innerHTML=`<div class="card noprint"><h2>Cadastrar obra para investimento (administrador)</h2><p class="mu">O texto do contrato aparece para o investidor e é o que ele aceita ao aportar. Escreva as condições reais.</p><div class="grid">
+   <div><label>Título</label><input id="oa_t" maxlength="90"></div><div><label>Tipo</label><select id="oa_tipo">${Object.keys(T_OBRA).map(k=>`<option value="${k}">${T_OBRA[k]}</option>`).join('')}</select></div>
+   <div><label>Estado da obra</label><select id="oa_uf">${ufs}</select></div><div><label>Cidade</label><input id="oa_cid"></div><div><label>Bairro</label><input id="oa_bai"></div>
+   <div><label>Meta (tokens ALMA)</label><input id="oa_meta" type="number" min="1"></div><div><label>Aporte mínimo (tokens)</label><input id="oa_min" type="number" min="1"></div><div><label>Prazo da obra (meses)</label><input id="oa_pz" type="number" min="1"></div>
+   <div><label>Tipo de retorno</label><select id="oa_ret"><option value="venda">Após a venda</option><option value="locacao">Por locação</option><option value="misto">Venda ou locação</option></select></div><div><label>Retorno estimado (texto)</label><input id="oa_re" maxlength="80" placeholder="ex.: 12% a 18% ao ano, estimado"></div>
+   <div><label>Corretor responsável</label><select id="oa_cor"><option value="">Equipe ALMAFLUXO (sem corretor)</option>${cl.map(c=>`<option value="${esc(c.email)}">${esc(c.nome)} · CRECI-${esc(c.uf)} ${esc(c.numero)}-${esc(c.tipo)}</option>`).join('')}</select></div><div><label>Código do anúncio (opcional)</label><input id="oa_an" maxlength="12"></div></div>
+   <label style="margin-top:8px">Contrato e condições</label><textarea id="oa_ct" rows="5" maxlength="2000"></textarea>
+   <div class="row" style="margin-top:10px"><button class="btn pr" id="oa_pub" type="button">Publicar obra</button></div><div class="err" id="oa_e" role="alert"></div></div>
+   <div class="card noprint"><h2>Obras e aportes (administrador)</h2>${itens.length?itens.map(o=>{const pend=(o.aportes||[]).filter(a=>a.status==='estorno_pendente').length;return `<div class="adm-ob"><b>${esc(o.titulo)}</b> <span class="mu">· ${esc(T_ST[o.status]||o.status)} · ${o.pct}% de ${nf(o.metaTokens)} tokens · ${o.investidores} investidor(es)${pend?' · <b style="color:var(--no)">'+pend+' estorno(s) pendente(s)</b>':''}</span><div class="row" style="margin-top:6px">${['aberta','cancelada','encerrada'].filter(s=>s!==o.status&&!(s==='aberta'&&o.pct>=100)).map(s=>`<button class="btn" data-st="${s}" data-id="${esc(o.id)}" type="button">${s==='aberta'?'Reabrir':s==='cancelada'?'Cancelar':'Encerrar'}</button>`).join('')}${o.status==='cancelada'?`<button class="btn" data-est="${esc(o.id)}" type="button">Estornar aportes</button>`:''}</div></div>`}).join(''):'<p class="mu">Nenhuma obra cadastrada ainda.</p>'}<div class="err" id="oa_e2" role="alert"></div></div>`;
+   $('oa_pub').onclick=async()=>{const e=$('oa_e');e.textContent='';busy($('oa_pub'),true,'Publicando…');
+    try{await api('publicar',{acao:'criar',titulo:$('oa_t').value,tipo:$('oa_tipo').value,uf:$('oa_uf').value,cidade:$('oa_cid').value,bairro:$('oa_bai').value,metaTokens:$('oa_meta').value,aporteMin:$('oa_min').value,prazoMeses:$('oa_pz').value,retornoTipo:$('oa_ret').value,retornoEstimado:$('oa_re').value,corretorEmail:$('oa_cor').value,anuncioId:$('oa_an').value,contrato:$('oa_ct').value},OBR);await obrasCarregar();invRender();invAdmin()}
+    catch(x){e.textContent=x.message}finally{busy($('oa_pub'),false,'Publicar obra')}};
+   box.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{if(b.dataset.st==='cancelada'&&!confirm('Cancelar a obra? Depois use "Estornar aportes" para devolver os tokens.'))return;try{await api('publicar',{acao:'status',id:b.dataset.id,status:b.dataset.st},OBR);await obrasCarregar();invRender();invAdmin()}catch(x){$('oa_e2').textContent=x.message}});
+   box.querySelectorAll('[data-est]').forEach(b=>b.onclick=async()=>{if(!confirm('Devolver os tokens de todos os aportes desta obra cancelada?'))return;try{const d=await api('publicar',{acao:'estornar',id:b.dataset.est},OBR);$('oa_e2').style.color='var(--ok)';$('oa_e2').textContent='Estornados: '+d.estornados+' · pendentes: '+d.pendentes;if(d.pendentes)$('oa_e2').style.color='var(--no)'}catch(x){$('oa_e2').textContent=x.message}})}
+  
+  const _pintarCreciOrig=pintarCreci;pintarCreci=function(){_pintarCreciOrig.apply(this,arguments);if(S.admin&&!S._admObras){S._admObras=1;invAdmin()}else if(!S.admin){$('invAdm').innerHTML=''}};
+  async function iniciarInv(){const s=sess();if(!s.email||!s.sessionToken)return;$('invLista').innerHTML='<div class="card"><p class="mu">Carregando obras…</p></div>';$('eInv').textContent='';
+   try{await obrasCarregar()}catch(e){$('eInv').textContent=e.message}await corrCarregar();invRender()}
+  document.addEventListener('af-logado',iniciarInv);
+  setModo(S.anuncioId||location.hash==='#corretor'?'cor':'inv');iniciarInv();
 
-  async function fazerLogin(){
-    const email = eInput.value.trim().toLowerCase();
-    const senha = sInput.value;
-    erro.textContent = '';
-    if (!email || !senha){ erro.textContent = 'Informe e-mail e senha.'; return; }
-    btn.disabled = true;
-    btn.textContent = 'Entrando...';
-    try{
-      const base = location.hostname.endsWith('almafluxo.uk') ? '' : 'https://almafluxo.uk';
-      const r = await fetch(base + '/proxy/central', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ action: 'login', email: email, senha: senha })
+  $('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
+  document.addEventListener('af-logado',iniciarCreci);
+  pintarCreci();iniciarCreci();
+
+  /* ═══════════════════════════════════════════════════════════
+    ATENDIMENTO ALMAFLUXO — usa a mesma rota da KPG (/proxy/central)
+    ═══════════════════════════════════════════════════════════ */
+  (function(){
+    const CHAT_KEY = 'almafluxo_chat_historico';
+    const SESSION_KEY = 'almafluxo_usuario';
+    const CHAT_ID_KEY = 'almafluxo_chat_id';
+
+    const fab   = document.getElementById('afChatFab');
+    const box   = document.getElementById('afChatBox');
+    const close = document.getElementById('afChatClose');
+    const msgs  = document.getElementById('afChatMsgs');
+    const form  = document.getElementById('afChatForm');
+    const input = document.getElementById('afChatInput');
+    const send  = document.getElementById('afChatSend');
+
+    if(!fab || !box || !msgs || !form) return;
+
+    const base = location.hostname.endsWith('almafluxo.uk') ? '' : 'https://almafluxo.uk';
+    const ENDPOINT = base + '/proxy/central';
+
+    function sess(){
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || '{}'); }
+      catch(e){ return {}; }
+    }
+
+    function getChatId(){
+      let id = localStorage.getItem(CHAT_ID_KEY);
+      if(!id){
+        id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
+        localStorage.setItem(CHAT_ID_KEY, id);
+      }
+      return id;
+    }
+
+    function loadHistory(){
+      try { return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); }
+      catch(e){ return []; }
+    }
+    function saveHistory(arr){
+      try { localStorage.setItem(CHAT_KEY, JSON.stringify(arr.slice(-50))); } catch(e){}
+    }
+
+    function addMsg(texto, tipo){
+      const el = document.createElement('div');
+      el.className = 'af-chat-msg ' + tipo;
+      el.textContent = texto;
+      msgs.appendChild(el);
+      msgs.scrollTop = msgs.scrollHeight;
+      return el;
+    }
+
+    function addTyping(){
+      const el = document.createElement('div');
+      el.className = 'af-chat-msg bot typing';
+      el.textContent = 'Digitando…';
+      el.dataset.typing = '1';
+      msgs.appendChild(el);
+      msgs.scrollTop = msgs.scrollHeight;
+      return el;
+    }
+
+    fab.onclick = () => {
+      box.classList.toggle('oculta');
+      if(!box.classList.contains('oculta') && msgs.children.length === 0){
+        renderHistory();
+        input.focus();
+      }
+    };
+    close.onclick = () => box.classList.add('oculta');
+
+    function renderHistory(){
+      msgs.innerHTML = '';
+      const hist = loadHistory();
+      if(hist.length === 0){
+        addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou investimento em obras?', 'bot');
+      } else {
+        hist.forEach(m => addMsg(m.texto, m.tipo));
+      }
+    }
+
+    async function enviarParaIA(mensagem){
+      const s = sess();
+      const payload = {
+        action: 'chat',
+        chatId: getChatId(),
+        origem: 'almafluxo',
+        mensagem: mensagem,
+        email: s.email || null,
+        sessionToken: s.sessionToken || null,
+        contexto: {
+          creci: localStorage.getItem('almafluxo_corretor_creci') || null,
+          pagina: location.pathname + location.hash
+        }
+      };
+
+      const r = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
+
       const d = await r.json().catch(() => ({}));
-      const ok = d.ok === true || d.autenticado === true || d.status === 'success';
-      if (!ok) throw new Error(d.error || d.message || 'E-mail ou senha incorretos.');
-      const u = d.usuario || d;
-      const tok = d.token || d.sessionToken || u.sessionToken;
-      if (!tok) throw new Error('O servidor não devolveu a sessão. Tente de novo.');
-      const usuario = { nome: u.nome || email.split('@')[0], email: email, sessionToken: tok, master: !!(d.master || u.master) };
-      localStorage.setItem(CHAVE_SESSAO, JSON.stringify(usuario));
-      logado(usuario);
-      document.dispatchEvent(new CustomEvent('af-logado', { detail: usuario }));
-    }catch(er){
-      erro.textContent = er.message || 'Não foi possível entrar.';
-    }finally{
-      btn.disabled = false;
-      btn.textContent = 'Entrar';
-      sInput.value = '';
+      if(!r.ok || d.ok === false){
+        throw new Error(d.error || d.message || 'Falha na comunicação com o atendimento.');
+      }
+      return d.resposta || d.message || d.texto || d.reply || 'Recebido. A equipe retornará em breve.';
     }
-  }
 
-  window.AFDeslogar = deslogar;
-  // Inicialização
-  btn.onclick = fazerLogin;
-  sInput.addEventListener('keydown', e => e.key === 'Enter' && fazerLogin());
-  const u = jaEstouLogado();
-  if (u){
-    logado(u);
-  }else{
-    tela.classList.remove('oculta');
-    document.body.classList.remove('logado');
-  }
-})();
-function culturalHtml(r){const s=r.sinal_cultural;if(!s||!s.perfil)return'';const L=MU.filter(([k])=>s.perfil[k]>0);if(!L.length)return'';
- return '<h3>Perfil musical do território · '+esc(s.fonte)+'</h3>'+L.map(([k,n])=>`<div class="kv"><span>${n}</span><span style="width:45%;background:var(--p2);border-radius:4px"><span style="display:block;height:8px;border-radius:4px;background:var(--ac);width:${s.perfil[k]}%"></span></span></div>`).join('')+'<p class="mu">'+(s.uso_no_calculo?'Incluído na aderência dos produtos como hipótese de peso limitado; não altera o nível de risco.':'Apenas descritivo; fora do cálculo.')+'</p>'}
-const NV={baixo:'Baixo',medio:'Médio',alto:'Alto'};
-const ST={confirmado:'confirmado',estimado:'estimado',nao_encontrado:'não encontrado'};
-let S={cons:'',terr:null,res:null,ent:null,max:1};
-function sess(){let s=window.ALMA_SESSION||{};if(!s.email){try{s=JSON.parse(localStorage.getItem('almafluxo_usuario')||'{}')}catch(e){s={}}}return s}
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const texto = input.value.trim();
+      if(!texto) return;
 
-// ── NOVO: ponte com o Worker do Painel KPG (usa a mesma sessão) ──
-async function apiKPG(action, corpo){
-  const s = sess();
-  const r = await fetch('https://almafluxo.uk/proxy/kpg', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({action, email:s.email, sessionToken:s.sessionToken, ...corpo})
-  });
-  const j = await r.json().catch(()=>({}));
-  if(!r.ok || j.ok===false) throw new Error(j.error || 'HTTP '+r.status);
-  return j;
-}
+      addMsg(texto, 'user');
+      const hist = loadHistory();
+      hist.push({ tipo: 'user', texto, ts: Date.now() });
+      saveHistory(hist);
 
-async function api(rota,corpo,base){const s=sess();if(!s.email||!s.sessionToken)throw new Error('Entre na sua conta ALMAFLUXO e abra esta página pelo portal.');
- let r;try{r=await fetch((base||API)+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...corpo,email:s.email,sessionToken:s.sessionToken})})}catch(e){throw new Error('Sem conexão com o Worker. Verifique a internet e tente de novo.')}
- const d=await r.json().catch(()=>({}));if(r.status===401){try{localStorage.removeItem('almafluxo_usuario')}catch(e){}setTimeout(()=>location.reload(),1500);throw new Error('Sessão expirada. Entre novamente.')}if(r.status===403&&d.creci!==undefined){S.creci=d.creci;pintarCreci()}if(!r.ok||!d.ok)throw new Error(d.error||'Falha ao processar ('+r.status+')');return d}
-function show(n){S.max=Math.max(S.max,n);document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id==='s'+n));
- document.querySelectorAll('.st').forEach(b=>{const k=+b.dataset.s;b.classList.toggle('on',k===n);b.disabled=k>S.max});scrollTo(0,0)}
-function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
-function inputs(){return {...Object.fromEntries(IDS.map(i=>[i,$(i).value])),nivelTerr:S.nivel||'',usarCultural:$('usarCultural').checked}}
-$('tipo').innerHTML='<option value="studios">Studios / quitinetes</option><option value="casas">Casas compactas</option><option value="luxo">Casas de alto padrão</option><option value="galpao">Galpões / logística</option><option value="comercial">Salas / lojas comerciais</option><option value="misto">Uso misto</option>';
-document.querySelectorAll('.st').forEach(b=>b.onclick=()=>show(+b.dataset.s));
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(+b.dataset.back));
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
-$('consulta').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
-$('go').onclick=async()=>{const q=$('consulta').value.trim();$('e1').textContent='';if(S.creci!=='ativo'){$('e1').textContent='Valide o seu CRECI abaixo para liberar a análise.';return}if(q.length<3){$('e1').textContent='Informe um CEP, endereço ou ponto de referência.';return}
- busy($('go'),true,'Analisando o território…');
- try{const d=await api('cep',{consulta:q});S.cons=q;S.terr=d;fillTerr(d);show(2)}catch(e){$('e1').textContent=e.message}finally{busy($('go'),false,'Iniciar análise territorial')}};
-function fillTerr(d){const t=d.territorio,c=t.campos,rot={cep:'CEP',logradouro:'Logradouro',bairro:'Bairro',cidade:'Cidade',uf:'UF',coordenadas:'Coordenadas'};
- $('terr').innerHTML=Object.keys(rot).map(k=>{const x=c[k]||{status:'nao_encontrado'};return `<div class="kv"><span>${rot[k]}: ${esc(x.valor)||'—'}</span><span class="pill ${x.status}">${ST[x.status]}${x.fonte?' · '+esc(x.fonte):''}</span></div>`}).join('')+`<p class="mu">${esc(d.aviso)}</p>`;
- $('cands').innerHTML=(d.candidatos||[]).length?'Outras possibilidades: '+d.candidatos.map(x=>esc(x.display)).join(' | '):'';
- const s=d.sugestao_campos||{},set=(k,v)=>{if(v!=null&&v!=='')$(k).value=v};['regiao','endereco','metro','servicos','emprego','perfil'].forEach(k=>set(k,s[k]));
- const o=d.orientacao,li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
- const inf=d.infraestrutura?`<p class="mu">${esc(d.infraestrutura.fonte)}</p>`:'';
- $('orient').innerHTML=(o.oportunidades.length?'<h3>Oportunidades (indícios)</h3>'+li(o.oportunidades):'')+(o.riscos.length?'<h3>Riscos e alertas</h3>'+li(o.riscos):'')+(o.lacunas_geo.length?'<h3>Não captado</h3>'+li(o.lacunas_geo):'')+'<h3>Pendente: o corretor precisa informar</h3>'+li(d.lacunas_dados)+'<h3>O que investigar</h3>'+li(o.investigar)+'<h3>Perguntas ao proprietário</h3>'+li(o.perguntas_proprietario)+inf;fillLeit(d.leitura_territorial)}
-function fillLeit(L){S.nivel=L&&L.nivel||'';const li=a=>a&&a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
- if(!L||!L.nivel){$('leit').innerHTML='<p class="mu">Entorno não levantado: sem dados para classificar o risco territorial. Preencha os tempos manualmente.</p>';return}
- $('leit').innerHTML=`<p>Risco territorial: <span class="nv ${L.nivel}">${NV[L.nivel]}</span> · leitura de ${L.lente==='conforto'?'conforto urbano (vida a pé)':'mobilidade e serviços'} · confiança ${esc(L.confianca)}</p>`+(L.a_favor.length?'<h3>A favor</h3>'+li(L.a_favor):'')+(L.atencao.length?'<h3>Atenção</h3>'+li(L.atencao):'')+'<h3>Confirmar em fontes públicas</h3>'+li(L.verificar)+`<p class="mu">${esc(L.nota)}</p>`}
-$('analisar').onclick=async()=>{$('e2').textContent='';busy($('analisar'),true,'Calculando…');
- try{const d=await api('analisar',{inputs:inputs()});S.savedId=null;S.projeto=null;S.res=d.resultado;S.ent=d.entradas;fillRes(d.resultado);show(3)}catch(e){$('e2').textContent=e.message}finally{busy($('analisar'),false,'Analisar viabilidade')}};
-function fillRes(r){const p=r.principal,l=p.locacao,v=p.venda,best=r.ranking.renda[0];
- $('reco').innerHTML=`<div class="warn">${esc(r.recomendacao)}</div>`;
- $('alertas').innerHTML=r.alertas.map(a=>`<div class="warn ${a[0]==='bad'?'bad':''}" style="margin-top:8px">${esc(a[1])}</div>`).join('')+(r.lacunas.length?`<p class="mu">Lacunas que aumentam o risco: ${r.lacunas.map(esc).join('; ')}.</p>`:'');
- $('cmp').innerHTML='<tr><th>Produto</th><th>Un.</th><th>Capital</th><th>Receita líq./ano</th><th>Yield líq.</th><th>Payback</th><th>Margem venda</th><th>Prazo</th><th>Risco</th><th>Aptidão</th></tr>'+
-  r.cenarios.map(c=>`<tr class="${c.produto===best?'best':''}"><td>${esc(c.nome)}</td><td>${c.unidades}</td><td>${R(c.investimento)}</td><td>${R(c.receita_liquida_ano)}</td><td>${P(c.yield_liquido)}</td><td>${c.payback_anos?c.payback_anos+' anos':'—'}</td><td>${P(c.margem_venda)}</td><td>${c.prazo_meses} m</td><td class="nv ${c.nivel_risco}">${NV[c.nivel_risco]}</td><td>${c.aptidao_territorial}/100</td></tr>`).join('');
- $('stat').innerHTML=stat('Acessibilidade',r.territorio.acessibilidade+'/100')+stat('Edificável',r.territorio.area_edificavel_m2+' m²')+stat('Investimento',R(p.investimento))+stat('Yield líquido',P(l.yield_liquido))+stat('Payback',l.payback_anos?l.payback_anos+' anos':'—')+stat('Margem de venda',P(v.margem))+stat('Risco do investimento',NV[p.nivel_risco]||'—');
- $('loc').innerHTML=`<h3>Locação (${esc(p.produto)})</h3>Receita bruta ${R(l.receita_bruta_ano)}/ano<br>Vacância ${R(l.vacancia)} · Administração ${R(l.administracao)}<br>Manutenção ${R(l.manutencao)} · IPTU ${R(l.iptu_taxas)}<br><b>Líquida ${R(l.receita_liquida_ano)}/ano</b>`;
- $('ven').innerHTML=`<h3>Venda</h3>Vendas ${R(v.receita_bruta)} · custos ${R(v.custos_venda)}<br>Investimento ${R(p.investimento)}<br><b>Resultado ${R(v.resultado)} (${P(v.margem)})</b><br>Prazo de obra ${v.prazo_obra_meses} meses`;
- const t=S.terr&&S.terr.territorio,e=S.ent;$('rt').textContent=e.regiao||(t&&[t.bairro,t.cidade].filter(Boolean).join(', '))||'Análise imobiliária';
- $('rb').innerHTML=`<p>Terreno de ${e.area} m², aquisição ${R(e.terreno)}, potencial edificável de ${r.territorio.area_edificavel_m2} m². Acessibilidade ${r.territorio.acessibilidade}/100 (tempos a pé estimados do entorno).</p><p>${esc(r.recomendacao)}</p><p>Risco do investimento: <b>${NV[p.nivel_risco]||'—'}</b>. Estudo indicativo, não exatidão.</p>${culturalHtml(r)}<p>Hipótese informada: <b>${esc(p.produto)}</b>, ${p.unidades} unidades, investimento ${R(p.investimento)}. Locação: yield líquido ${P(l.yield_liquido)}, payback ${l.payback_anos||'—'} anos. Venda: resultado ${R(v.resultado)}, margem ${P(v.margem)}.</p>`+
-  (r.alertas.length?'<h3>Alertas</h3><ul>'+r.alertas.map(a=>`<li>${esc(a[1])}</li>`).join('')+'</ul>':'')+(r.lacunas.length?'<h3>Pendências de validação</h3><ul>'+r.lacunas.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'')+
-  `<p><b>Próximos passos:</b> comparáveis reais, zoneamento e custos confirmados, conversa com o proprietário. ${esc(e.notas)}</p>`;
- $('met').textContent=r.metodologia;$('avs').textContent=r.aviso;$('titulo').value=$('titulo').value||$('rt').textContent}
-$('salvar').onclick=async()=>{$('e4').textContent='';busy($('salvar'),true,'Salvando…');
- try{const d=await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio});$('e4').style.color='var(--ok)';S.savedId=d.id;$('e4').textContent='Análise salva. Código: '+d.id}catch(e){$('e4').style.color='';$('e4').textContent=e.message}finally{busy($('salvar'),false,'Salvar análise')}};
-// ── INTEGRAÇÃO DIRETA COM KPG: listar → localizar/criar pasta → gravar JSON ──
-async function pastaOrcamentosKPG(){
-  const sk = 'almafluxo_kpg_orcamentos_pasta:' + String(sess().email || '').toLowerCase();
-  try { const guardado = localStorage.getItem(sk); if(guardado) return guardado; } catch(e) {}
-  const lista = await apiKPG('listar', {});
-  const raiz = lista.raiz || lista.rootId || lista.pastaRaiz || '';
-  const itens = Array.isArray(lista.itens) ? lista.itens : [];
-  if(!raiz) throw new Error('KPG não informou a pasta raiz em listar().');
+      input.value = '';
+      send.disabled = true;
+      const typing = addTyping();
 
-  const nomePasta = 'Orçamentos do site';
-  let pasta = itens.find(x => x && x.p === raiz &&
-    String(x.n || x.nome || '').trim().toLocaleLowerCase('pt-BR') === nomePasta.toLocaleLowerCase('pt-BR') &&
-    (x.m === 'application/vnd.google-apps.folder' || x.tipo === 'pasta' || x.mimeType === 'application/vnd.google-apps.folder'));
+      try {
+        const resposta = await enviarParaIA(texto);
+        typing.remove();
+        addMsg(resposta, 'bot');
+        hist.push({ tipo: 'bot', texto: resposta, ts: Date.now() });
+        saveHistory(hist);
+      } catch(err){
+        typing.remove();
+        addMsg('Desculpe, não consegui processar agora. Tente novamente ou fale pelo WhatsApp (21) 96470-0935.', 'bot');
+        console.error('[chat erro]', err);
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    });
 
-  if(pasta){
-    const existente = pasta.id || pasta.idPasta || pasta.pastaId;
-    if(existente){ try { localStorage.setItem(sk, existente); } catch(e) {} return existente; }
-  }
-
-  const criada = await apiKPG('criarPasta', { nome: nomePasta, pastaId: raiz });
-  const r = criada.result || criada.pasta || criada;
-  const pastaId = r.id || r.pastaId || r.idPasta || r.folderId || (r.pasta && (r.pasta.id || r.pasta.pastaId || r.pasta.folderId));
-  if(!pastaId) throw new Error('KPG recebeu criarPasta, mas não devolveu o ID da pasta. Resposta: ' + JSON.stringify(criada).slice(0,500));
-  try { localStorage.setItem(sk, pastaId); } catch(e) {}
-  return pastaId;
-}
-
-async function enviar(){
-  if(!S.res || !S.res.principal) throw new Error('Analise a viabilidade antes de enviar.');
-  let id = S.savedId;
-  if(!id){
-    const salvo = await api('salvar', { inputs: inputs(), titulo: $('titulo').value, consulta: S.cons, territorio: S.terr && S.terr.territorio });
-    id = S.savedId = salvo.id;
-  }
-  // O Worker monta o projeto completo (forma do prédio/vila/galpão, terreno, recuos, unidade e cômodos).
-  const gerado = await api('projetar', { id });
-  const proj = gerado.projeto;
-  if(!proj || proj.formato !== 'kpg-orcamento-guiado') throw new Error('O Worker não devolveu o projeto completo.');
-  S.projetoJson = proj;
-  const pastaId = await pastaOrcamentosKPG();
-  const gravado = await apiKPG('criarArquivoTexto', { nome: proj.id + '.json', conteudo: JSON.stringify(proj, null, 2), mimeType: 'application/json', pastaId });
-  S.projeto = { id: proj.id, analiseId: id, formato: proj.formato, forma: proj.galpao ? 'galpão' : (proj.predio ? proj.predio.tipologia : 'projeto'), arquivo: gravado.arquivo || gravado.result || null, pastaId };
-  return S.projeto;
-}
-$('proj').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('proj'),true,'Enviando…');
- try{const pr=await enviar();e.style.color='var(--ok)';e.textContent='Projeto '+pr.id+' ('+pr.forma+') gravado em KPG › Orçamentos do site. No Projetar, abra Projetos externos e use Atualizar do Drive.';}catch(x){e.textContent=x.message}finally{busy($('proj'),false,'Enviar ao Projetar')}};
-$('projJson').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';try{if(!S.projetoJson){const g=await api('projetar',{id:S.savedId||(await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio})).id});S.projetoJson=g.projeto}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.projetoJson,null,2)],{type:'application/json'}));a.download=S.projetoJson.id+'.json';a.click();URL.revokeObjectURL(a.href)}catch(x){e.textContent=x.message}};
-$('imp').onclick=()=>print();
-$('json').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({consulta:S.cons,territorio:S.terr,entradas:S.ent,resultado:S.res,gerado:new Date().toISOString()},null,2)],{type:'application/json'}));a.download='analise-imobiliaria.json';a.click();URL.revokeObjectURL(a.href)};
-$('minhas').onclick=async()=>{$('e1').textContent='';try{const d=await api('lista',{});$('lista').innerHTML=d.itens.length?d.itens.map(x=>`<div class="kv"><span>${esc(x.titulo)} <span class="mu">${esc(x.ts.slice(0,10))}</span></span><button class="btn" data-id="${esc(x.id)}">Abrir</button></div>`).join(''):'<p class="mu">Nenhuma análise salva ainda.</p>';
- document.querySelectorAll('#lista [data-id]').forEach(b=>b.onclick=async()=>{try{const d=await api('relatorio',{id:b.dataset.id}),r=d.relatorio;IDS.forEach(i=>{if(r.inputs[i]!=null)$(i).value=r.inputs[i]});S.cons=r.entrada;S.terr=r.territorio?{territorio:r.territorio}:null;S.ent=r.inputs;S.res=r.resultado;$('usarCultural').checked=!!r.inputs.usarCultural;S.savedId=r.id;S.projeto=null;$('titulo').value=r.titulo;fillRes(r.resultado);show(4);S.max=4;show(4)}catch(e){$('e1').textContent=e.message}})}catch(e){$('e1').textContent=e.message}};
-
-/* ───────── CRECI: cadastro, validação e liberação ───────── */
-const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
-$('cr_uf').innerHTML='<option value="">Escolha</option>'+UFS.map(u=>`<option>${u}</option>`).join('');
-S.creci='carregando';
-function pintarCreci(){
-  const st=S.creci,box=$('creciSt'),form=$('creciForm'),c=S.creciDados;
-  const R={ativo:['#4cc38a','CRECI validado. Você está liberado para as próximas etapas.'],pendente:['#e0a526','CRECI enviado e em validação. Assim que for conferido você será liberado.'],recusado:['#e5675f','CRECI recusado'+(c&&c.nota?': '+c.nota:'')+'. Corrija os dados e envie de novo.'],sem_cadastro:['#93aaa8','Você ainda não cadastrou o CRECI. Preencha abaixo para liberar a plataforma.'],carregando:['#93aaa8','Verificando seu cadastro…']}[st]||['#93aaa8',''];
-  if(S.admin&&st==='ativo'&&!c)R[1]='Conta master: liberada sem CRECI, com acesso a todas as etapas e à fila de validação.';
-  box.innerHTML='<span style="color:'+R[0]+';font-weight:700">'+R[1]+'</span>'+(c&&st!=='sem_cadastro'?'<div class="mu">CRECI-'+esc(c.uf)+' '+esc(c.numero)+'-'+esc(c.tipo)+' · '+esc(c.nome)+'</div>':'')+(st==='pendente'?' <button class="btn" id="cr_ver" style="margin-left:8px">Atualizar situação</button>':'');
-  form.style.display=(st==='sem_cadastro'||st==='recusado')?'block':'none';
-  $('go').disabled=st!=='ativo';if(st==='ativo'||S.admin)setTimeout(carregarAnuncio,0);$('consulta').disabled=st!=='ativo';$('go').title=st==='ativo'?'':'Valide o CRECI para liberar';
-  const v=$('cr_ver');if(v)v.onclick=iniciarCreci;
-}
-async function iniciarCreci(){
-  const s=sess();if(!s.email||!s.sessionToken)return;$('quem').textContent='Conectado como '+s.email;
-  try{const d=await api('creci',{acao:'status'});S.creci=d.status;S.creciDados=d.creci;S.admin=!!d.admin;S.semAdmin=!!d.sem_admin;pintarCreci();if(S.admin)painelAdmin()}
-  catch(e){S.creci='sem_cadastro';pintarCreci();$('e0').textContent=e.message}
-}
-$('cr_env').onclick=async()=>{const e=$('e0');e.style.color='';e.textContent='';busy($('cr_env'),true,'Enviando…');
-  try{const d=await api('creci',{acao:'registrar',numero:$('cr_n').value,uf:$('cr_uf').value,tipo:$('cr_t').value,nome:$('cr_nome').value});S.creci=d.status;S.creciDados=d.creci;pintarCreci()}
-  catch(x){e.textContent=x.message}finally{busy($('cr_env'),false,'Enviar para validação')}};
-async function painelAdmin(){
-  const box=$('adminBox');
-  try{const d=await api('creci',{acao:'listar'});
-    box.innerHTML='<h3>Fila de validação de CRECI (administrador)</h3>'+(S.semAdmin?'<div class="warn">Defina a variável CORRETORA_ADMINS no Worker com os e-mails de quem pode validar.</div>':'')+
-    (d.itens.length?d.itens.map(x=>`<div class="kv"><span><b>CRECI-${esc(x.uf)} ${esc(x.numero)}-${esc(x.tipo)}</b> · ${esc(x.nome)}<br><span class="mu">${esc(x.email)} · ${esc(x.status)}</span></span><span class="row"><button class="btn" data-a="aprovar" data-e="${esc(x.email)}">Aprovar</button><button class="btn" data-a="recusar" data-e="${esc(x.email)}">Recusar</button></span></div>`).join(''):'<p class="mu">Nenhum cadastro na fila.</p>')+'<p class="mu">Confira o número e o nome na consulta pública do CRECI do estado antes de aprovar.</p>';
-    box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const nota=b.dataset.a==='recusar'?(prompt('Motivo da recusa (aparece para o corretor):')||''):'';try{await api('creci',{acao:'decidir',alvo:b.dataset.e,decisao:b.dataset.a,nota});painelAdmin()}catch(x){$('e0').textContent=x.message}});
-  }catch(e){box.innerHTML='<p class="mu">'+esc(e.message)+'</p>'}
-  painelAnuncios();
-}
-// Função aprimorada para validar CRECI
-async function validarCRECI(creci, estado, tipo, nome) {
-  try {
-    // Validação local básica
-    if (!creci || !estado || !nome) {
-      throw new Error('Preencha todos os campos obrigatórios');
-    }
-    
-    // Aqui você pode adicionar validação com API do COFECI/CRECI
-    // Exemplo: const response = await fetch(`/api/validar-creci?creci=${creci}&estado=${estado}`);
-    
-    // Simulação de validação
-    const isValid = creci.length >= 4 && estado.length === 2;
-    
-    if (isValid) {
-      localStorage.setItem('almafluxo_corretor_validado', 'true');
-      localStorage.setItem('almafluxo_corretor_creci', creci);
-      localStorage.setItem('almafluxo_corretor_estado', estado);
-      
-      // Carregar contratos após validação
-      carregarContratosCorretor();
-      
-      return { success: true, message: 'CRECI validado com sucesso!' };
-    } else {
-      throw new Error('CRECI inválido');
-    }
-  } catch (error) {
-    console.error('Erro na validação:', error);
-    return { success: false, message: error.message };
-  }
-}
-/* ───────── Anúncios de terreno: do investidor à avaliação do corretor e à obra ao vivo ───────── */
-const n0=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
-const ANU=API.replace('/imobiliaria/','/anuncios/');
-S.anuncioId=(function(){const q=new URLSearchParams(location.search).get('anuncio')||'';return /^[a-f0-9]{12}$/.test(q)?q:''})();
-async function carregarAnuncio(){
-  if(!S.anuncioId||S.anuncio||S.creci!=='ativo'&&!S.admin)return;
-  try{const d=await api('corretor',{id:S.anuncioId},ANU),a=d.anuncio;S.anuncio=a;
-    let b=$('anuBanner');if(!b){b=document.createElement('div');b.id='anuBanner';b.className='card';b.style.textAlign='left';$('consulta').closest('.hero').insertBefore(b,$('consulta').closest('.row'))}
-    b.innerHTML='<h2>Avaliando o anúncio</h2><div><b>'+esc(a.titulo)+'</b></div><div class="mu">'+esc([a.endereco,a.bairro,a.cidade+(a.uf?'/'+a.uf:'')].filter(Boolean).join(', '))+' · '+n0(a.area)+' m²'+(a.preco?' · pedido '+R(a.preco):'')+'</div><div class="mu">Interesse: '+esc(a.objetivo==='investidor'?'o dono procura investidor':a.objetivo==='vender'?'o dono quer vender':'o dono quer construir')+'. Sua avaliação será publicada no anúncio, com o seu CRECI.</div>';
-    $('consulta').value=a.cep;if(a.area)$('area').value=a.area;if(a.preco)$('terreno').value=a.preco;$('pubav').style.display='';
-  }catch(e){$('e1').textContent=e.message}
-}
-$('pubav').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('pubav'),true,'Publicando…');
-  try{let id=S.savedId;if(!id){const sv=await api('salvar',{inputs:inputs(),titulo:$('titulo').value||(S.anuncio&&S.anuncio.titulo)||'Análise',consulta:S.cons,territorio:S.terr&&S.terr.territorio});id=S.savedId=sv.id}
-    const d=await api('corretor',{id:S.anuncioId,acao:'avaliar',analiseId:id},ANU);e.style.color='var(--ok)';e.textContent='Avaliação publicada no anúncio como '+d.avaliacao.corretor+'.'}
-  catch(x){e.textContent=x.message}finally{busy($('pubav'),false,'Publicar avaliação no anúncio')}};
-async function painelAnuncios(){
-  const box=document.createElement('div');box.id='anuAdm';const velho=$('anuAdm');if(velho)velho.remove();$('adminBox').appendChild(box);
-  try{const d=await api('admin',{acao:'listar'},ANU);
-    box.innerHTML='<h3>Anúncios de terreno (administrador)</h3>'+(d.itens.length?d.itens.map(a=>`<div class="card" style="margin:8px 0;text-align:left"><b>${esc(a.titulo)}</b> <span class="mu">· ${esc(a.status)} · ${esc(a.objetivo)}</span><div class="mu">${esc(a.nome)} · ${esc(a.whats)} · CEP ${esc(a.cep)} · ${esc(a.bairro)}, ${esc(a.cidade)} · ${n0(a.area)} m²${a.preco?' · '+R(a.preco):''}</div><div class="mu">${esc(a.descricao)}</div>${(a.interesses||[]).length?'<div class="mu">Investidores interessados: '+a.interesses.map(i=>esc(i.nome)+' ('+esc(i.whats)+')').join('; ')+'</div>':''}${(a.avaliacoes||[]).length?'<div class="mu">Avaliações: '+a.avaliacoes.length+'</div>':''}
-      <div class="row" style="margin-top:6px"><button class="btn" data-ad="aprovar" data-id="${esc(a.id)}">Aprovar</button><button class="btn" data-ad="recusar" data-id="${esc(a.id)}">Recusar</button><button class="btn" data-ad="arquivar" data-id="${esc(a.id)}">Arquivar</button></div>
-      <div class="row" style="margin-top:6px"><input data-v="${esc(a.id)}" placeholder="link da transmissão ao vivo (YouTube)" value="${a.obra?'https://youtu.be/'+esc(a.obra.video):''}" style="flex:2"><input data-s="${esc(a.id)}" placeholder="fase da obra" value="${a.obra?esc(a.obra.status):''}" style="flex:1"><button class="btn" data-ob="${esc(a.id)}">Ligar obra ao vivo</button></div></div>`).join(''):'<p class="mu">Nenhum anúncio ainda.</p>')+'<p class="mu">A obra ao vivo aparece no canal /conversa/obras para os totens.</p>';
-    box.querySelectorAll('[data-ad]').forEach(b=>b.onclick=async()=>{try{await api('admin',{acao:'decidir',id:b.dataset.id,decisao:b.dataset.ad},ANU);painelAnuncios()}catch(x){$('e0').textContent=x.message}});
-    box.querySelectorAll('[data-ob]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ob;try{await api('admin',{acao:'obra',id,video:box.querySelector('[data-v="'+id+'"]').value,status:box.querySelector('[data-s="'+id+'"]').value},ANU);painelAnuncios()}catch(x){$('e0').textContent=x.message}});
-  }catch(e){box.innerHTML='<p class="mu">'+esc(e.message)+'</p>'}
-}
-/* ───────── INVESTIR EM OBRAS (tokens ALMA): os investimentos ficam aqui, na corretora ───────── */
-const OBR=API.replace('/imobiliaria/','/obras/'),nf=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
-const T_OBRA={predio:'Prédio / multifamiliar',vila:'Vila de quitinetes',galpao:'Galpão',casa:'Casa',chale:'Chalé',reforma:'Reforma',outro:'Outro'};
-const T_RET={venda:'Retorno após a venda',locacao:'Retorno por locação',misto:'Venda ou locação'};
-const T_ST={aberta:'Captando',fechada:'Meta atingida',cancelada:'Cancelada',encerrada:'Encerrada'};
-const ORD={
- fechar:(a,b)=>(a.status==='aberta'?0:1)-(b.status==='aberta'?0:1)||b.pct-a.pct||a.faltam-b.faltam,
- faltam:(a,b)=>(a.status==='aberta'?0:1)-(b.status==='aberta'?0:1)||a.faltam-b.faltam,
- minimo:(a,b)=>(a.status==='aberta'?0:1)-(b.status==='aberta'?0:1)||a.aporteMin-b.aporteMin,
- recentes:(a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm))};
-S.obras=[];S.corrs=[];S.abertasUf={};S.uf='';S.corr='';
-function setModo(m){document.body.classList.toggle('modo-inv',m==='inv');$('mdInv').classList.toggle('on',m==='inv');$('mdCor').classList.toggle('on',m!=='inv');try{history.replaceState(null,'',m==='inv'?'#investir':'#corretor')}catch(e){}scrollTo(0,0)}
-$('mdInv').onclick=()=>setModo('inv');$('mdCor').onclick=()=>setModo('cor');$('invIrCor').onclick=()=>setModo('cor');
-async function obrasCarregar(){const x=await fetch(OBR+'publico'),d=await x.json().catch(()=>({}));if(!x.ok||!d.ok)throw new Error(d.error||'Não foi possível carregar as obras agora.');S.obras=d.obras||[];S.abertasUf=d.abertasPorUfCorretor||{}}
-async function corrCarregar(){try{const d=await api('corretores',{},OBR);S.corrs=d.corretores||[]}catch(e){S.corrs=[]}}
-function obrasFiltradas(){const rt=$('invRet').value,ord=$('invOrd').value;
- return S.obras.filter(o=>(!S.uf||(o.corretor&&o.corretor.uf===S.uf))&&(!S.corr||(o.corretor&&o.corretor.chave===S.corr))&&(!rt||o.retornoTipo===rt||o.retornoTipo==='misto')).sort(ORD[ord]||ORD.fechar)}
-function obraHtml(o){const aberta=o.status==='aberta',min=Math.min(o.aporteMin,o.faltam)||1,cor=o.corretor?esc(o.corretor.nome)+' · '+esc(o.corretor.creci):'Equipe ALMAFLUXO';
- return `<article class="card ob" data-id="${esc(o.id)}"><div><span class="tag ${aberta?'ok':'fim'}">${esc(T_ST[o.status]||o.status)}</span><span class="tag">${esc(T_OBRA[o.tipo]||o.tipo)}</span></div>
- <h2>${esc(o.titulo)}</h2><div class="mu">${esc([o.bairro,o.cidade].filter(Boolean).join(', '))}${o.uf?'/'+esc(o.uf):''} · corretor responsável: ${cor}</div>
- <div class="bar ${aberta?'':'fim'}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}"><i style="width:${o.pct}%"></i></div>
- <div class="stats">${stat('Arrecadado',o.pct+'%')}${stat('Já aportado',nf(o.arrecadado)+' tokens')}${stat('Falta para a meta',nf(o.faltam)+' tokens')}${stat('Meta da obra',nf(o.metaTokens)+' tokens')}${stat('Investidores',o.investidores)}${stat('Aporte mínimo',nf(o.aporteMin)+' tokens')}</div>
- <div class="mu">${esc(T_RET[o.retornoTipo]||'')}${o.retornoEstimado?' · estimativa: '+esc(o.retornoEstimado):''} · prazo de obra: ${nf(o.prazoMeses)} meses</div>
- <details><summary class="mu">Contrato e condições</summary><p class="pre">${esc(o.contrato)}</p></details>
- ${aberta?`<div class="invbuy noprint"><div><label>Tokens ALMA</label><input type="number" min="${min}" max="${o.faltam}" step="1" value="${min}"></div><label><input type="checkbox"> Li o contrato desta obra e entendo que investir envolve risco e que os tokens ficam em contrato aberto até a meta fechar.</label><button class="btn pr" data-inv="${esc(o.id)}" type="button">Investir tokens ALMA</button></div><div class="err invMsg" role="alert"></div>`:'<p class="mu">Meta atingida: a obra segue conforme o contrato.</p>'}</article>`}
-function invRender(){
- const ufs={};S.corrs.forEach(c=>{ufs[c.uf]=1});S.obras.forEach(o=>{if(o.corretor&&o.corretor.uf)ufs[o.corretor.uf]=1});const L=Object.keys(ufs).sort(),nC=u=>S.corrs.filter(c=>c.uf===u).length;
- $('invUf').innerHTML='<option value="">Todos os estados</option>'+L.map(u=>`<option value="${esc(u)}"${u===S.uf?' selected':''}>${esc(u)} · ${nC(u)} corretor(es) · ${S.abertasUf[u]||0} obra(s) aberta(s)</option>`).join('');
- $('invChips').innerHTML=`<button class="chip${S.uf?'':' on'}" data-uf="" type="button">Todos</button>`+L.map(u=>`<button class="chip${S.uf===u?' on':''}" data-uf="${esc(u)}" type="button">${esc(u)} · ${S.abertasUf[u]||0}</button>`).join('');
- const cs=S.corrs.filter(c=>c.uf===S.uf),ativo=S.corrs.find(c=>c.chave===S.corr);
- $('invCorr').innerHTML=(ativo?`<p>Mostrando só as obras de <b>${esc(ativo.nome)}</b> (${esc(ativo.creci)}). <button class="btn" data-corr="" type="button">Ver todas do estado</button></p>`:'')+
-  (!S.uf?'<p>Escolha um estado acima para ver os corretores credenciados (CRECI validado) e as obras de cada um.</p>':cs.length?cs.map(c=>`<div class="kv"><span><b>${esc(c.nome)}</b><br><span class="mu">${esc(c.creci)} · ${c.obrasAbertas} obra(s) aberta(s)</span></span><button class="btn" data-corr="${esc(c.chave)}" type="button">Ver obras</button></div>`).join(''):'<p>Nenhum corretor credenciado neste estado ainda.</p>');
- const obras=obrasFiltradas();
- $('invLista').innerHTML=obras.length?obras.map(obraHtml).join(''):'<div class="card"><p class="mu">'+(S.obras.length?'Nenhuma obra com esses filtros.':'Ainda não há obras abertas para investimento. Volte em breve.')+'</p></div>'}
-$('invUf').onchange=()=>{S.uf=$('invUf').value;S.corr='';invRender()};$('invOrd').onchange=$('invRet').onchange=invRender;
-$('invChips').onclick=e=>{const b=e.target.closest('[data-uf]');if(!b)return;S.uf=b.dataset.uf;S.corr='';invRender()};
-$('invCorr').onclick=e=>{const b=e.target.closest('[data-corr]');if(!b)return;S.corr=b.dataset.corr;invRender()};
-$('invAtualizar').onclick=async()=>{$('eInv').textContent='';try{await obrasCarregar();await corrCarregar();invRender()}catch(e){$('eInv').textContent=e.message}};
-$('invLista').addEventListener('click',async ev=>{const b=ev.target.closest('[data-inv]');if(!b)return;
- const card=b.closest('.ob'),msg=card.querySelector('.invMsg'),tok=card.querySelector('input[type=number]').value,ac=card.querySelector('input[type=checkbox]').checked;
- msg.textContent='';$('invOk').textContent='';
- if(!(+tok>=1)){msg.textContent='Informe a quantidade de tokens ALMA.';return}
- if(!ac){msg.textContent='Marque que leu o contrato e entende o risco.';return}
- if(!confirm('Confirmar o aporte de '+nf(tok)+' tokens ALMA? Eles saem do seu saldo agora e ficam em contrato aberto até a meta fechar.'))return;
- busy(b,true,'Investindo…');
- try{const d=await api('investir',{id:b.dataset.inv,tokens:tok,aceite:true},OBR);await obrasCarregar();invRender();$('invOk').textContent='Aporte registrado: '+nf(d.aporte.tokens)+' tokens ALMA (código '+d.aporte.ref+').'+(d.fechou?' Você completou a meta desta obra.':'');scrollTo(0,0)}
- catch(e){msg.textContent=e.message;busy(b,false,'Investir tokens ALMA')}});
-$('invMeus').onclick=async()=>{const box=$('invMeusBox');$('eInv').textContent='';
- try{const d=await api('meus',{},OBR),ST={ativo:'ativo',estornado:'estornado',estorno_pendente:'estorno pendente'};
-  box.innerHTML='<div class="card"><h2>Meus aportes</h2>'+(d.aportes.length?d.aportes.map(a=>`<div class="kv"><span>${esc(a.titulo)}<br><span class="mu">${esc(String(a.em).slice(0,10))} · código ${esc(a.ref)} · obra: ${esc(T_ST[a.obraStatus]||a.obraStatus)}</span></span><span>${nf(a.tokens)} tokens · ${esc(ST[a.status]||a.status)}</span></div>`).join(''):'<p class="mu">Você ainda não investiu em nenhuma obra.</p>')+'</div>'}
- catch(e){$('eInv').textContent=e.message}};
-/* Administrador: cadastrar obra para investimento e acompanhar os aportes */
-async function invAdmin(){
- const box=$('invAdm');if(!S.admin){box.innerHTML='';return}
- let cl=[];try{cl=((await api('creci',{acao:'listar'})).itens||[]).filter(x=>x.status==='ativo')}catch(e){}
- let itens=[];try{itens=(await api('publicar',{acao:'listar'},OBR)).itens||[]}catch(e){}
- const ufs=UFS.map(u=>`<option>${u}</option>`).join('');
- box.innerHTML=`<div class="card noprint"><h2>Cadastrar obra para investimento (administrador)</h2><p class="mu">O texto do contrato aparece para o investidor e é o que ele aceita ao aportar. Escreva as condições reais.</p><div class="grid">
- <div><label>Título</label><input id="oa_t" maxlength="90"></div><div><label>Tipo</label><select id="oa_tipo">${Object.keys(T_OBRA).map(k=>`<option value="${k}">${T_OBRA[k]}</option>`).join('')}</select></div>
- <div><label>Estado da obra</label><select id="oa_uf">${ufs}</select></div><div><label>Cidade</label><input id="oa_cid"></div><div><label>Bairro</label><input id="oa_bai"></div>
- <div><label>Meta (tokens ALMA)</label><input id="oa_meta" type="number" min="1"></div><div><label>Aporte mínimo (tokens)</label><input id="oa_min" type="number" min="1"></div><div><label>Prazo da obra (meses)</label><input id="oa_pz" type="number" min="1"></div>
- <div><label>Tipo de retorno</label><select id="oa_ret"><option value="venda">Após a venda</option><option value="locacao">Por locação</option><option value="misto">Venda ou locação</option></select></div><div><label>Retorno estimado (texto)</label><input id="oa_re" maxlength="80" placeholder="ex.: 12% a 18% ao ano, estimado"></div>
- <div><label>Corretor responsável</label><select id="oa_cor"><option value="">Equipe ALMAFLUXO (sem corretor)</option>${cl.map(c=>`<option value="${esc(c.email)}">${esc(c.nome)} · CRECI-${esc(c.uf)} ${esc(c.numero)}-${esc(c.tipo)}</option>`).join('')}</select></div><div><label>Código do anúncio (opcional)</label><input id="oa_an" maxlength="12"></div></div>
- <label style="margin-top:8px">Contrato e condições</label><textarea id="oa_ct" rows="5" maxlength="2000"></textarea>
- <div class="row" style="margin-top:10px"><button class="btn pr" id="oa_pub" type="button">Publicar obra</button></div><div class="err" id="oa_e" role="alert"></div></div>
- <div class="card noprint"><h2>Obras e aportes (administrador)</h2>${itens.length?itens.map(o=>{const pend=(o.aportes||[]).filter(a=>a.status==='estorno_pendente').length;return `<div class="adm-ob"><b>${esc(o.titulo)}</b> <span class="mu">· ${esc(T_ST[o.status]||o.status)} · ${o.pct}% de ${nf(o.metaTokens)} tokens · ${o.investidores} investidor(es)${pend?' · <b style="color:var(--no)">'+pend+' estorno(s) pendente(s)</b>':''}</span><div class="row" style="margin-top:6px">${['aberta','cancelada','encerrada'].filter(s=>s!==o.status&&!(s==='aberta'&&o.pct>=100)).map(s=>`<button class="btn" data-st="${s}" data-id="${esc(o.id)}" type="button">${s==='aberta'?'Reabrir':s==='cancelada'?'Cancelar':'Encerrar'}</button>`).join('')}${o.status==='cancelada'?`<button class="btn" data-est="${esc(o.id)}" type="button">Estornar aportes</button>`:''}</div></div>`}).join(''):'<p class="mu">Nenhuma obra cadastrada ainda.</p>'}<div class="err" id="oa_e2" role="alert"></div></div>`;
- $('oa_pub').onclick=async()=>{const e=$('oa_e');e.textContent='';busy($('oa_pub'),true,'Publicando…');
-  try{await api('publicar',{acao:'criar',titulo:$('oa_t').value,tipo:$('oa_tipo').value,uf:$('oa_uf').value,cidade:$('oa_cid').value,bairro:$('oa_bai').value,metaTokens:$('oa_meta').value,aporteMin:$('oa_min').value,prazoMeses:$('oa_pz').value,retornoTipo:$('oa_ret').value,retornoEstimado:$('oa_re').value,corretorEmail:$('oa_cor').value,anuncioId:$('oa_an').value,contrato:$('oa_ct').value},OBR);await obrasCarregar();invRender();invAdmin()}
-  catch(x){e.textContent=x.message}finally{busy($('oa_pub'),false,'Publicar obra')}};
- box.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{if(b.dataset.st==='cancelada'&&!confirm('Cancelar a obra? Depois use "Estornar aportes" para devolver os tokens.'))return;try{await api('publicar',{acao:'status',id:b.dataset.id,status:b.dataset.st},OBR);await obrasCarregar();invRender();invAdmin()}catch(x){$('oa_e2').textContent=x.message}});
- box.querySelectorAll('[data-est]').forEach(b=>b.onclick=async()=>{if(!confirm('Devolver os tokens de todos os aportes desta obra cancelada?'))return;try{const d=await api('publicar',{acao:'estornar',id:b.dataset.est},OBR);$('oa_e2').style.color='var(--ok)';$('oa_e2').textContent='Estornados: '+d.estornados+' · pendentes: '+d.pendentes;if(d.pendentes)$('oa_e2').style.color='var(--no)'}catch(x){$('oa_e2').textContent=x.message}})}
-const _pintarCreciOrig=pintarCreci;pintarCreci=function(){_pintarCreciOrig.apply(this,arguments);if(S.admin&&!S._admObras){S._admObras=1;invAdmin()}else if(!S.admin){$('invAdm').innerHTML=''}};
-async function iniciarInv(){const s=sess();if(!s.email||!s.sessionToken)return;$('invLista').innerHTML='<div class="card"><p class="mu">Carregando obras…</p></div>';$('eInv').textContent='';
- try{await obrasCarregar()}catch(e){$('eInv').textContent=e.message}await corrCarregar();invRender()}
-document.addEventListener('af-logado',iniciarInv);
-setModo(S.anuncioId||location.hash==='#corretor'?'cor':'inv');iniciarInv();
-
-$('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
-document.addEventListener('af-logado',iniciarCreci);
-pintarCreci();iniciarCreci();
-</script>
-<!-- Central de Atendimento ALMAFLUXO -->
-<div id="almafluxo-chat-widget" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;">
-  <button id="almafluxo-chat-toggle" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50%; width: 60px; height: 60px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: 24px; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
-    💬
-  </button>
-  
-  <div id="almafluxo-chat-window" style="display: none; position: absolute; bottom: 80px; right: 0; width: 350px; height: 500px; background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); overflow: hidden; flex-direction: column;">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <h3 style="margin: 0; font-size: 16px;">Central de atendimento</h3>
-        <p style="margin: 4px 0 0 0; font-size: 12px; opacity: 0.9;">Disponível · Tire suas dúvidas</p>
-      </div>
-      <button id="almafluxo-chat-close" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">×</button>
-    </div>
-    
-    <div id="almafluxo-chat-messages" style="flex: 1; padding: 16px; overflow-y: auto; background: #f5f5f5;">
-      <div style="background: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <p style="margin: 0; font-size: 14px; color: #333;">Olá! Como podemos ajudar?</p>
-        <small style="color: #999; font-size: 11px;">Atendimento · agora</small>
-      </div>
-    </div>
-    
-    <div style="padding: 12px; border-top: 1px solid #e0e0e0; background: white;">
-      <div style="display: flex; gap: 8px;">
-        <input id="almafluxo-chat-input" type="text" placeholder="Digite sua mensagem..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
-        <button id="almafluxo-chat-send" style="background: #667eea; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">Enviar</button>
-      </div>
-      <small style="color: #999; font-size: 11px; margin-top: 8px; display: block;">Atendimento público · suas mensagens são registradas para resposta da equipe.</small>
-    </div>
-  </div>
-</div>
-
-<script>
-// Lógica do Chat Widget
-document.addEventListener('DOMContentLoaded', function() {
-  const chatToggle = document.getElementById('almafluxo-chat-toggle');
-  const chatWindow = document.getElementById('almafluxo-chat-window');
-  const chatClose = document.getElementById('almafluxo-chat-close');
-  const chatSend = document.getElementById('almafluxo-chat-send');
-  const chatInput = document.getElementById('almafluxo-chat-input');
-  const chatMessages = document.getElementById('almafluxo-chat-messages');
-  
-  // Toggle chat window
-  chatToggle.addEventListener('click', function() {
-    if (chatWindow.style.display === 'none') {
-      chatWindow.style.display = 'flex';
-      chatToggle.innerHTML = '✕';
-    } else {
-      chatWindow.style.display = 'none';
-      chatToggle.innerHTML = '💬';
-    }
-  });
-  
-  chatClose.addEventListener('click', function() {
-    chatWindow.style.display = 'none';
-    chatToggle.innerHTML = '💬';
-  });
-  
-  // Enviar mensagem
-  function sendMessage() {
-    const message = chatInput.value.trim();
-    if (message) {
-      // Adicionar mensagem do usuário
-      const userMsg = document.createElement('div');
-      userMsg.style.cssText = 'background: #667eea; color: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; margin-left: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);';
-      userMsg.innerHTML = `<p style="margin: 0; font-size: 14px;">${message}</p><small style="opacity: 0.8; font-size: 11px;">Você · agora</small>`;
-      chatMessages.appendChild(userMsg);
-      
-      // Limpar input
-      chatInput.value = '';
-      
-      // Scroll para última mensagem
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-      
-      // Aqui você pode adicionar a lógica para enviar para o backend
-      // Exemplo: fetch('/api/chat', { method: 'POST', body: JSON.stringify({ message }) })
-      
-      // Resposta automática (simulação)
-      setTimeout(function() {
-        const botMsg = document.createElement('div');
-        botMsg.style.cssText = 'background: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);';
-        botMsg.innerHTML = `<p style="margin: 0; font-size: 14px; color: #333;">Obrigado pela mensagem! Nossa equipe irá responder em breve.</p><small style="color: #999; font-size: 11px;">Atendimento · agora</small>`;
-        chatMessages.appendChild(botMsg);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }, 1000);
-    }
-  }
-  
-  chatSend.addEventListener('click', sendMessage);
-  chatInput.addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-      sendMessage();
-    }
-  });
-});
-</script></body></html>
+    input.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' && !e.shiftKey){
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
