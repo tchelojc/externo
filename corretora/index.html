@@ -711,155 +711,126 @@
   $('sair').onclick=()=>{if(window.AFDeslogar)AFDeslogar();location.reload()};
   document.addEventListener('af-logado',iniciarCreci);
   pintarCreci();iniciarCreci();
+</script> <!-- ✅ CORREÇÃO: Faltava fechar a tag script anterior aqui -->
 
-  /* ═══════════════════════════════════════════════════════════
-    ATENDIMENTO ALMAFLUXO — usa a mesma rota da KPG (/proxy/kpg)
-    ═══════════════════════════════════════════════════════════ */
-  (function(){
-    const CHAT_KEY = 'almafluxo_chat_historico';
-    const SESSION_KEY = 'almafluxo_usuario';
-    const CHAT_ID_KEY = 'almafluxo_chat_id';
+<!-- ═══ CHAT DE ATENDIMENTO ALMAFLUXO (VERSÃO FINAL E LIMPA) ═══ -->
+<script>
+(function(){
+  const CHAT_KEY = 'almafluxo_chat_historico';
+  const SESSION_KEY = 'almafluxo_usuario';
+  const CHAT_ID_KEY = 'almafluxo_chat_id';
 
-    const fab   = document.getElementById('afChatFab');
-    const box   = document.getElementById('afChatBox');
-    const close = document.getElementById('afChatClose');
-    const msgs  = document.getElementById('afChatMsgs');
-    const form  = document.getElementById('afChatForm');
-    const input = document.getElementById('afChatInput');
-    const send  = document.getElementById('afChatSend');
+  const fab   = document.getElementById('afChatFab');
+  const box   = document.getElementById('afChatBox');
+  const close = document.getElementById('afChatClose');
+  const msgs  = document.getElementById('afChatMsgs');
+  const form  = document.getElementById('afChatForm');
+  const input = document.getElementById('afChatInput');
+  const send  = document.getElementById('afChatSend');
 
-    if(!fab || !box || !msgs || !form) return;
+  if(!fab || !box || !msgs || !form) return;
 
-    const base = location.hostname.endsWith('almafluxo.uk') ? '' : 'https://almafluxo.uk';
-    // ✅ Rota unificada que já está configurada no Worker/Apps Script
-    const ENDPOINT = base + '/proxy/kpg';
+  const base = location.hostname.endsWith('almafluxo.uk') ? '' : 'https://almafluxo.uk';
+  const ENDPOINT = base + '/proxy/kpg';
 
-    function sess(){
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || '{}'); }
-      catch(e){ return {}; }
-    }
+  function sess(){
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || '{}'); }
+    catch(e){ return {}; }
+  }
 
-    function getChatId(){
-      let id = localStorage.getItem(CHAT_ID_KEY);
-      if(!id){
-        id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
-        localStorage.setItem(CHAT_ID_KEY, id);
-      }
-      return id;
-    }
+  function loadHistory(){
+    try { return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); }
+    catch(e){ return []; }
+  }
+  function saveHistory(arr){
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify(arr.slice(-50))); } catch(e){}
+  }
 
-    function loadHistory(){
-      try { return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); }
-      catch(e){ return []; }
-    }
-    function saveHistory(arr){
-      try { localStorage.setItem(CHAT_KEY, JSON.stringify(arr.slice(-50))); } catch(e){}
-    }
+  function addMsg(texto, tipo){
+    const el = document.createElement('div');
+    el.className = 'af-chat-msg ' + tipo;
+    el.textContent = texto;
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
 
-    function addMsg(texto, tipo){
-      const el = document.createElement('div');
-      el.className = 'af-chat-msg ' + tipo;
-      el.textContent = texto;
-      msgs.appendChild(el);
-      msgs.scrollTop = msgs.scrollHeight;
-      return el;
-    }
+  function addTyping(){
+    const el = document.createElement('div');
+    el.className = 'af-chat-msg bot typing';
+    el.textContent = 'Digitando…';
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+    return el;
+  }
 
-    function addTyping(){
-      const el = document.createElement('div');
-      el.className = 'af-chat-msg bot typing';
-      el.textContent = 'Digitando…';
-      el.dataset.typing = '1';
-      msgs.appendChild(el);
-      msgs.scrollTop = msgs.scrollHeight;
-      return el;
-    }
-
-    fab.onclick = () => {
-      box.classList.toggle('oculta');
-      if(!box.classList.contains('oculta') && msgs.children.length === 0){
-        renderHistory();
-        input.focus();
-      }
-    };
-    close.onclick = () => box.classList.add('oculta');
-
-    function renderHistory(){
+  fab.onclick = () => {
+    box.classList.toggle('oculta');
+    if(!box.classList.contains('oculta') && msgs.children.length === 0){
       msgs.innerHTML = '';
       const hist = loadHistory();
-      if(hist.length === 0){
-        addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou investimento em obras?', 'bot');
-      } else {
-        hist.forEach(m => addMsg(m.texto, m.tipo));
-      }
+      if(hist.length === 0) addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou investimento em obras?', 'bot');
+      else hist.forEach(m => addMsg(m.texto, m.tipo));
+      input.focus();
     }
+  };
+  close.onclick = () => box.classList.add('oculta');
 
-    async function enviarParaIA(mensagem){
-      const s = sess();
-      
-      // ✅ PAYLOAD LIMPO E CORRETO (sem variáveis não definidas como leadId)
-      const payload = {
-        action: 'atendimento',
-        mensagem: mensagem,
-        pergunta: mensagem,
-        texto: mensagem,
-        email: s.email || null,
-        sessionToken: s.sessionToken || null,
-        origem: 'almafluxo',
-        contexto: 'corretora_almafluxo'
-      };
-  
-      const r = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-  
-      const d = await r.json().catch(() => ({}));
-      if(!r.ok || d.ok === false){
-        throw new Error(d.error || d.message || 'Falha na comunicação com o atendimento.');
-      }
-      
-      return d.resposta || d.message || d.texto || d.reply || 'Recebido. A equipe retornará em breve.';
+  async function enviarParaIA(mensagem){
+    const s = sess();
+    const payload = {
+      action: 'atendimento',
+      mensagem: mensagem,
+      pergunta: mensagem,
+      texto: mensagem,
+      email: s.email || null,
+      sessionToken: s.sessionToken || null,
+      origem: 'almafluxo',
+      contexto: 'corretora_almafluxo'
+    };
+
+    const r = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok || d.ok === false){
+      throw new Error(d.error || d.message || 'Falha na comunicação.');
     }
+    return d.resposta || d.message || d.texto || d.reply || 'Recebido. A equipe retornará em breve.';
+  }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const texto = input.value.trim();
-      if(!texto) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const texto = input.value.trim();
+    if(!texto) return;
 
-      addMsg(texto, 'user');
-      const hist = loadHistory();
-      hist.push({ tipo: 'user', texto, ts: Date.now() });
+    addMsg(texto, 'user');
+    const hist = loadHistory();
+    hist.push({ tipo: 'user', texto, ts: Date.now() });
+    saveHistory(hist);
+
+    input.value = '';
+    send.disabled = true;
+    const typing = addTyping();
+
+    try {
+      const resposta = await enviarParaIA(texto);
+      typing.remove();
+      addMsg(resposta, 'bot');
+      hist.push({ tipo: 'bot', texto: resposta, ts: Date.now() });
       saveHistory(hist);
-
-      input.value = '';
-      send.disabled = true;
-      const typing = addTyping();
-
-      try {
-        const resposta = await enviarParaIA(texto);
-        typing.remove();
-        addMsg(resposta, 'bot');
-        hist.push({ tipo: 'bot', texto: resposta, ts: Date.now() });
-        saveHistory(hist);
-      } catch(err){
-        typing.remove();
-        addMsg('Desculpe, não consegui processar agora. Tente novamente ou fale pelo WhatsApp (21) 96470-0935.', 'bot');
-        console.error('[chat erro]', err);
-      } finally {
-        send.disabled = false;
-        input.focus();
-      }
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if(e.key === 'Enter' && !e.shiftKey){
-        e.preventDefault();
-        form.requestSubmit();
-      }
-    });
-  })();
-  </script>
+    } catch(err){
+      typing.remove();
+      addMsg('Desculpe, não consegui processar agora. Tente novamente ou fale pelo WhatsApp (21) 96470-0935.', 'bot');
+      console.error('[chat erro]', err);
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  });
+})();
+</script>
 </body>
 </html>
