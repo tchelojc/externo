@@ -840,13 +840,13 @@
         try {
             let numeroRespostasAntes = 0;
             try {
-                const respAntes = await fetch('https://almafluxo.uk/proxy/r5fit?action=getChatAtendente&leadId=${sessionIdChat}`);
+                const respAntes = await fetch(`https://almafluxo.uk/proxy/infocell?action=getChatAtendente&leadId=${sessionIdChat}`);
                 const dataAntes = await respAntes.json();
                 const mensagensAntes = dataAntes.conversas?.[sessionIdChat]?.mensagens || [];
                 numeroRespostasAntes = mensagensAntes.filter(m => m.de === 'atendente').length;
             } catch(e) {}
 
-            await fetch('https://almafluxo.uk/proxy/r5fit', {
+            await fetch('https://almafluxo.uk/proxy/infocell', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -866,7 +866,7 @@
                 await new Promise(r => setTimeout(r, 3000));
 
                 try {
-                    const resp = await fetch('https://almafluxo.uk/proxy/r5fit?action=getChatAtendente&leadId=${sessionIdChat}`);
+                    const resp = await fetch(`https://almafluxo.uk/proxy/infocell?action=getChatAtendente&leadId=${sessionIdChat}`);
                     const data = await resp.json();
                     const mensagens = data.conversas?.[sessionIdChat]?.mensagens || [];
                     const mensagensAtendente = mensagens.filter(m => m.de === 'atendente');
