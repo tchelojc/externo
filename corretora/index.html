@@ -767,7 +767,7 @@
     // ✅ PAYLOAD 100% LIMPO: sem leadId, sem email, sem sessionToken
     const hist = loadHistory().slice(0, -1).slice(-6).map(m => ({ tipo: m.tipo, texto: m.texto }));
     const payload = {
-      action: 'atendimento',
+      action: '<action_correta_do_KPG_html>',
       mensagem: mensagem,
       pergunta: mensagem,
       texto: mensagem,
@@ -802,7 +802,7 @@
       while(Date.now() < fim){
         await new Promise(r => setTimeout(r, espera));
         espera = Math.min(4000, espera + 500);
-        const p = await chamar({ action: 'atendimentoResposta', request_id: d.request_id });
+        const p = await chamar({ action: '<action_correta_de_polling>', /* params do KPG.html */ });
         if(p.estado === 'pronto' && p.resposta) return p.resposta;
       }
       throw new Error('A resposta demorou mais que o normal.');
