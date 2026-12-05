@@ -684,50 +684,64 @@
 
 <script>
 // ═══════════════════════════════════════════════════════════
-// CHAT ISOLADO — ÚNICA VERSÃO, SEM LEADID, SEM DEPENDÊNCIA
+// CHAT ISOLADO — v3.0 (fluxo real do KPG via /proxy/infocell)
 // ═══════════════════════════════════════════════════════════
 (function(){
   'use strict';
-  
-  const CHAT_KEY = 'almafluxo_chat_historico';
-  const CHAT_ID_KEY = 'almafluxo_chat_id';
-  
-  const fab = document.getElementById('afChatFab');
-  const box = document.getElementById('afChatBox');
+
+  const CHAT_KEY       = 'almafluxo_chat_historico';
+  const SESSION_KEY    = 'almafluxo_chat_session';
+
+  // ✅ Caminho real do chat (o mesmo que o KPG.html usa).
+  //    /proxy/kpg RECUSA ações de chat — por isso o erro "Acesso negado".
+  const CHAT_URL       = 'https://almafluxo.uk/proxy/infocell';
+  const ORIGEM         = 'kpgconstrucoes';
+  const WHATSAPP       = '5521964700935';
+
+  const MAX_TENTATIVAS = 100;    // 100 × 1500ms = 150s
+  const INTERVALO_MS   = 1500;
+
+  const fab   = document.getElementById('afChatFab');
+  const box   = document.getElementById('afChatBox');
   const close = document.getElementById('afChatClose');
-  const msgs = document.getElementById('afChatMsgs');
-  const form = document.getElementById('afChatForm');
+  const msgs  = document.getElementById('afChatMsgs');
+  const form  = document.getElementById('afChatForm');
   const input = document.getElementById('afChatInput');
-  const send = document.getElementById('afChatSend');
-  
-  if(!fab || !box || !msgs || !form) {
+  const send  = document.getElementById('afChatSend');
+
+  if(!fab || !box || !msgs || !form){
     console.error('❌ Elementos do chat não encontrados');
     return;
   }
-  
-  console.log('✅ CHAT ISOLADO v2.0 CARREGADO — SEM leadId, SEM dependência de login');
-  
-  const ENDPOINT = 'https://almafluxo.uk/proxy/kpg';
-  
-  function getChatId(){
-    let id = localStorage.getItem(CHAT_ID_KEY);
-    if(!id){
-      id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
-      localStorage.setItem(CHAT_ID_KEY, id);
-    }
-    return id;
+
+  console.log('✅ CHAT ISOLADO v3.0 CARREGADO — fluxo KPG (/proxy/infocell)');
+
+  // ── Sessão estável por conversa ─────────────────────────────
+  function gerarNovoSessionId(){
+    return 'user_kpg_' + Date.now() + '_' + Math.random().toString(36).slice(2,11);
   }
-  
+  let __afSessionId = (function(){
+    try{
+      const s = localStorage.getItem(SESSION_KEY);
+      if(s && s.startsWith('user_kpg_')) return s;
+    }catch(e){}
+    const novo = gerarNovoSessionId();
+    try{ localStorage.setItem(SESSION_KEY, novo); }catch(e){}
+    return novo;
+  })();
+  let __afRespostasVistas = new Set();
+
+  // ── Histórico local ────────────────────────────────────────
   function loadHistory(){
-    try { return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); }
+    try{ return JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); }
     catch(e){ return []; }
   }
-  
   function saveHistory(arr){
-    try { localStorage.setItem(CHAT_KEY, JSON.stringify(arr.slice(-50))); }
+    try{ localStorage.setItem(CHAT_KEY, JSON.stringify(arr.slice(-50))); }
     catch(e){}
   }
-  
+
+  // ── Render ─────────────────────────────────────────────────
   function addMsg(texto, tipo){
     const el = document.createElement('div');
     el.className = 'af-chat-msg ' + tipo;
@@ -735,7 +749,6 @@
     msgs.appendChild(el);
     msgs.scrollTop = msgs.scrollHeight;
   }
-  
   function addTyping(){
     const el = document.createElement('div');
     el.className = 'af-chat-msg bot typing';
@@ -744,13 +757,13 @@
     msgs.scrollTop = msgs.scrollHeight;
     return el;
   }
-  
+
   fab.onclick = () => {
     box.classList.toggle('oculta');
     if(!box.classList.contains('oculta') && msgs.children.length === 0){
       msgs.innerHTML = '';
       const hist = loadHistory();
-      if(hist.length === 0) {
+      if(hist.length === 0){
         addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou dúvidas sobre obras?', 'bot');
       } else {
         hist.forEach(m => addMsg(m.texto, m.tipo));
@@ -758,94 +771,143 @@
       input.focus();
     }
   };
-  
   close.onclick = () => box.classList.add('oculta');
-  
+
+  // ── Núcleo: envio + polling ────────────────────────────────
   async function enviarParaIA(mensagem){
     console.log('📤 Enviando para IA:', mensagem);
-    
-    // ✅ PAYLOAD 100% LIMPO: sem leadId, sem email, sem sessionToken
-    const hist = loadHistory().slice(0, -1).slice(-6).map(m => ({ tipo: m.tipo, texto: m.texto }));
-    const payload = {
-      action: '<action_correta_do_KPG_html>',
-      mensagem: mensagem,
-      pergunta: mensagem,
-      texto: mensagem,
-      origem: 'almafluxo',
-      contexto: 'corretora_almafluxo',
-      historico: hist
+    const leadId = __afSessionId;
+
+    // 1) ENVIO — POST saveChatAtendente
+    const payloadEnvio = {
+      action:   'saveChatAtendente',
+      leadId:   leadId,
+      nomeLead: 'Cliente KPG',
+      de:       'lead',
+      texto:    mensagem,
+      origem:   ORIGEM
     };
-    
-    console.log('📦 Payload:', JSON.stringify(payload));
-    
-    async function chamar(corpo){
-      const r = await fetch(ENDPOINT, {
+    console.log('📦 Payload envio:', payloadEnvio);
+
+    const ctrl = new AbortController();
+    const tEnvio = setTimeout(() => ctrl.abort(), 20000);
+
+    let saveData = null;
+    try{
+      const resp = await fetch(CHAT_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(corpo)
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payloadEnvio),
+        signal: ctrl.signal
       });
-      const d = await r.json().catch(() => ({}));
-      if(!r.ok || d.ok === false){
-        throw new Error(d.error || d.message || 'Falha na comunicação.');
-      }
-      return d;
+      if(!resp.ok) throw new Error('Erro ' + resp.status + ' ao salvar mensagem');
+      try{ saveData = await resp.json(); }catch(e){ saveData = null; }
+    }finally{
+      clearTimeout(tEnvio);
     }
 
-    const d = await chamar(payload);
-    console.log('📥 Resposta:', d);
-    if(d.resposta) return d.resposta;
-
-    // Resposta assíncrona: a IA trabalha em segundo plano e o chat consulta até ficar pronta.
-    if(d.request_id){
-      const fim = Date.now() + 150000;
-      let espera = 2000;
-      while(Date.now() < fim){
-        await new Promise(r => setTimeout(r, espera));
-        espera = Math.min(4000, espera + 500);
-        const p = await chamar({ action: '<action_correta_de_polling>', /* params do KPG.html */ });
-        if(p.estado === 'pronto' && p.resposta) return p.resposta;
-      }
-      throw new Error('A resposta demorou mais que o normal.');
+    const salvou = saveData &&
+                   saveData.ok !== false &&
+                   saveData.status !== 'error' &&
+                   !(saveData.result && saveData.result.saved === false);
+    if(!salvou){
+      throw new Error((saveData && (saveData.error || saveData.message)) || 'Mensagem não foi salva');
     }
-    return 'Recebido. A equipe retornará em breve.';
+    console.log('✅ Mensagem salva');
+
+    // 2) POLLING — GET chatAtendenteRespostas
+    for(let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++){
+      console.log('⏳ Tentativa ' + tentativa + '/' + MAX_TENTATIVAS + '...');
+      await new Promise(r => setTimeout(r, INTERVALO_MS));
+
+      try{
+        const url = CHAT_URL +
+                    '?action=chatAtendenteRespostas' +
+                    '&leadId=' + encodeURIComponent(leadId) +
+                    '&_=' + Date.now();
+        const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const data = await resp.json();
+        console.log('📥 Resposta polling:', data);
+
+        if(data && Array.isArray(data.respostas) && data.respostas.length){
+          for(const r of data.respostas){
+            if(!r.texto || !r.texto.trim()) continue;
+            const chave = r.texto.slice(0, 200) + (r.timestamp || '');
+            if(__afRespostasVistas.has(chave)) continue;
+            __afRespostasVistas.add(chave);
+
+            const isFallback =
+              r.texto.includes('Desculpe')            ||
+              r.texto.includes('Tô sem conseguir')    ||
+              r.texto.includes('estou sem conseguir') ||
+              r.texto.includes('problemas técnicos')  ||
+              r.texto.includes('central agora');
+            if(!isFallback){
+              console.log('✅ Resposta válida:', r.texto);
+              return r.texto;
+            }
+            console.log('⚠️ Ignorada (fallback):', r.texto.slice(0, 60));
+          }
+        }
+      }catch(e){
+        console.log('❌ Erro no polling:', e.message);
+      }
+    }
+
+    // 3) FALLBACK amigável
+    return '👋 Olá! Recebemos sua solicitação.\n\n' +
+           '📋 Nossa equipe técnica já foi notificada e analisará seu pedido.\n\n' +
+           '⏱️ Em breve, um de nossos especialistas entrará em contato.\n\n' +
+           '📱 WhatsApp: https://wa.me/' + WHATSAPP;
   }
-  
+
+  // ── Submit do formulário ───────────────────────────────────
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const texto = input.value.trim();
     if(!texto) return;
-    
+
     addMsg(texto, 'user');
     const hist = loadHistory();
     hist.push({ tipo: 'user', texto, ts: Date.now() });
     saveHistory(hist);
-    
+
     input.value = '';
     send.disabled = true;
     const typing = addTyping();
-    
-    try {
+
+    try{
       const resposta = await enviarParaIA(texto);
       typing.remove();
       addMsg(resposta, 'bot');
       hist.push({ tipo: 'bot', texto: resposta, ts: Date.now() });
       saveHistory(hist);
-    } catch(err){
+    }catch(err){
       typing.remove();
       addMsg('Desculpe, não consegui processar agora. Tente novamente ou fale pelo WhatsApp (21) 96470-0935.', 'bot');
       console.error('[chat erro]', err);
-    } finally {
+    }finally{
       send.disabled = false;
       input.focus();
     }
   });
-  
+
   input.addEventListener('keydown', (e) => {
     if(e.key === 'Enter' && !e.shiftKey){
       e.preventDefault();
       form.requestSubmit();
     }
   });
+
+  // ── Nova conversa (opcional, se houver botão) ──────────────
+  window.afChatNovaConversa = function(){
+    __afSessionId = gerarNovoSessionId();
+    try{ localStorage.setItem(SESSION_KEY, __afSessionId); }catch(e){}
+    __afRespostasVistas = new Set();
+    try{ localStorage.removeItem(CHAT_KEY); }catch(e){}
+    msgs.innerHTML = '';
+    addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou dúvidas sobre obras?', 'bot');
+  };
 })();
 </script>
 </body>
