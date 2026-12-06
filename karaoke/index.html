@@ -780,12 +780,18 @@
     })();
 
     // ═══════════ CHAT DE ATENDIMENTO ═══════════
+    // 🔥 CORRIGIDO: usa a MESMA rota do alma.html (ecossistema ALMA),
+    // NÃO mais a rota /proxy/infocell (loja/8081) que estava devolvendo
+    // respostas vazias e caindo no backend errado.
     let isProcessingChat = false;
     let sessionIdChat = localStorage.getItem('karaoke_session_id');
     if (!sessionIdChat) {
         sessionIdChat = "user_karaoke_" + Date.now();
         localStorage.setItem('karaoke_session_id', sessionIdChat);
     }
+
+    // Rota do atendimento ALMA — igual à usada em alma.html
+    const ALMA_CHAT_ROUTE = WORKER_URL + '/proxy/central';
 
     const RESPOSTAS_PRONTAS_OLHO = {
         "como_funciona": "⚙️ O Karaokê Fluxo funciona direto no navegador: você escolhe as músicas, entra na fila inteligente e solta a voz com efeitos em tempo real. É só criar uma conta ALMA (grátis) e começar!",
@@ -832,21 +838,32 @@
         await enviarParaIAOlho(texto);
     }
 
+    // Conta quantas mensagens do atendente já existem (para não repetir resposta antiga)
+    async function contarRespostasAtendenteAlma() {
+        try {
+            const resp = await fetch(
+                `${ALMA_CHAT_ROUTE}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdChat)}&origem=alma`
+            );
+            const data = await resp.json();
+            const mensagens = data.conversas?.[sessionIdChat]?.mensagens || [];
+            return mensagens.filter(m => m.de === 'atendente').length;
+        } catch (e) {
+            return 0;
+        }
+    }
+
     async function enviarParaIAOlho(mensagem) {
         isProcessingChat = true;
-        document.getElementById('chatSendBtnOlho').disabled = true;
+        const sendBtn = document.getElementById('chatSendBtnOlho');
+        if (sendBtn) sendBtn.disabled = true;
         showTypingOlho();
 
         try {
-            let numeroRespostasAntes = 0;
-            try {
-                const respAntes = await fetch(`https://almafluxo.uk/proxy/infocell?action=getChatAtendente&leadId=${sessionIdChat}`);
-                const dataAntes = await respAntes.json();
-                const mensagensAntes = dataAntes.conversas?.[sessionIdChat]?.mensagens || [];
-                numeroRespostasAntes = mensagensAntes.filter(m => m.de === 'atendente').length;
-            } catch(e) {}
+            // 1) Baseline: quantas respostas do atendente ALMA já existiam
+            const numeroRespostasAntes = await contarRespostasAtendenteAlma();
 
-            await fetch('https://almafluxo.uk/proxy/infocell', {
+            // 2) Salva a mensagem na MESMA rota ALMA (saveChatAtendente)
+            const saveResp = await fetch(ALMA_CHAT_ROUTE, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -855,46 +872,60 @@
                     nomeLead: 'Visitante Karaokê Fluxo',
                     de: 'lead',
                     texto: mensagem,
-                    origem: 'karaoke'
+                    origem: 'alma',        // 🔥 marca que veio do ecossistema ALMA
+                    plataforma: 'karaoke'
                 })
             });
 
+            if (!saveResp.ok) {
+                throw new Error('Falha ao salvar mensagem (status ' + saveResp.status + ')');
+            }
+
+            // 3) Polling na MESMA rota ALMA
             let resposta = null;
-            const MAX_TENTATIVAS = 20;
+            const MAX_TENTATIVAS = 100;      // igual ao fluxo do log
+            const INTERVALO_MS = 3500;
 
             for (let tentativa = 0; tentativa < MAX_TENTATIVAS && !resposta; tentativa++) {
-                await new Promise(r => setTimeout(r, 3000));
+                await new Promise(r => setTimeout(r, INTERVALO_MS));
 
                 try {
-                    const resp = await fetch(`https://almafluxo.uk/proxy/infocell?action=getChatAtendente&leadId=${sessionIdChat}`);
+                    const resp = await fetch(
+                        `${ALMA_CHAT_ROUTE}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdChat)}&origem=alma`
+                    );
                     const data = await resp.json();
                     const mensagens = data.conversas?.[sessionIdChat]?.mensagens || [];
                     const mensagensAtendente = mensagens.filter(m => m.de === 'atendente');
 
                     if (mensagensAtendente.length > numeroRespostasAntes) {
-                        const ultimaAtendente = mensagensAtendente[mensagensAtendente.length - 1];
-                        if (ultimaAtendente.texto &&
-                            !ultimaAtendente.texto.includes('Desculpe') &&
-                            ultimaAtendente.texto !== resposta) {
-                            resposta = ultimaAtendente.texto;
+                        const ultima = mensagensAtendente[mensagensAtendente.length - 1];
+                        if (ultima.texto &&
+                            !ultima.texto.includes('Desculpe') &&
+                            ultima.texto !== resposta) {
+                            resposta = ultima.texto;
                         }
                     }
-                } catch (e) {}
+                } catch (e) {
+                    // erro de rede pontual: segue tentando
+                }
             }
 
             removeTypingOlho();
 
             if (resposta) {
                 addMessageOlho('ai', resposta);
+            } else {
+                addMessageOlho('ai', '⏱️ Não recebi resposta a tempo. Tente novamente ou fale com o suporte no Chatfluxo.');
             }
 
         } catch (e) {
             removeTypingOlho();
             mostrarToastOlho('❌ Erro ao enviar mensagem');
+            console.error('[Chat ALMA] erro:', e);
         } finally {
             removeTypingOlho();
             isProcessingChat = false;
-            document.getElementById('chatSendBtnOlho').disabled = false;
+            if (sendBtn) sendBtn.disabled = false;
             document.getElementById('chatInputOlho').focus();
         }
     }
