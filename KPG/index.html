@@ -3245,7 +3245,8 @@ const L={
     predio:['🏢','Prédio / Multifamiliar','Edifício de apartamentos (estrutura + elevador)'],
     quitinete:['🚪','Quitinete / Studio','Unidade compacta de até ~35 m²'],
     vila:['🏘️','Vila de quitinetes','Aglomerado térreo de quitinetes ao redor de um pátio'],
-    galpao:['🏭','Galpão','Pórtico, cobertura, piso industrial, docas e escritório']
+    galpao:['🏭','Galpão','Pórtico, cobertura, piso industrial, docas e escritório'],
+    estadio:['🏟️','Estádio','Arena por peças: arquibancadas, cobertura e teto retrátil. Fale com a equipe e abra o projeto']
   },
   padrao:{economico:'Econômico',medio:'Médio',alto:'Alto padrão'},
   piso:{ceramica:'Cerâmica',porcelanato:'Porcelanato',laminado:'Laminado',vinilico:'Vinílico',cimento:'Cimento queimado'},
@@ -3715,7 +3716,7 @@ function resumoTxt(){const c=calc(G);return `Olá, KPG! Montei meu projeto no si
 /* ===== eventos ===== */
 root.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i;
-  if(a==='tipo'){G.tipo=i;if(!G.comodos.length&&i!=='muro'&&i!=='reforma')G.comodos=[newRoom('sala'),newRoom('quarto'),newRoom('cozinha'),newRoom('banheiro')];G.comodos.forEach(c=>c.open=false);if(G.comodos[0])G.comodos[0].open=true;save();render();return}
+  if(a==='tipo'){if(i==='estadio'){window.kpgEstadioAbrir&&window.kpgEstadioAbrir();return}G.tipo=i;if(!G.comodos.length&&i!=='muro'&&i!=='reforma')G.comodos=[newRoom('sala'),newRoom('quarto'),newRoom('cozinha'),newRoom('banheiro')];G.comodos.forEach(c=>c.open=false);if(G.comodos[0])G.comodos[0].open=true;save();render();return}
   if(a==='go'){G.passo=+i;save();render();window.scrollTo({top:root.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});return}
   if(a==='addRoom'){G.comodos.forEach(c=>c.open=false);G.comodos.push(newRoom(i));save();render();return}
   if(a==='toggle'){const c=G.comodos[+i];c.open=!c.open;save();render();return}
@@ -3808,6 +3809,34 @@ lista();
     if(tabs&&!document.getElementById('kpgCta')){var c=cta();c.id='kpgCta';tabs.parentNode.insertBefore(c,tabs)}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligar);else ligar();
+})();
+</script>
+
+<!-- KPG · ESTÁDIO: card ao lado do Galpão. Cria o projeto no Worker; o cálculo de custo fica no servidor. -->
+<script id="kpg-estadio">
+(function(){
+  var B=location.hostname.endsWith('almafluxo.uk')?location.origin:'https://almafluxo.uk',API=B+'/api/estadio/criar',URL_CORRETORA=B+'/corretora#clube',URL_PROJETAR=B+'/projetar#estadios';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function css(){if(document.getElementById('kpgEstCss'))return;var st=document.createElement('style');st.id='kpgEstCss';st.textContent='#kpgEst{position:fixed;inset:0;z-index:99999;background:rgba(5,12,22,.78);display:flex;align-items:center;justify-content:center;padding:14px}#kpgEst .bx{background:#10243a;color:#edf5fc;border:1px solid #2d4963;border-radius:14px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px;font:15px/1.45 system-ui,sans-serif}#kpgEst h3{margin:0 0 4px}#kpgEst label{display:block;font-size:12px;color:#a9bfd1;margin:8px 0 3px}#kpgEst input,#kpgEst select,#kpgEst textarea{width:100%;background:#0b1a2b;color:#edf5fc;border:1px solid #2d4963;border-radius:8px;padding:9px;font:inherit;box-sizing:border-box}#kpgEst .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kpgEst .b{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}#kpgEst button{border:1px solid #2d4963;background:#142d46;color:#edf5fc;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}#kpgEst button.p{background:#f0b84b;border-color:#f0b84b;color:#1a1405;font-weight:700}#kpgEst .e{color:#e5675f;font-size:13px;min-height:18px}#kpgEst .m{font-size:12px;color:#a9bfd1}';document.head.appendChild(st)}
+  function fechar(){var e=document.getElementById('kpgEst');if(e)e.remove()}
+  window.kpgEstadioAbrir=function(){
+    css();fechar();var u={};try{u=JSON.parse(localStorage.getItem('almafluxo_usuario')||'{}')}catch(e){}
+    var d=document.createElement('div');d.id='kpgEst';d.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-label="Estádio"><h3>🏟️ Estádio por peças</h3><div class="m">Conte o básico. Criamos o seu projeto e a equipe da KPG entra em contato. Depois você abre o projeto, monta arquibancadas, cobertura e teto retrátil e acompanha tudo em um só lugar.</div><div class="g"><div><label>Clube ou contratante</label><input id="keN" maxlength="80"></div><div><label>Cidade</label><input id="keC" maxlength="60"></div><div><label>E-mail (será o seu acesso)</label><input id="keE" type="email" value="'+esc(u.email||'')+'"></div><div><label>Telefone / WhatsApp</label><input id="keT" maxlength="30"></div><div><label>Capacidade desejada (lugares)</label><input id="keK" type="number" min="5000" max="120000" value="40000"></div><div><label>Cobertura</label><select id="keV"><option value="nenhuma">Sem cobertura</option><option value="parcial">Parcial</option><option value="total" selected>Total</option><option value="retratil">Teto retrátil</option></select></div></div><label>Mensagem (opcional)</label><textarea id="keM" rows="3" maxlength="500"></textarea><div class="e" id="keR" role="alert"></div><div class="b"><button class="p" id="keOk">Criar projeto e pedir contato</button><button id="keX">Cancelar</button></div><div class="m" style="margin-top:8px">Valores só aparecem para quem tem acesso ao projeto. Estimativas dependem de projeto executivo e sondagem do solo.</div></div>';
+    document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d)fechar()});document.getElementById('keX').onclick=fechar;
+    document.getElementById('keOk').onclick=async function(){
+      var R=document.getElementById('keR'),btn=this;R.textContent='';var nome=document.getElementById('keN').value.trim(),em=document.getElementById('keE').value.trim();
+      if(nome.length<2){R.textContent='Informe o nome do clube ou contratante.';return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){R.textContent='Informe um e-mail válido.';return}
+      var cap=Math.max(5000,Math.min(120000,+document.getElementById('keK').value||40000)),filas=Math.max(8,Math.min(40,Math.round(22*cap/43000)));
+      var S={};['N','S','L','O'].forEach(function(k){S[k]={on:1,niveis:2,filas:filas,recuo:9}});
+      var cfg={v:1,clube:{nome:nome,cidade:document.getElementById('keC').value.trim(),uf:'RJ'},campo:{comp:105,larg:68,gramado:'hibrido'},setores:S,cantos:1,camarotes:{qtd:Math.round(cap/700)},cativas:{pct:8},cobertura:{tipo:document.getElementById('keV').value,projecao:30,estrutura:'trelica',moveis:70},comercial:{m2:Math.round(cap/7)},acessos:{rampas:4,rolantes:12,elevadores:10},estac:{vagas:Math.round(cap/35)},instal:{iluminacao:'padrao',telao:1,seguranca:'completo',solar:0},fundacao:{modo:'sem_sondagem',incerteza:20},regiao:{uf:'RJ'}};
+      btn.disabled=true;btn.textContent='Criando…';
+      try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origem:'kpg',email:u.email||'',sessionToken:u.sessionToken||'',clube:{nome:nome,cidade:document.getElementById('keC').value.trim()},contato:{email:em,telefone:document.getElementById('keT').value,mensagem:document.getElementById('keM').value+(' | Capacidade desejada: '+cap)},cfg:cfg})}),j=await r.json().catch(function(){return{}});
+        if(!r.ok||!j.ok)throw new Error(j.error||'Não foi possível criar agora.');
+        d.querySelector('.bx').innerHTML='<h3>✅ Projeto criado</h3><p>Código do projeto: <b>'+esc(j.id)+'</b><br>Guarde este código. A equipe da KPG vai falar com você pelo contato informado.</p><p class="m">Para ver e editar: entre na sua conta ALMAFLUXO com o e-mail <b>'+esc(em)+'</b> e abra a aba <b>Clube</b> na Corretora ou o <b>Projetar → Estádios</b>.</p><div class="b"><a href="'+URL_CORRETORA+'" style="color:#55d6d2">Abrir aba Clube</a><a href="'+URL_PROJETAR+'/'+esc(j.id)+'" style="color:#55d6d2">Abrir no Projetar</a><button id="keF">Fechar</button></div>';
+        document.getElementById('keF').onclick=fechar}
+      catch(e){R.textContent=e.message;btn.disabled=false;btn.textContent='Criar projeto e pedir contato'}
+    };
+  };
 })();
 </script>
 </body>
