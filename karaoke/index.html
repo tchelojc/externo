@@ -780,11 +780,12 @@
     })();
 
     // ═══════════ CHAT DE ATENDIMENTO ═══════════
-    // 🔥 CORRIGIDO v3 — rota do ECOSSISTEMA ALMA (Dola / servidor 8080)
-    // Igual ao alma.html: mesma URL (/proxy/r5fit), mesma sessão
-    // (almafluxo_portal_session) e mesmo par de actions
-    // (saveChatAtendente / getChatAtendente).
-    const PROXY_DOLA_ALMA = 'https://almafluxo.uk/proxy/r5fit';
+    // 🔥 CORRIGIDO v5 — MESMA rota, MESMO payload do alma.html.
+    // O prompt do atendente é escolhido pelo campo `origem`:
+    //   origem:'almafluxo_solution' → carrega o prompt ALMAFLUXO
+    //   (o .txt "Você é o atendente humano da AlmaFluxo...").
+    // Por isso 'alma' e 'karaoke' caíam no default do proxy (R5 Fit/InfoCell).
+    const PROXY_DOLA_ALMA = 'https://almafluxo.uk/proxy/r5fit'; // Dola (servidor8080)
 
     let sessionIdAtendimentoAlma = localStorage.getItem('almafluxo_portal_session');
     if (!sessionIdAtendimentoAlma) {
@@ -793,8 +794,6 @@
     }
 
     let isProcessingChat = false;
-    // Apelido local só para deixar o restante do código legível
-    const sessionIdChat = sessionIdAtendimentoAlma;
 
     const RESPOSTAS_PRONTAS_OLHO = {
         "como_funciona": "⚙️ O Karaokê Fluxo funciona direto no navegador: você escolhe as músicas, entra na fila inteligente e solta a voz com efeitos em tempo real. É só criar uma conta ALMA (grátis) e começar!",
@@ -841,19 +840,34 @@
         await enviarParaIAOlho(texto);
     }
 
-    // GET de polling — mesma rota e mesmos params que o alma.html usa
-    async function contarRespostasAtendenteAlma() {
-        try {
-            const resp = await fetch(
-                `${PROXY_DOLA_ALMA}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdAtendimentoAlma)}`
-            );
-            if (!resp.ok) return 0;
-            const data = await resp.json();
-            const mensagens = data.conversas?.[sessionIdAtendimentoAlma]?.mensagens || [];
-            return mensagens.filter(m => m.de === 'atendente').length;
-        } catch (e) {
-            return 0;
+    // ── Fallback local (igual ao alma.html, caso o Worker esteja offline) ──
+    function gerarRespostaLocalOlho(mensagem) {
+        const msg = String(mensagem || '').toLowerCase();
+        if (msg.includes('pag') || msg.includes('pix') || msg.includes('cartão') || msg.includes('valor') || msg.includes('preço') || msg.includes('licença')) {
+            return "💳 **Pagamentos no ALMAFLUXO**\n\n" +
+                "Todas as plataformas pagas usam o sistema de licenças. Você pode pagar via:\n" +
+                "• PIX\n• Cartão de crédito\n• TOKEN-ALMA (moeda interna)\n\n" +
+                "Após o pagamento, você recebe um e-mail com a senha de acesso. " +
+                "A licença fica vinculada ao seu e-mail e pode ser validada na hora de acessar a plataforma.";
         }
+        if (msg.includes('ecossistema') || msg.includes('o que é') || msg.includes('almafluxo') || msg.includes('plataforma')) {
+            return "🌐 **O que é o ecossistema ALMAFLUXO?**\n\n" +
+                "É um sistema integrado que une:\n" +
+                "• Filosofia e autoconhecimento\n" +
+                "• Matemática sagrada e física quântica\n" +
+                "• Trading esportivo com hedge dinâmico\n" +
+                "• Ferramentas de criação (vídeo, áudio, QR code)\n" +
+                "• Literatura filosófica (7 livros do Fluxo)\n\n" +
+                "Tudo conectado pela mesma base: a consciência do observador.";
+        }
+        if (msg.includes('célula') || msg.includes('celula') || msg.includes('ia') || msg.includes('atendimento')) {
+            return "🤖 **Células de Atendimento IA**\n\n" +
+                "Cada plataforma ALMAFLUXO possui uma 'Célula' — um módulo de IA treinado " +
+                "especificamente para aquele contexto.\n\n" +
+                "Para criar uma Célula personalizada para o seu negócio, acesse:\n" +
+                "**almafluxo.uk/celulas**";
+        }
+        return "🤔 Não tenho certeza se entendi. Posso te ajudar com pagamentos, ecossistema, células IA, livros ou ferramentas.";
     }
 
     async function enviarParaIAOlho(mensagem) {
@@ -863,55 +877,52 @@
         showTypingOlho();
 
         try {
-            // 1) Baseline de respostas do atendente (para não repetir antiga)
-            const numeroRespostasAntes = await contarRespostasAtendenteAlma();
+            // 1) Conta respostas anteriores (mesmo GET do alma.html)
+            let numeroRespostasAntes = 0;
+            try {
+                const respAntes = await fetch(`${PROXY_DOLA_ALMA}?action=getChatAtendente&leadId=${sessionIdAtendimentoAlma}`);
+                const dataAntes = await respAntes.json();
+                const mensagensAntes = dataAntes.conversas?.[sessionIdAtendimentoAlma]?.mensagens || [];
+                numeroRespostasAntes = mensagensAntes.filter(m => m.de === 'atendente').length;
+            } catch (e) {
+                console.log('ℹ️ Primeira mensagem - sem histórico');
+            }
 
-            // 2) Salva na rota ALMA (Dola / r5fit) — mesmo payload do alma.html
-            const saveResp = await fetch(PROXY_DOLA_ALMA, {
+            // 2) Salva mensagem — MESMO payload do alma.html, inclusive origem
+            await fetch(PROXY_DOLA_ALMA, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'saveChatAtendente',
                     leadId: sessionIdAtendimentoAlma,
-                    nomeLead: 'Visitante Karaokê Fluxo',
+                    nomeLead: 'Visitante Portal ALMAFLUXO',
                     de: 'lead',
                     texto: mensagem,
-                    origem: 'alma',
-                    plataforma: 'karaoke'
+                    origem: 'almafluxo_solution'   // 🔥 ESTA linha carrega o prompt ALMAFLUXO
                 })
             });
 
-            if (!saveResp.ok) {
-                throw new Error('saveChatAtendente status ' + saveResp.status);
-            }
-
-            // 3) Polling na MESMA rota ALMA
+            // 3) Polling para resposta (mesmo loop do alma.html: 20 × 3s)
             let resposta = null;
-            const MAX_TENTATIVAS = 100;
-            const INTERVALO_MS = 3500;
-
+            const MAX_TENTATIVAS = 20;
             for (let tentativa = 0; tentativa < MAX_TENTATIVAS && !resposta; tentativa++) {
-                await new Promise(r => setTimeout(r, INTERVALO_MS));
-
+                await new Promise(r => setTimeout(r, 3000));
                 try {
-                    const resp = await fetch(
-                        `${PROXY_DOLA_ALMA}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdAtendimentoAlma)}`
-                    );
-                    if (!resp.ok) continue;
+                    const resp = await fetch(`${PROXY_DOLA_ALMA}?action=getChatAtendente&leadId=${sessionIdAtendimentoAlma}`);
                     const data = await resp.json();
                     const mensagens = data.conversas?.[sessionIdAtendimentoAlma]?.mensagens || [];
                     const mensagensAtendente = mensagens.filter(m => m.de === 'atendente');
 
                     if (mensagensAtendente.length > numeroRespostasAntes) {
-                        const ultima = mensagensAtendente[mensagensAtendente.length - 1];
-                        if (ultima.texto &&
-                            !ultima.texto.includes('Desculpe') &&
-                            ultima.texto !== resposta) {
-                            resposta = ultima.texto;
+                        const ultimaAtendente = mensagensAtendente[mensagensAtendente.length - 1];
+                        if (ultimaAtendente.texto &&
+                            !ultimaAtendente.texto.includes('Desculpe') &&
+                            ultimaAtendente.texto !== resposta) {
+                            resposta = ultimaAtendente.texto;
                         }
                     }
                 } catch (e) {
-                    // erro pontual de rede: continua tentando
+                    console.log('⏳ Aguardando resposta...');
                 }
             }
 
@@ -920,13 +931,14 @@
             if (resposta) {
                 addMessageOlho('ai', resposta);
             } else {
-                addMessageOlho('ai', '⏱️ Não recebi resposta a tempo. Tente de novo ou fale pelo Chatfluxo.');
+                // Fallback local — igual ao alma.html (não fica sem resposta)
+                addMessageOlho('ai', gerarRespostaLocalOlho(mensagem));
             }
 
         } catch (e) {
             removeTypingOlho();
-            mostrarToastOlho('❌ Erro ao enviar mensagem');
-            console.error('[Chat ALMA] erro:', e);
+            console.error('❌ Erro no atendimento IA:', e);
+            addMessageOlho('ai', '⚠️ Erro de conexão. Tente novamente.');
         } finally {
             removeTypingOlho();
             isProcessingChat = false;
