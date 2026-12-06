@@ -780,21 +780,21 @@
     })();
 
     // ═══════════ CHAT DE ATENDIMENTO ═══════════
-    // 🔥 CORRIGIDO v2:
-    //  - A rota que TEM as actions getChatAtendente/saveChatAtendente é
-    //    /proxy/infocell (comprovado pelo log corretora:735 que funcionou).
-    //    /proxy/central só aceita login/servirHTML → retornava 404.
-    //  - Para o atendimento ser o do ECOSSISTEMA ALMA (e não o da loja),
-    //    mandamos origem:'alma' + plataforma:'karaoke' no payload.
-    let isProcessingChat = false;
-    let sessionIdChat = localStorage.getItem('karaoke_session_id');
-    if (!sessionIdChat) {
-        sessionIdChat = "user_karaoke_" + Date.now();
-        localStorage.setItem('karaoke_session_id', sessionIdChat);
+    // 🔥 CORRIGIDO v3 — rota do ECOSSISTEMA ALMA (Dola / servidor 8080)
+    // Igual ao alma.html: mesma URL (/proxy/r5fit), mesma sessão
+    // (almafluxo_portal_session) e mesmo par de actions
+    // (saveChatAtendente / getChatAtendente).
+    const PROXY_DOLA_ALMA = 'https://almafluxo.uk/proxy/r5fit';
+
+    let sessionIdAtendimentoAlma = localStorage.getItem('almafluxo_portal_session');
+    if (!sessionIdAtendimentoAlma) {
+        sessionIdAtendimentoAlma = "portal_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8);
+        localStorage.setItem('almafluxo_portal_session', sessionIdAtendimentoAlma);
     }
 
-    // Rota do chat (a MESMA que o fluxo KPG/infocell usa)
-    const CHAT_ROUTE = WORKER_URL + '/proxy/r5fit';
+    let isProcessingChat = false;
+    // Apelido local só para deixar o restante do código legível
+    const sessionIdChat = sessionIdAtendimentoAlma;
 
     const RESPOSTAS_PRONTAS_OLHO = {
         "como_funciona": "⚙️ O Karaokê Fluxo funciona direto no navegador: você escolhe as músicas, entra na fila inteligente e solta a voz com efeitos em tempo real. É só criar uma conta ALMA (grátis) e começar!",
@@ -841,15 +841,15 @@
         await enviarParaIAOlho(texto);
     }
 
-    // GET de polling — mesma URL do log que funcionou (corretora:848)
-    async function contarRespostasAtendente() {
+    // GET de polling — mesma rota e mesmos params que o alma.html usa
+    async function contarRespostasAtendenteAlma() {
         try {
             const resp = await fetch(
-                `${CHAT_ROUTE}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdChat)}&origem=alma`
+                `${PROXY_DOLA_ALMA}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdAtendimentoAlma)}`
             );
             if (!resp.ok) return 0;
             const data = await resp.json();
-            const mensagens = data.conversas?.[sessionIdChat]?.mensagens || [];
+            const mensagens = data.conversas?.[sessionIdAtendimentoAlma]?.mensagens || [];
             return mensagens.filter(m => m.de === 'atendente').length;
         } catch (e) {
             return 0;
@@ -864,16 +864,15 @@
 
         try {
             // 1) Baseline de respostas do atendente (para não repetir antiga)
-            const numeroRespostasAntes = await contarRespostasAtendente();
+            const numeroRespostasAntes = await contarRespostasAtendenteAlma();
 
-            // 2) Salva na rota infocell (MESMO payload do log corretora:807)
-            //    + origem:'alma' para o backend usar o prompt/atendente ALMA
-            const saveResp = await fetch(CHAT_ROUTE, {
+            // 2) Salva na rota ALMA (Dola / r5fit) — mesmo payload do alma.html
+            const saveResp = await fetch(PROXY_DOLA_ALMA, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     action: 'saveChatAtendente',
-                    leadId: sessionIdChat,
+                    leadId: sessionIdAtendimentoAlma,
                     nomeLead: 'Visitante Karaokê Fluxo',
                     de: 'lead',
                     texto: mensagem,
@@ -886,7 +885,7 @@
                 throw new Error('saveChatAtendente status ' + saveResp.status);
             }
 
-            // 3) Polling — mesma URL do log corretora:848
+            // 3) Polling na MESMA rota ALMA
             let resposta = null;
             const MAX_TENTATIVAS = 100;
             const INTERVALO_MS = 3500;
@@ -896,11 +895,11 @@
 
                 try {
                     const resp = await fetch(
-                        `${CHAT_ROUTE}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdChat)}&origem=alma`
+                        `${PROXY_DOLA_ALMA}?action=getChatAtendente&leadId=${encodeURIComponent(sessionIdAtendimentoAlma)}`
                     );
                     if (!resp.ok) continue;
                     const data = await resp.json();
-                    const mensagens = data.conversas?.[sessionIdChat]?.mensagens || [];
+                    const mensagens = data.conversas?.[sessionIdAtendimentoAlma]?.mensagens || [];
                     const mensagensAtendente = mensagens.filter(m => m.de === 'atendente');
 
                     if (mensagensAtendente.length > numeroRespostasAntes) {
@@ -912,7 +911,7 @@
                         }
                     }
                 } catch (e) {
-                    // erro pontual de rede: continua
+                    // erro pontual de rede: continua tentando
                 }
             }
 
@@ -935,7 +934,6 @@
             document.getElementById('chatInputOlho').focus();
         }
     }
-
     // ═══════════ ABRIR OUTRA PLATAFORMA DO ECOSSISTEMA ═══════════
     async function abrirPlataformaDireta(plataforma) {
         // ── Bloqueio antecipado: sem sessão, não tem como validar acesso ──
