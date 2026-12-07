@@ -2,10 +2,6 @@
 // Carrega as dependências do saude.html de forma tolerante a falha.
 // Nenhuma exceção é lançada: se algo falhar, devolve stubs.
 
-// ── Configuração ─────────────────────────────────────────────
-// Mude para true quando o arquivo ia_local.js existir ao lado deste.
-const IA_LOCAL_HABILITADA = false;
-
 const STUBS_MOTOR = {
   carregarProjetoLocal: () => null,
   salvarProjetoLocal: () => {},
@@ -37,9 +33,7 @@ const STUBS_IA = {
 async function carregarMotorLocal() {
   try {
     const mod = await import('./saude_engine.js');
-    // Aceita export default ou named exports
     const motor = mod.default || mod;
-    // Mescla com stubs para garantir que todas as funções existam
     return { ...STUBS_MOTOR, ...motor };
   } catch (e) {
     console.warn('[carregador] saude_engine.js não carregou, usando stubs:', e);
@@ -48,23 +42,9 @@ async function carregarMotorLocal() {
 }
 
 async function carregarIALocal() {
-  // Se a IA local não existe no repositório, nem tenta importar.
-  // Isso evita o 404 e o log no console.
-  if (!IA_LOCAL_HABILITADA) {
-    return { ok: false, modulo: STUBS_IA };
-  }
-
-  try {
-    const mod = await import('./ia_local.js');
-    const ia = mod.default || mod;
-    if (typeof ia.perguntarIALocal !== 'function') {
-      throw new Error('perguntarIALocal ausente');
-    }
-    return { ok: true, modulo: { ...STUBS_IA, ...ia } };
-  } catch (e) {
-    console.info('[carregador] IA local indisponível:', e.message);
-    return { ok: false, modulo: STUBS_IA };
-  }
+  // IA local ainda não existe no repositório.
+  // Nenhum import() é feito aqui — logo, nenhum 404 é possível.
+  return { ok: false, modulo: STUBS_IA };
 }
 
 export async function carregarDependenciasEssenciais() {
