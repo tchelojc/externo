@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALMAFLUXO · Fluxo do Corpo, da Terra e da Força Vital</title>
+<style>
+  :root{
+    --bg:#0a0b0d; --panel:#111317; --panel2:#15181d; --panel3:#1a1e24;
+    --ink:#e8e3d9; --muted:#8f8a7f; --line:#242830;
+    --gold:#c9a227; --amber:#e0b34c; --teal:#4c9a8a; --red:#b4543f;
+    --green:#4c8a5a; --green-light:#6ab87d; --blue:#5b9bd4; --purple:#8a6ab8;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--amber);text-decoration:none}
+
+  header.hero{padding:56px 24px 36px;text-align:center;background:radial-gradient(900px 380px at 50% -10%,rgba(201,162,39,.16),transparent 70%),linear-gradient(180deg,#0d0f13,#0a0b0d);border-bottom:1px solid var(--line)}
+  .kicker{font:600 11px/1 var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  header.hero h1{margin:0 0 12px;font-size:clamp(22px,5vw,38px);font-weight:700;letter-spacing:-.02em}
+  header.hero h1 span{color:var(--amber)}
+  header.hero p{margin:0 auto;max-width:700px;color:var(--muted);font-size:14px}
+  .hero-line{margin:22px auto 0;max-width:220px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+  nav.toc{position:sticky;top:0;z-index:50;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:10px 14px;background:rgba(10,11,13,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav.toc a{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:7px 10px;border-radius:5px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--ink);background:var(--panel2);border-color:var(--line);text-decoration:none}
+
+  main{max-width:1080px;margin:0 auto;padding:0 20px 90px}
+  section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  .sec-head{margin-bottom:22px}
+  .sec-num{font:600 11px/1 var(--mono);letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+  .sec-num.green{color:var(--green-light)}
+  .sec-num.purple{color:var(--purple)}
+  .sec-head h2{margin:10px 0 8px;font-size:clamp(19px,3.2vw,26px);letter-spacing:-.015em}
+  .sec-head p{margin:0;color:var(--muted);font-size:13.5px;max-width:740px}
+
+  /* ===== SELETOR DE NÍVEL ===== */
+  .nivel-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+  .nivel-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;cursor:pointer;transition:all .2s;text-align:left}
+  .nivel-card:hover{border-color:var(--gold)}
+  .nivel-card.active{border-color:var(--green);background:rgba(76,138,90,.08);box-shadow:0 0 0 1px rgba(76,138,90,.2)}
+  .nivel-card h3{margin:0 0 6px;font-size:15px;color:var(--amber);letter-spacing:-.01em}
+  .nivel-card.active h3{color:var(--green-light)}
+  .nivel-card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .nivel-card .badge{display:inline-block;font:700 9px/1 var(--mono);letter-spacing:.12em;padding:4px 7px;border-radius:4px;margin-bottom:8px;text-transform:uppercase}
+  .nivel-card[data-n="1"] .badge{background:rgba(201,162,39,.15);color:var(--gold);border:1px solid rgba(201,162,39,.3)}
+  .nivel-card[data-n="2"] .badge{background:rgba(76,154,138,.15);color:var(--teal);border:1px solid rgba(76,154,138,.3)}
+  .nivel-card[data-n="3"] .badge{background:rgba(138,106,184,.15);color:var(--purple);border:1px solid rgba(138,106,184,.3)}
+
+  /* ===== FORMULÁRIOS ===== */
+  .quiz-step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0}
+  .quiz-step h3{margin:0 0 4px;font-size:15px;color:var(--amber);display:flex;align-items:center;gap:10px}
+  .step-num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#0a0b0d;font:700 11px/24px var(--mono);text-align:center;justify-content:center;flex-shrink:0}
+  .quiz-step .sub{margin:0 0 16px;color:var(--muted);font-size:12.5px;line-height:1.5}
+  .field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font:600 11px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .field input,.field select{background:var(--panel3);border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--ink);font:13.5px system-ui,sans-serif;width:100%}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--gold)}
+  .section-divider{margin:18px 0 8px;padding-bottom:6px;border-bottom:1px dashed var(--line);font:700 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .section-divider.purple{color:var(--purple);border-bottom-color:rgba(138,106,184,.3)}
+
+  .btn{font:600 12px/1 var(--mono);letter-spacing:.05em;padding:12px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel3);color:var(--ink);cursor:pointer;transition:.15s;text-transform:uppercase}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:var(--gold);color:#0a0b0d;border-color:var(--gold);font-weight:700}
+  .btn.primary:hover{background:var(--amber);border-color:var(--amber)}
+  .btn.green{background:var(--green);color:#0a0b0d;border-color:var(--green);font-weight:700}
+  .btn.green:hover{background:var(--green-light);border-color:var(--green-light)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+
+  /* ===== RESULTADO ===== */
+  #resultado{display:none;margin-top:32px}
+  .result-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin:16px 0}
+  .result-card.urgent{border-left:4px solid var(--red);background:rgba(180,84,63,.06)}
+  .result-card.attention{border-left:4px solid var(--amber);background:rgba(201,162,39,.05)}
+  .result-card.good{border-left:4px solid var(--green);background:rgba(76,138,90,.05)}
+  .result-card.purple{border-left:4px solid var(--purple);background:rgba(138,106,184,.06)}
+  .result-card h3{margin:0 0 6px;font-size:16px;color:var(--amber);letter-spacing:-.01em}
+  .result-card.good h3{color:var(--green-light)}
+  .result-card.purple h3{color:var(--purple)}
+  .result-card .lead{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+  .result-card p{margin:0 0 9px;font-size:13.5px;line-height:1.6;color:#d4cfc4}
+  .result-card ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:#d4cfc4;line-height:1.65}
+  .result-card li{margin:5px 0}
+  .result-card strong{color:var(--amber);font-weight:600}
+  .result-card .highlight{display:block;margin-top:12px;padding:11px 13px;background:rgba(0,0,0,.3);border-radius:7px;font-size:13px;line-height:1.55;font-style:italic;color:#cfc9bd}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+  .metric{background:var(--panel3);border:1px solid var(--line);border-radius:9px;padding:14px;text-align:center}
+  .metric .value{font:700 20px/1 var(--mono);color:var(--gold);margin-bottom:5px}
+  .metric .value.green{color:var(--green-light)}
+  .metric .value.red{color:#e09383}
+  .metric .label{font:600 9px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+  .tea-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:14px 0}
+  .tea-card{background:var(--panel3);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:9px;padding:14px 16px}
+  .tea-card.teal{border-left-color:var(--teal)}
+  .tea-card.gold{border-left-color:var(--gold)}
+  .tea-card.purple{border-left-color:var(--purple)}
+  .tea-card h4{margin:0 0 3px;font-size:14px;color:var(--green-light)}
+  .tea-card.teal h4{color:var(--teal)}
+  .tea-card.gold h4{color:var(--amber)}
+  .tea-card.purple h4{color:var(--purple)}
+  .tea-card .tea-meta{font:700 9px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .tea-card p{margin:0 0 6px;font-size:12.5px;line-height:1.5;color:#c9c3b7}
+  .tea-card .tea-dose{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;color:#b9b3a7;line-height:1.45}
+  .tea-card .tea-dose strong{color:var(--amber)}
+
+  .terrace{border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:14px 0}
+  .terrace-layer{padding:16px 18px;border-bottom:1px solid var(--line)}
+  .terrace-layer:last-child{border-bottom:none}
+  .terrace-layer.low{background:linear-gradient(180deg,#211a12,#1a140e)}
+  .terrace-layer.mid{background:linear-gradient(180deg,#131b19,#101816)}
+  .terrace-layer.high{background:linear-gradient(180deg,#0f1a20,#0c1720)}
+  .layer-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .layer-head h4{margin:0;font-size:13.5px}
+  .terrace-layer.low h4{color:var(--amber)}
+  .terrace-layer.mid h4{color:var(--teal)}
+  .terrace-layer.high h4{color:var(--blue)}
+  .layer-head .wm{display:flex;gap:2px}
+  .layer-head .wm span{width:5px;height:12px;border-radius:1px;background:rgba(255,255,255,.1)}
+  .terrace-layer.low .wm .f{background:var(--gold)}
+  .terrace-layer.mid .wm .f{background:var(--teal)}
+  .terrace-layer.high .wm .f{background:var(--blue)}
+  .layer-head p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.4}
+  .plant-mini{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .plant-mini span{font:600 10px/1 var(--mono);padding:4px 7px;border-radius:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c9c3b7}
+
+  .disclaimer{background:rgba(180,84,63,.08);border-left:3px solid var(--red);border-radius:7px;padding:12px 16px;margin:16px 0;font-size:12.5px;color:#d4b5a8;line-height:1.55}
+  .disclaimer strong{color:#e09383}
+
+  .hidden{display:none !important}
+
+  footer{text-align:center;padding:40px 20px 56px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+  footer .mark{color:var(--gold);font:600 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase}
+
+  @media (max-width:640px){
+    header.hero{padding:40px 16px 28px}
+    section{padding:32px 0 6px}
+    main{padding:0 12px 70px}
+    .quiz-step{padding:16px 14px}
+    .result-card{padding:18px 16px}
+    .nivel-selector{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">ALMAFLUXO · Fluxo do Corpo, da Terra e da Força Vital</div>
+  <h1>Três janelas de <span>observação</span></h1>
+  <p>Escolha o quanto quer contar. Quanto mais você conta, mais o sistema devolve: água, chá, terra, horta e a leitura simbólica da força vital.</p>
+  <div class="hero-line"></div>
+</header>
+
+<nav class="toc">
+  <a href="#seletor">Nível</a>
+  <a href="#resultado">Resultado</a>
+  <a href="#horta">Horta</a>
+  <a href="#homeopatia">Força Vital</a>
+</nav>
+
+<main>
+
+<div class="disclaimer">
+  <strong>Aviso.</strong> Este é um instrumento de observação e leitura simbólica, não de diagnóstico médico. A camada de homeopatia/psicohomeopatia é uma <strong>leitura de fluxo e sentido</strong>, não uma prescrição de medicamento homeopático. Medicamento homeopático exige avaliação de médico homeopata. Se houver sinal vermelho — sangue nas fezes, olhos amarelados, ausência de urina, febre alta, confusão — procure atendimento imediatamente.
+</div>
+
+<!-- ===== SELETOR DE NÍVEL ===== -->
+<section id="seletor">
+  <div class="sec-head">
+    <div class="sec-num">00 · Escolha</div>
+    <h2>Quanto você quer contar?</h2>
+    <p>Cada nível é uma janela. A simples resolve a água. A mediana acrescenta o sono e a história alimentar. A completa liga o corpo à terra, à horta e à força vital.</p>
+  </div>
+
+  <div class="nivel-selector">
+    <div class="nivel-card" data-n="1" onclick="selecionarNivel(1)">
+      <span class="badge">Simples</span>
+      <h3>Janela mínima</h3>
+      <p>Idade e sexo. Devolve a água diária e a fase da vida. Em 30 segundos.</p>
+    </div>
+    <div class="nivel-card" data-n="2" onclick="selecionarNivel(2)">
+      <span class="badge">Mediana</span>
+      <h3>Janela do hábito</h3>
+      <p>Idade, sexo, peso, sono, água que bebe, alimentação da infância e adolescência. Devolve água, chá básico e leitura de fluxo.</p>
+    </div>
+    <div class="nivel-card" data-n="3" onclick="selecionarNivel(3)">
+      <span class="badge">Completa</span>
+      <h3>Janela do corpo inteiro</h3>
+      <p>Tudo o que já criamos: fezes, unhas, cabelo, olhos, coceira, condições, plantação, horta e a leitura da força vital.</p>
+    </div>
+  </div>
+
+  <!-- ===== NÍVEL 1 ===== -->
+  <div id="form-1" class="hidden">
+    <div class="quiz-step">
+      <h3><span class="step-num">1</span> O essencial</h3>
+      <p class="sub">Idade e sexo definem a reserva energética e a água base.</p>
+      <div class="field-grid">
+        <div class="field"><label>Idade (anos)</label><input type="number" id="n1_idade" min="0" max="120" placeholder="ex.: 38"></div>
+        <div class="field"><label>Sexo biológico</label><select id="n1_sexo"><option value="">—</option><option value="f">Feminino</option><option value="m">Masculino</option></select></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="analisarNivel(1)">Ver água e fase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NÍVEL 2 ===== -->
+  <div id="form-2" class="hidden">
+    <div class="quiz-step">
+      <h3><span class="step-num">1</span> Identificação e hábito</h3>
+      <p class="sub">Peso, sono e água que bebe. A qualidade do sono mostra se a força vital está em recuperação.</p>
+      <div class="field-grid">
+        <div class="field"><label>Idade (anos)</label><input type="number" id="n2_idade" min="0" max="120" placeholder="ex.: 38"></div>
+        <div class="field"><label>Sexo biológico</label><select id="n2_sexo"><option value="">—</option><option value="f">Feminino</option><option value="m">Masculino</option></select></div>
+        <div class="field"><label>Peso (kg)</label><input type="number" id="n2_peso" min="2" max="300" step="0.1" placeholder="ex.: 72"></div>
+        <div class="field"><label>Qualidade do sono</label><select id="n2_sono"><option value="">—</option><option value="bom">Bom — acordo descansado</option><option value="regular">Regular — acordo cansado às vezes</option><option value="ruim">Ruim — insônia ou acordo exausto</option></select></div>
+        <div class="field"><label>Água que bebe por dia (ml)</label><input type="number" id="n2_agua" min="0" max="8000" step="50" placeholder="ex.: 1500"></div>
+      </div>
+      <div class="section-divider">Alimentação da infância (0–10)</div>
+      <div class="field-grid">
+        <div class="field"><label>Predominância</label><select id="n2_alim_inf"><option value="">—</option><option value="natural">Natural / caseira</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+      </div>
+      <div class="section-divider">Alimentação da adolescência (11–20)</div>
+      <div class="field-grid">
+        <div class="field"><label>Predominância</label><select id="n2_alim_ado"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="analisarNivel(2)">Ver água, chá e fluxo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NÍVEL 3 ===== -->
+  <div id="form-3" class="hidden">
+    <div class="quiz-step">
+      <h3><span class="step-num">1</span> Identificação</h3>
+      <p class="sub">Idade, sexo e peso definem a água. As condições definem o limite.</p>
+      <div class="field-grid">
+        <div class="field"><label>Idade (anos)</label><input type="number" id="n3_idade" min="0" max="120" placeholder="ex.: 38"></div>
+        <div class="field"><label>Sexo biológico</label><select id="n3_sexo"><option value="">—</option><option value="f">Feminino</option><option value="m">Masculino</option></select></div>
+        <div class="field"><label>Peso (kg)</label><input type="number" id="n3_peso" min="2" max="300" step="0.1" placeholder="ex.: 72"></div>
+      </div>
+    </div>
+
+    <div class="quiz-step">
+      <h3><span class="step-num">2</span> História alimentar por fase</h3>
+      <p class="sub">O que você comeu em cada fase molda o corpo de hoje.</p>
+      <div class="section-divider">Infância (0–10)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_0_10"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_0_10"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+      <div class="section-divider">Adolescência (11–20)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_11_20"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_11_20"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+      <div class="section-divider">Construção adulta (21–30)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_21_30"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_21_30"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+      <div class="section-divider">Fase adulta (31–40)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_31_40"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_31_40"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+      <div class="section-divider">Adaptação (41–50)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_41_50"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_41_50"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+      <div class="section-divider">Equilíbrio (51–60)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_51_60"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_51_60"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+      <div class="section-divider">Sabedoria (61–70)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_61_70"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_61_70"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+      <div class="section-divider">Cuidado (71+)</div>
+      <div class="field-grid">
+        <div class="field"><label>Alimentação</label><select id="n3_alim_71"><option value="">—</option><option value="natural">Natural</option><option value="mista">Mista</option><option value="industrial">Industrializada</option><option value="escassez">Escassez</option></select></div>
+        <div class="field"><label>Água</label><select id="n3_agua_71"><option value="">—</option><option value="boa">Boa</option><option value="pouca">Pouca</option><option value="nao_sei">Não sei</option></select></div>
+      </div>
+    </div>
+
+    <div class="quiz-step">
+      <h3><span class="step-num">3</span> Sinais automáticos do corpo</h3>
+      <p class="sub">O corpo conta o que a gente não percebe.</p>
+      <div class="section-divider">Unhas</div>
+      <div class="field-grid">
+        <div class="field"><label>Frequência de corte</label><select id="n3_unha_corte"><option value="">—</option><option value="rapido">Muito rápido</option><option value="normal">Normal</option><option value="lento">Lento</option></select></div>
+        <div class="field"><label>Aspecto</label><select id="n3_unha_aspecto"><option value="">—</option><option value="normal">Normais</option><option value="estrias">Com estrias</option><option value="manchas">Manchas</option><option value="quebradicas">Quebradiças</option><option value="palidas">Muito pálidas</option></select></div>
+      </div>
+      <div class="section-divider">Fezes</div>
+      <div class="field-grid">
+        <div class="field"><label>Frequência</label><select id="n3_fezes_freq"><option value="">—</option><option value="1dia">1× ao dia ou mais</option><option value="2dias">A cada 2 dias</option><option value="3mais">A cada 3 dias ou mais</option><option value="irregular">Irregular</option></select></div>
+        <div class="field"><label>Consistência</label><select id="n3_fezes_cons"><option value="">—</option><option value="normal">Normal</option><option value="dura">Dura</option><option value="pastosa">Pastosa</option><option value="liquida">Líquida</option></select></div>
+        <div class="field"><label>Cor</label><select id="n3_fezes_cor"><option value="">—</option><option value="marrom">Marrom</option><option value="escura">Escura / preta</option><option value="clara">Clara</option><option value="verde">Esverdeada</option><option value="sangue">Com sangue</option></select></div>
+      </div>
+      <div class="section-divider">Urina</div>
+      <div class="field-grid">
+        <div class="field"><label>Cor</label><select id="n3_urina_cor"><option value="">—</option><option value="clara">Clara</option><option value="amarela">Amarela normal</option><option value="escura">Escura</option><option value="muito_escura">Muito escura</option></select></div>
+        <div class="field"><label>Frequência</label><select id="n3_urina_freq"><option value="">—</option><option value="normal">Normal (4–7×/dia)</option><option value="pouca">Pouca</option><option value="muita">Muita</option></select></div>
+      </div>
+      <div class="section-divider">Cabelo</div>
+      <div class="field-grid">
+        <div class="field"><label>Queda</label><select id="n3_cabelo_queda"><option value="">—</option><option value="pouco">Pouca</option><option value="moderada">Moderada</option><option value="muita">Muita</option></select></div>
+        <div class="field"><label>Espessura</label><select id="n3_cabelo_esp"><option value="">—</option><option value="grosso">Grosso</option><option value="fino">Fino</option><option value="misto">Misto</option></select></div>
+        <div class="field"><label>Limpa o pente por semana</label><input type="number" id="n3_cabelo_pente" min="0" max="30" placeholder="ex.: 3"></div>
+      </div>
+      <div class="section-divider">Olhos, pele e circulação</div>
+      <div class="field-grid">
+        <div class="field"><label>Olhos amarelados</label><select id="n3_olhos"><option value="">—</option><option value="nao">Não</option><option value="as_vezes">Às vezes</option><option value="sim">Sim</option></select></div>
+        <div class="field"><label>Coceira nos tornozelos</label><select id="n3_coceira_tornozelo"><option value="">—</option><option value="nao">Não</option><option value="as_vezes">Às vezes</option><option value="sim">Sim</option></select></div>
+        <div class="field"><label>Coceira nas axilas</label><select id="n3_coceira_axila"><option value="">—</option><option value="nao">Não</option><option value="as_vezes">Às vezes</option><option value="sim">Sim</option></select></div>
+        <div class="field"><label>Varizes / pernas inchadas</label><select id="n3_varizes"><option value="">—</option><option value="nao">Não</option><option value="leve">Leve</option><option value="moderada">Moderada</option><option value="grave">Grave</option></select></div>
+        <div class="field"><label>Inchaço em outras partes</label><select id="n3_inchaco"><option value="">—</option><option value="nao">Não</option><option value="rosto">Rosto</option><option value="maos">Mãos</option><option value="abdome">Abdome</option></select></div>
+      </div>
+    </div>
+
+    <div class="quiz-step">
+      <h3><span class="step-num">4</span> Condições conhecidas</h3>
+      <p class="sub">O que já foi dito por um médico.</p>
+      <div class="field-grid">
+        <div class="field"><label>Rim</label><select id="n3_cond_rim"><option value="">—</option><option value="normal">Normal</option><option value="unico">Rim único</option><option value="pedra">Pedra</option><option value="cronica">Doença renal crônica</option><option value="dialise">Diálise</option></select></div>
+        <div class="field"><label>Coração / Pressão</label><select id="n3_cond_cardio"><option value="">—</option><option value="normal">Normal</option><option value="hipertensao">Hipertensão</option><option value="arritmia">Arritmia</option><option value="insuficiencia">Insuficiência cardíaca</option></select></div>
+        <div class="field"><label>Fígado</label><select id="n3_cond_figado"><option value="">—</option><option value="normal">Normal</option><option value="gorduroso">Gorduroso</option><option value="hepatite">Hepatite</option><option value="outro">Outro</option></select></div>
+        <div class="field"><label>Açúcar no sangue</label><select id="n3_cond_diabetes"><option value="">—</option><option value="normal">Normal</option><option value="pre">Pré-diabetes</option><option value="diabetes">Diabetes tipo 2</option></select></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="analisarNivel(3)">Ver leitura completa</button>
+        <button class="btn" onclick="limpar()">Limpar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULTADO ===== -->
+<section id="resultado">
+  <div class="sec-head">
+    <div class="sec-num green">01 · Leitura</div>
+    <h2>O que o corpo disse</h2>
+    <p>Leia com calma. O que aparece aqui não é diagnóstico — é observação cruzada.</p>
+  </div>
+  <div id="result-content"></div>
+</section>
+
+<!-- ===== HORTA ===== -->
+<section id="horta">
+  <div class="sec-head">
+    <div class="sec-num green">02 · Horta</div>
+    <h2>Como plantar o seu corpo na terra</h2>
+    <p>Escolha o tamanho da horta. O sistema devolve a quantidade, o espaçamento, a água e a automação com ESP32 a partir de uma torneira.</p>
+  </div>
+
+  <div class="nivel-selector">
+    <div class="nivel-card" onclick="escolherHorta('unica')">
+      <h3>Uma única planta</h3>
+      <p>O essencial. O sistema sugere a planta conforme o seu foco.</p>
+    </div>
+    <div class="nivel-card" onclick="escolherHorta('multipla')">
+      <h3>Várias plantas</h3>
+      <p>Informe o espaço em m². O sistema calcula quantas cabem e organiza por água.</p>
+    </div>
+    <div class="nivel-card" onclick="escolherHorta('automatizada')">
+      <h3>Horta automatizada</h3>
+      <p>ESP32, sensor, válvula e irrigação por gravidade a partir da torneira.</p>
+    </div>
+  </div>
+
+  <div id="horta-detail"></div>
+
+  <div class="quiz-step" style="margin-top:18px">
+    <h3><span class="step-num">🛠</span> Montagem do sistema de irrigação</h3>
+    <p class="sub">Do encanamento ao código. A água vem da torneira por gravidade, passa pelo filtro, pelo redutor, pela válvula solenoide e chega aos gotejadores.</p>
+    <div class="section-divider">O caminho da água</div>
+    <p style="font-size:13px;color:#d4cfc4;line-height:1.7">Torneira → Filtro de 120 mesh → Redutor de pressão (1 bar) → Válvula solenoide 12V → Distribuidor → Mangueiras 4mm → Gotejadores 2L/h</p>
+    <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>Por que o redutor é obrigatório:</strong> a torneira varia de 1,5 a 4 bar. A válvula trabalha entre 0,5 e 2 bar. Sem o redutor, a válvula estoura ou não fecha. O redutor de 1 bar protege a válvula e os gotejadores. <strong>Por que o filtro é obrigatório:</strong> a água da torneira carrega calcário que entope os gotejadores de 4 mm em duas semanas.</p>
+    <div class="section-divider">Componentes eletrônicos</div>
+    <ul style="font-size:13px;color:#d4cfc4;line-height:1.7">
+      <li><strong>ESP32</strong> — Wi-Fi nativo. Lê sensores e comanda válvulas. R$ 45.</li>
+      <li><strong>Sensor capacitivo de umidade</strong> — 1 por canteiro. Não corrói. R$ 15.</li>
+      <li><strong>Válvula solenoide 12V</strong> — normalmente fechada. R$ 40.</li>
+      <li><strong>Relé 1 canal</strong> — ponte entre ESP32 e válvula. R$ 8.</li>
+      <li><strong>Fonte 12V 2A</strong> — alimenta a válvula. R$ 25.</li>
+      <li><strong>Total</strong> — R$ 250–300 para uma horta de 20 plantas.</li>
+    </ul>
+    <div class="section-divider">Código mínimo (ESP32)</div>
+    <pre style="background:var(--panel3);padding:14px;border-radius:7px;overflow-x:auto;font:11px/1.6 var(--mono);color:#d9d3c6;border:1px solid var(--line)"><code>#include &lt;WiFi.h&gt;
+
+const int PINO_SENSOR = 34;
+const int PINO_VALVULA = 26;
+const int UMIDADE_SECO = 2800;
+const int UMIDADE_UMIDO = 1200;
+const int TEMPO_REGA_MS = 60000;
+const int INTERVALO_MS = 1800000;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PINO_VALVULA, OUTPUT);
+  digitalWrite(PINO_VALVULA, HIGH);
+  WiFi.begin("SEU_WIFI", "SUA_SENHA");
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+}
+
+void loop() {
+  int leitura = analogRead(PINO_SENSOR);
+  int umidade = map(leitura, UMIDADE_SECO, UMIDADE_UMIDO, 0, 100);
+  umidade = constrain(umidade, 0, 100);
+  if (umidade &lt; 30) {
+    digitalWrite(PINO_VALVULA, LOW);
+    delay(TEMPO_REGA_MS);
+    digitalWrite(PINO_VALVULA, HIGH);
+  }
+  delay(INTERVALO_MS);
+}</code></pre>
+    <p style="font-size:12.5px;color:var(--muted);line-height:1.6"><strong>Calibração:</strong> coloque o sensor no ar e anote a leitura (~2800). Coloque na água e anote (~1200). Esses são os extremos. O código usa esses valores para calcular a porcentagem.</p>
+  </div>
+</section>
+
+<!-- ===== HOMEOPATIA / FORÇA VITAL ===== -->
+<section id="homeopatia">
+  <div class="sec-head">
+    <div class="sec-num purple">03 · Força Vital</div>
+    <h2>A camada da homeopatia e da psicohomeopatia</h2>
+    <p>Uma leitura simbólica do que o corpo está dizendo. Não é prescrição de medicamento homeopático. É uma forma de dar sentido ao que já foi observado.</p>
+  </div>
+
+  <div class="quiz-step">
+    <h3><span class="step-num">✦</span> O que a homeopatia diz sobre a força vital</h3>
+    <p class="sub">Hahnemann descreveu a força vital como uma energia imaterial que anima o corpo e mantém a harmonia [citation:3]. Quando ela se desequilibra, surgem os sintomas. O sintoma não é a doença — é a expressão da força vital tentando se reequilibrar.</p>
+    <p style="font-size:13.5px;color:#d4cfc4;line-height:1.7">A homeopatia clássica hierarquiza os sintomas: primeiro os mentais, depois os gerais, depois os locais [citation:3]. Isso significa que o que você sente na mente e nas emoções tem mais peso na leitura do fluxo do que o sintoma físico isolado. A psicohomeopatia acrescenta que o corpo fala o que a mente não consegue expressar [citation:15][citation:19].</p>
+    <p style="font-size:13.5px;color:#d4cfc4;line-height:1.7"><strong>Sobre a água:</strong> a homeopatia vê a água como capaz de carregar informação energética — a "memória da água" [citation:23]. A sua plataforma já calcula a água do corpo. A camada homeopática <strong>não altera a quantidade</strong> (isso seria perigoso em rim único). Ela altera a <strong>intenção</strong> e a <strong>frequência</strong> com que você bebe.</p>
+    <div class="disclaimer" style="margin-top:14px">
+      <strong>Sobre os "35 pontos":</strong> A pesquisa confirmou que os 35 não são uma escala anatômica da cabeça aos pés. São os <strong>35 medicamentos da escola Dynamis de Jeremy Sherr</strong> [citation:2][citation:8]. Não existe uma numeração homeopática que vá da cabeça (maior número) aos pés (menor número). O que existe é a <strong>hierarquia dos sintomas</strong> (mental > geral > local) [citation:3]. Portanto, a sua plataforma não vai inventar essa numeração. Vai usar a hierarquia real e a leitura simbólica das zonas do corpo.
+    </div>
+    <div class="section-divider purple">Como a leitura funciona</div>
+    <ul style="font-size:13.5px;color:#d4cfc4;line-height:1.7">
+      <li><strong>Zona do corpo</strong> → emoção associada. Fígado/olhos = raiva contida. Rim/pelve = medo e sobrecarga. Pulmão/tórax = tristeza não dita. Intestino/abdômen = controle e soltar.</li>
+      <li><strong>Sintoma físico</strong> → leitura psicohomeopática. Coceira nos tornozelos = movimento travado. Olhos amarelados = raiva que não encontra saída. Intestino preso = segurar o que precisa ir.</li>
+      <li><strong>Planta do sítio</strong> → ressonância simbólica. Cardo Mariano para fígado/raiva. Cabelo de Milho para rim/medo. Melissa para sono/ansiedade.</li>
+      <li><strong>Água</strong> → veículo da força vital. A quantidade é a mesma da análise clínica. A intenção muda: "beba devagar, como quem rega uma planta que precisa de tempo para absorver".</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="mark">ALMAFLUXO · O fluxo da consciência</div>
+  <p>A prova não está aqui — está em <a href="https://almafluxo.uk" target="_blank" rel="noopener">almafluxo.uk</a>.</p>
+</footer>
+
+<script>
+
+function val(id){ const e = document.getElementById(id); return e ? e.value : ''; }
+function num(id){ const v = parseFloat(val(id)); return isNaN(v) ? 0 : v; }
+function toggle(id){ const el = document.getElementById(id); if(el) el.classList.toggle('hidden'); }
+
+let nivelAtual = 0;
+
+function selecionarNivel(n){
+  nivelAtual = n;
+  document.querySelectorAll('.nivel-card[data-n]').forEach(c => c.classList.remove('active'));
+  const card = document.querySelector(`.nivel-card[data-n="${n}"]`);
+  if(card) card.classList.add('active');
+  [1,2,3].forEach(i => {
+    const f = document.getElementById('form-' + i);
+    if(f) f.classList.toggle('hidden', i !== n);
+  });
+  document.getElementById('resultado').style.display = 'none';
+}
+
+// ================= ANÁLISE =================
+function analisarNivel(n){
+  if(n === 1) return analisarSimples();
+  if(n === 2) return analisarMediana();
+  if(n === 3) return analisarCompleta();
+}
+
+function calcularFase(idade){
+  if(idade <= 10) return {nome:'Infância', faixa:'0–10'};
+  if(idade <= 20) return {nome:'Adolescência', faixa:'11–20'};
+  if(idade <= 30) return {nome:'Construção adulta', faixa:'21–30'};
+  if(idade <= 40) return {nome:'Fase adulta', faixa:'31–40'};
+  if(idade <= 50) return {nome:'Aprendendo a se adaptar', faixa:'41–50'};
+  if(idade <= 60) return {nome:'Equilíbrio emocional', faixa:'51–60'};
+  if(idade <= 70) return {nome:'Sabedoria', faixa:'61–70'};
+  return {nome:'Precisa ser cuidado', faixa:'71+'};
+}
+
+function calcularReserva(idade, condRim){
+  const critico = ['unico','cronica','dialise'].includes(condRim);
+  if(idade <= 30 && !critico) return {nome:'Rio caudaloso', desc:'Corpo com fogo abundante. Suporta movimento, mas não abuso.', porKg:35, max:250, freq:'2 horas'};
+  if(idade <= 60 && !critico) return {nome:'Lago estável', desc:'Corpo em manutenção. O foco é equilíbrio.', porKg:32, max:200, freq:'1h30'};
+  return {nome:'Vela ao vento', desc:'Reserva preciosa. Cada excesso custa caro. A abordagem é suave.', porKg:30, max:150, freq:'45–60 min'};
+}
+
+function analisarSimples(){
+  const idade = num('n1_idade');
+  const sexo = val('n1_sexo');
+  if(!idade || !sexo){ alert('Preencha idade e sexo.'); return; }
+  const fase = calcularFase(idade);
+  const reserva = calcularReserva(idade, '');
+  // Peso padrão para nível 1 (estimativa)
+  const pesoEstimado = sexo === 'f' ? 62 : 75;
+  const agua = Math.round(pesoEstimado * reserva.porKg);
+  renderSimples(fase, reserva, agua, sexo);
+}
+
+function renderSimples(fase, reserva, agua, sexo){
+  const el = document.getElementById('result-content');
+  const sec = document.getElementById('resultado');
+  let html = `<div class="result-card good">
+    <h3>Fase: ${fase.nome} <span style="font-size:12px;color:var(--muted);font-weight:400">(${fase.faixa})</span></h3>
+    <p class="lead">${reserva.desc}</p>
+    <div class="metrics">
+      <div class="metric"><div class="value green">${agua} ml</div><div class="label">Água ao dia (estimada)</div></div>
+      <div class="metric"><div class="value">${reserva.max} ml</div><div class="label">Máximo por vez</div></div>
+      <div class="metric"><div class="value" style="font-size:13px">${reserva.freq}</div><div class="label">Intervalo</div></div>
+    </div>
+    <p><strong>Reserva energética:</strong> ${reserva.nome}</p>
+    <ul>
+      <li>Beba em goles, nunca de uma vez.</li>
+      <li>O copo de ${reserva.max} ml é o teto — não o alvo.</li>
+      <li>Se você tem rim único, doença renal ou cardíaca, preencha a janela completa para o cálculo exato.</li>
+    </ul>
+    <span class="highlight">A água estimada usa um peso médio para ${sexo === 'f' ? 'mulheres' : 'homens'}. Para o valor exato, use a janela mediana ou completa.</span>
+  </div>`;
+  el.innerHTML = html;
+  sec.style.display = 'block';
+  sec.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function analisarMediana(){
+  const idade = num('n2_idade');
+  const sexo = val('n2_sexo');
+  const peso = num('n2_peso');
+  const sono = val('n2_sono');
+  const aguaBebida = num('n2_agua');
+  if(!idade || !sexo || !peso){ alert('Preencha idade, sexo e peso.'); return; }
+  const fase = calcularFase(idade);
+  const reserva = calcularReserva(idade, '');
+  const agua = Math.round(peso * reserva.porKg);
+  const diferenca = agua - aguaBebida;
+  const alertas = [];
+  const observacoes = [];
+  const chas = [];
+
+  if(sono === 'ruim'){
+    observacoes.push({titulo:'Sono ruim', texto:'O sono é o momento em que a força vital se recupera. Se você não dorme, o corpo não repara. A camomila e a melissa ajudam, mas o limite de horário é mais importante que o chá.'});
+    chas.push({cor:'teal', nome:'Melissa ou Camomila', sistema:'Nervoso · sono', beneficio:'Calmante suave. Não sobrecarrega rim nem coração.', dose:'1 xícara (150 ml) após o jantar.', proibicao:'Não use se estiver tomando sedativo forte.'});
+  }
+  if(diferenca > 500){
+    alertas.push({titulo:'Água abaixo do necessário', texto:`Você bebe ${aguaBebida} ml. O seu corpo pede ${agua} ml. A diferença é de ${diferenca} ml. Aumente a frequência, não o volume por vez.`});
+  }
+  if(val('n2_alim_inf') === 'industrial' || val('n2_alim_ado') === 'industrial'){
+    observacoes.push({titulo:'Alimentação industrial na formação', texto:'O corpo que você tem hoje foi moldado pelo que você comeu na infância e adolescência. Não é culpa — é configuração. A água fracionada e o chá de dente-de-leão ajudam o fígado a processar o que ficou.'});
+  }
+
+  renderMediana(fase, reserva, agua, aguaBebida, diferenca, alertas, observacoes, chas);
+}
+
+function renderMediana(fase, reserva, agua, aguaBebida, diferenca, alertas, observacoes, chas){
+  const el = document.getElementById('result-content');
+  const sec = document.getElementById('resultado');
+  let html = `<div class="result-card good">
+    <h3>Fase: ${fase.nome} (${fase.faixa})</h3>
+    <p class="lead">${reserva.desc}</p>
+    <div class="metrics">
+      <div class="metric"><div class="value green">${agua} ml</div><div class="label">Água necessária</div></div>
+      <div class="metric"><div class="value">${aguaBebida} ml</div><div class="label">Água que bebe</div></div>
+      <div class="metric"><div class="value ${diferenca > 500 ? 'red' : 'green'}">${diferenca > 0 ? '+' + diferenca : diferenca} ml</div><div class="label">Diferença</div></div>
+      <div class="metric"><div class="value">${reserva.max} ml</div><div class="label">Máximo por vez</div></div>
+    </div>
+  </div>`;
+
+  if(alertas.length){
+    html += `<div class="result-card attention"><h3>⚠ Atenção</h3>`;
+    alertas.forEach(a => html += `<p><strong>${a.titulo}.</strong> ${a.texto}</p>`);
+    html += `</div>`;
+  }
+  if(observacoes.length){
+    html += `<div class="result-card attention"><h3>Observações do fluxo</h3>`;
+    observacoes.forEach(o => html += `<p><strong>${o.titulo}.</strong> ${o.texto}</p>`);
+    html += `</div>`;
+  }
+  if(chas.length){
+    html += `<div class="result-card good"><h3>Chá básico</h3><div class="tea-grid">`;
+    chas.forEach(c => {
+      html += `<div class="tea-card ${c.cor}"><h4>${c.nome}</h4><div class="tea-meta">${c.sistema}</div><p>${c.beneficio}</p><div class="tea-dose"><strong>Dose:</strong> ${c.dose}<br><strong>Atenção:</strong> ${c.proibicao}</div></div>`;
+    });
+    html += `</div></div>`;
+  }
+  html += `<div class="result-card purple">
+    <h3>Leitura da força vital (psicohomeopatia)</h3>
+    <p class="lead">A camada simbólica, baseada no que você contou sobre sono e alimentação.</p>
+    <p>${sonoTexto(val('n2_sono'))}</p>
+    <p>${alimTexto(val('n2_alim_inf'), val('n2_alim_ado'))}</p>
+    <span class="highlight">A água é o veículo. Beba ${agua} ml ao dia, mas beba devagar. A intenção não muda a quantidade — muda a forma como o corpo recebe.</span>
+  </div>`;
+  el.innerHTML = html;
+  sec.style.display = 'block';
+  sec.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function sonoTexto(sono){
+  if(sono === 'bom') return 'Seu sono está bom. A força vital tem tempo de recuperar. Mantenha o horário e a água fracionada antes de dormir.';
+  if(sono === 'regular') return 'Seu sono está regular. A força vital recupera em parte. O corpo pode estar pedindo menos estímulo à noite — menos tela, menos cafeína, mais água morna.';
+  return 'Seu sono está ruim. A força vital não está recuperando. O corpo fala o que a mente não diz: pode haver algo que você não está conseguindo "soltar" durante o dia. O chá de melissa ajuda, mas a pergunta é o que você está segurando.';
+}
+
+function alimTexto(inf, ado){
+  if(inf === 'escassez' || ado === 'escassez') return 'A escassez na formação deixa o corpo em modo de economia. Ele aprendeu a guardar. Hoje, talvez ele guarde água, guarde gordura, guarde tensão. A água fracionada ensina o corpo que não precisa mais economizar.';
+  if(inf === 'industrial' || ado === 'industrial') return 'A alimentação industrial na formação sobrecarrega o fígado. O fígado é o órgão da raiva contida na leitura psicohomeopática. Se você tem olhos amarelados ou coceira, a janela completa mostra o resto.';
+  return 'A alimentação da sua formação foi mais natural. O corpo aprendeu a reconhecer o que é comida de verdade. Isso é uma base boa. A água fracionada mantém o que já está funcionando.';
+}
+
+function analisarCompleta(){
+  const idade = num('n3_idade');
+  const sexo = val('n3_sexo');
+  const peso = num('n3_peso');
+  if(!idade || !sexo || !peso){ alert('Preencha idade, sexo e peso.'); return; }
+
+  const fase = calcularFase(idade);
+  const condRim = val('n3_cond_rim');
+  const critico = ['unico','cronica','dialise'].includes(condRim) || val('n3_cond_cardio') === 'insuficiencia' || val('n3_cond_diabetes') === 'diabetes';
+  const reserva = calcularReserva(idade, condRim);
+  let aguaPorKg = reserva.porKg;
+  let aguaMax = reserva.max;
+  let freqAgua = reserva.freq;
+  if(critico){ aguaPorKg = 28; aguaMax = 120; freqAgua = '30–45 min'; }
+  const agua = Math.round(peso * aguaPorKg);
+  const copos = Math.floor(agua / aguaMax);
+
+  const alertas = [];
+  const observacoes = [];
+  const chas = [];
+  const zonas = [];
+
+  // Alertas vermelhos
+  if(['unico','cronica','dialise'].includes(condRim)){
+    alertas.push({titulo:'Rim em atenção máxima', texto:'Rim único ou comprometido exige hidratação fracionada. Nunca beba mais de ' + aguaMax + ' ml de uma vez. Evite diuréticos fortes e chás concentrados.'});
+  }
+  if(val('n3_fezes_cor') === 'sangue') alertas.push({titulo:'Sangue nas fezes', texto:'Sinal vermelho. Procure atendimento médico hoje.'});
+  if(val('n3_fezes_cor') === 'escura') alertas.push({titulo:'Fezes muito escuras', texto:'Pode indicar sangramento digestivo alto. Procure avaliação.'});
+  if(val('n3_olhos') === 'sim') alertas.push({titulo:'Olhos amarelados', texto:'Icterícia é sinal de sobrecarga hepática ou biliar. Procure avaliação médica. Não trate com chá.'});
+  if(val('n3_urina_cor') === 'muito_escura' || val('n3_urina_freq') === 'pouca') alertas.push({titulo:'Urina escura ou pouca', texto:'Pode ser desidratação ou sobrecarga renal. Beba água fracionada e observe. Se persistir, procure médico.'});
+
+  // Observações e zonas
+  if(val('n3_fezes_freq') === '3mais' && val('n3_fezes_cons') === 'dura'){
+    observacoes.push({titulo:'Intestino preso', texto:'Fezes duras a cada 3 dias ou mais pedem fibra (psyllium) e água fracionada. Sene apenas pontual.'});
+    zonas.push({zona:'Intestino / abdômen', emocao:'Controle e soltar', leitura:'O corpo está segurando o que precisa ir. A mente pode estar segurando uma decisão, uma palavra, um limite. O psyllium ajuda o corpo; a pergunta ajuda a mente.'});
+    chas.push({cor:'green', nome:'Psyllium (fibra)', sistema:'Intestino · fibra', beneficio:'Fibra que amolece e regula. Mais seguro que sene.', dose:'1 colher de chá em 200 ml de água, 1×/dia, com muita água depois.', proibicao:'Beba água fracionada depois. Nunca tome seco.'});
+  }
+  if(val('n3_fezes_cons') === 'liquida'){
+    observacoes.push({titulo:'Fezes líquidas', texto:'Pedem hidratação fracionada e adstringente suave. Se durar mais de 2 dias, procure médico.'});
+    chas.push({cor:'teal', nome:'Folhas de Goiabeira', sistema:'Intestino · adstringente', beneficio:'Contrai a mucosa, reduz desarranjo.', dose:'1 xícara (150 ml)/dia, até 3 dias.', proibicao:'Se durar mais de 2 dias, procure médico.'});
+  }
+  if(val('n3_coceira_tornozelo') === 'sim' || val('n3_coceira_axila') === 'sim'){
+    observacoes.push({titulo:'Coceira nas extremidades', texto:'Pode ser fígado sobrecarregado, pele seca ou circulação. Se for fígado, o cardo mariano ajuda.'});
+    zonas.push({zona:'Membros / extremidades', emocao:'Movimento travado', leitura:'A coceira nas extremidades é o corpo pedindo fluxo. Algo que precisa circular — sangue, linfa, decisão, palavra — não está circulando. A água fracionada e o movimento suave ajudam.'});
+  }
+  if(val('n3_olhos') === 'as_vezes' || val('n3_cond_figado') === 'gorduroso'){
+    zonas.push({zona:'Fígado / olhos', emocao:'Raiva contida', leitura:'O fígado é o órgão da raiva na leitura psicohomeopática. Olhos amarelados ou fígado gorduroso podem ser raiva que não encontra saída. O cardo mariano protege o fígado; a pergunta é o que você não está dizendo.'});
+    chas.push({cor:'green', nome:'Cardo Mariano', sistema:'Fígado · proteção', beneficio:'Silimarina protege as células do fígado.', dose: idade > 60 ? '1 xícara (100 ml)/dia, 10 dias.' : '1 xícara (150 ml)/dia, 15 dias.', proibicao:'Não use se estiver com diarreia. Não substitui avaliação.'});
+  }
+  if(condRim === 'unico' || condRim === 'cronica'){
+    chas.push({cor:'gold', nome:'Cabelo de Milho', sistema:'Rim · diurético suave', beneficio:'Move a água sem adicionar volume. O mais seguro para rim único.', dose: idade > 60 ? '1 xícara rasa (100 ml)/dia, 5 dias. Pare 5 dias.' : '1 xícara (150 ml)/dia, 5 dias.', proibicao:'Não ultrapasse 5 dias. Não tome se estiver desidratado.'});
+    zonas.push({zona:'Rim / pelve', emocao:'Medo e sobrecarga', leitura:'O rim é o órgão do medo na leitura psicohomeopática. Rim único ou comprometido pode ser lido como uma sobrecarga que o corpo carrega há tempo. A água fracionada é o cuidado; a pergunta é o que você está carregando sozinho.'});
+  }
+  if(val('n3_cond_cardio') === 'hipertensao'){
+    chas.push({cor:'green', nome:'Folhas de Oliveira', sistema:'Coração · pressão', beneficio:'Hipotensor suave.', dose:'1 xícara (150 ml)/dia, 15 dias.', proibicao:'Não use junto com remédio para pressão sem avisar o médico.'});
+  }
+  if(val('n3_cond_diabetes') === 'diabetes' || val('n3_cond_diabetes') === 'pre'){
+    chas.push({cor:'gold', nome:'Pata de Vaca', sistema:'Endócrino · glicemia', beneficio:'Coadjuvante na glicemia. Nunca substitui medicação.', dose:'1 xícara (150 ml)/dia, 15 dias.', proibicao:'Monitore a glicemia. Pode causar hipoglicemia se combinado com remédio.'});
+  }
+  if(idade > 50){
+    chas.push({cor:'teal', nome:'Melissa ou Camomila', sistema:'Nervoso · sono', beneficio:'Calmante suave. Não sobrecarrega rim nem coração.', dose: idade > 60 ? '1 xícara (100 ml) após o jantar.' : '1 xícara (150 ml) após o jantar.', proibicao:'Não use se estiver tomando sedativo forte.'});
+  }
+
+  // Histórico
+  const historico = [];
+  const fases = [
+    ['n3_alim_0_10','n3_agua_0_10','Infância (0–10)'],
+    ['n3_alim_11_20','n3_agua_11_20','Adolescência (11–20)'],
+    ['n3_alim_21_30','n3_agua_21_30','Construção adulta (21–30)'],
+    ['n3_alim_31_40','n3_agua_31_40','Fase adulta (31–40)'],
+    ['n3_alim_41_50','n3_agua_41_50','Adaptação (41–50)'],
+    ['n3_alim_51_60','n3_agua_51_60','Equilíbrio (51–60)'],
+    ['n3_alim_61_70','n3_agua_61_70','Sabedoria (61–70)'],
+    ['n3_alim_71','n3_agua_71','Cuidado (71+)']
+  ];
+  fases.forEach(([a,g,nome]) => {
+    if(val(a) || val(g)){
+      historico.push({fase:nome, alim:val(a), agua:val(g)});
+    }
+  });
+
+  renderCompleta(fase, reserva, agua, aguaMax, copos, freqAgua, alertas, observacoes, chas, zonas, historico, critico);
+}
+
+function renderCompleta(fase, reserva, agua, aguaMax, copos, freqAgua, alertas, observacoes, chas, zonas, historico, critico){
+  const el = document.getElementById('result-content');
+  const sec = document.getElementById('resultado');
+  let html = '';
+
+  // Fase e água
+  html += `<div class="result-card ${critico ? 'attention' : 'good'}">
+    <h3>Fase: ${fase.nome} (${fase.faixa})</h3>
+    <p class="lead">${reserva.desc}</p>
+    <div class="metrics">
+      <div class="metric"><div class="value ${critico ? 'red' : 'green'}">${agua} ml</div><div class="label">Água ao dia</div></div>
+      <div class="metric"><div class="value">${aguaMax} ml</div><div class="label">Máximo por vez</div></div>
+      <div class="metric"><div class="value">${copos}</div><div class="label">Tomadas</div></div>
+      <div class="metric"><div class="value" style="font-size:13px">${freqAgua}</div><div class="label">Intervalo</div></div>
+    </div>
+    <p><strong>Reserva energética:</strong> ${reserva.nome}</p>
+    <ul>
+      <li>Beba em goles, nunca de uma vez.</li>
+      <li>O copo de ${aguaMax} ml é o teto — não o alvo.</li>
+      <li>${critico ? 'Condição crítica: hidratação fracionada é regra, não sugestão.' : 'Em dias quentes, aumente a frequência sem aumentar o volume por vez.'}</li>
+    </ul>
+  </div>`;
+
+  // Alertas
+  if(alertas.length){
+    html += `<div class="result-card urgent"><h3>⚠ Sinais que pedem atenção</h3><p class="lead">Não são para tratar com chá. São para observar e levar ao médico se persistirem.</p>`;
+    alertas.forEach(a => html += `<p><strong>${a.titulo}.</strong> ${a.texto}</p>`);
+    html += `</div>`;
+  }
+
+  // Observações
+  if(observacoes.length){
+    html += `<div class="result-card attention"><h3>Observações do corpo</h3>`;
+    observacoes.forEach(o => html += `<p><strong>${o.titulo}.</strong> ${o.texto}</p>`);
+    html += `</div>`;
+  }
+
+  // Chás
+  if(chas.length){
+    html += `<div class="result-card good"><h3>Chás proporcionais</h3><p class="lead">Cada chá respeita a idade, o peso e as condições.</p><div class="tea-grid">`;
+    chas.forEach(c => {
+      html += `<div class="tea-card ${c.cor}"><h4>${c.nome}</h4><div class="tea-meta">${c.sistema}</div><p>${c.beneficio}</p><div class="tea-dose"><strong>Dose:</strong> ${c.dose}<br><strong>Atenção:</strong> ${c.proibicao}</div></div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  // Zonas psicohomeopáticas
+  if(zonas.length){
+    html += `<div class="result-card purple"><h3>Leitura da força vital</h3><p class="lead">O corpo fala o que a mente não diz. Cada zona é uma pergunta, não uma resposta.</p>`;
+    zonas.forEach(z => {
+      html += `<p><strong>${z.zona} → ${z.emocao}.</strong> ${z.leitura}</p>`;
+    });
+    html += `<span class="highlight">A água é o veículo da força vital. Beba ${agua} ml ao dia, mas beba devagar. A intenção não muda a quantidade — muda a forma como o corpo recebe.</span></div>`;
+  } else {
+    html += `<div class="result-card purple"><h3>Leitura da força vital</h3><p>Nenhuma zona específica foi marcada. O corpo está em fluxo. A água fracionada e o sono mantêm o que já está funcionando.</p></div>`;
+  }
+
+  // Histórico
+  if(historico.length){
+    html += `<div class="result-card"><h3>História alimentar</h3>`;
+    historico.forEach(h => {
+      const alim = {natural:'natural', mista:'mista', industrial:'industrializada', escassez:'escassez'}[h.alim] || h.alim || 'não informado';
+      const aguaTxt = {boa:'boa', pouca:'pouca', nao_sei:'não sei'}[h.agua] || h.agua || 'não informado';
+      html += `<p><strong>${h.fase}.</strong> Alimentação: ${alim} · Água: ${aguaTxt}.</p>`;
+    });
+    html += `</div>`;
+  }
+
+  // Terraço
+  const terrace = {
+    baixa: ['Alecrim','Tomilho','Sálvia','Lavanda','Oliveira','Cardo Mariano','Sene','Goiabeira'],
+    media: ['Camomila','Melissa','Boldo','Espinheira Santa','Funcho','Hortelã','Poejo','Guaco','Mulungu','Pata de Vaca','Carqueja','Dente-de-Leão','Quebra-Pedra'],
+    alta: ['Cabelo de Milho','Hibisco','Gengibre','Chá Verde','Maracujá','Castanha da Índia','Canela']
+  };
+  html += `<div class="result-card good"><h3>A terra que corresponde ao seu corpo</h3><p class="lead">Pouca água em cima, muita embaixo. O escoamento desce e alimenta quem precisa.</p>
+    <div class="terrace">
+      <div class="terrace-layer low"><div class="layer-head"><div class="wm"><span class="f"></span><span></span><span></span></div><div><h4>Pouca água · topo</h4><p>Pulmão, vias aéreas.</p></div></div><div class="plant-mini">${terrace.baixa.map(p=>`<span>${p}</span>`).join('')}</div></div>
+      <div class="terrace-layer mid"><div class="layer-head"><div class="wm"><span class="f"></span><span class="f"></span><span></span></div><div><h4>Água moderada · meio</h4><p>Fígado, estômago, coração.</p></div></div><div class="plant-mini">${terrace.media.map(p=>`<span>${p}</span>`).join('')}</div></div>
+      <div class="terrace-layer high"><div class="layer-head"><div class="wm"><span class="f"></span><span class="f"></span><span class="f"></span></div><div><h4>Muita água · fundo</h4><p>Rim, bexiga.</p></div></div><div class="plant-mini">${terrace.alta.map(p=>`<span>${p}</span>`).join('')}</div></div>
+    </div>
+    <span class="highlight">O escoamento desce. O sangue desce. A linfa sobe. Cada órgão recebe o que precisa.</span>
+  </div>`;
+
+  // Fecho
+  html += `<div class="result-card"><h3>O que fazer amanhã</h3>
+    <ul>
+      <li><strong>Água:</strong> ${agua} ml ao dia, em goles de ${aguaMax} ml, a cada ${freqAgua}.</li>
+      <li><strong>Chá:</strong> ${chas.length ? chas[0].nome + ' — ' + chas[0].dose : 'Camomila ou melissa à noite.'}</li>
+      <li><strong>Observação:</strong> anote como o corpo responde em 7 dias. Fezes, sono, energia, coceira, inchaço.</li>
+      <li><strong>Força vital:</strong> a água é o veículo. Beba devagar, como quem rega uma planta que precisa de tempo.</li>
+    </ul>
+    <span class="highlight">A prova não está aqui — está no que o corpo fizer nos próximos 7 dias.</span>
+  </div>`;
+
+  el.innerHTML = html;
+  sec.style.display = 'block';
+  sec.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ================= HORTA =================
+function escolherHorta(tipo){
+  const det = document.getElementById('horta-detail');
+  const idade = num('n3_idade') || num('n2_idade') || num('n1_idade') || 40;
+  const peso = num('n3_peso') || num('n2_peso') || 70;
+  const condRim = val('n3_cond_rim') || '';
+  const critico = ['unico','cronica','dialise'].includes(condRim);
+  const aguaPorKg = critico ? 28 : (idade > 60 ? 30 : 35);
+  const aguaDiaria = Math.round(peso * aguaPorKg);
+
+  if(tipo === 'unica'){
+    det.innerHTML = `<div class="quiz-step"><h3><span class="step-num">🌱</span> Uma única planta</h3>
+      <p class="sub">Escolha a planta que responde ao desequilíbrio mais importante do seu corpo.</p>
+      <ul style="font-size:13px;color:#d4cfc4;line-height:1.7">
+        <li><strong>Foco no rim:</strong> Cabelo de Milho. Vaso 20 L, rega 2×/semana, colheita 90 dias.</li>
+        <li><strong>Foco no fígado:</strong> Cardo Mariano. Vaso 30 L, rega 1×/semana, colheita 120 dias.</li>
+        <li><strong>Foco no sono:</strong> Melissa. Vaso 15 L, meia-sombra, rega 2×/semana, colheita 60 dias.</li>
+        <li><strong>Foco no intestino:</strong> Goiabeira anã. Vaso 40 L, sol pleno, rega 1×/semana, colheita 180 dias.</li>
+        <li><strong>Foco na pressão:</strong> Oliveira. Vaso 50 L, sol pleno, rega 1×/semana, colheita 2 anos.</li>
+      </ul>
+      <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>Água por planta:</strong> uma planta em vaso de 20 L consome cerca de 500 ml a cada 2 dias no verão, 300 ml a cada 3 dias no inverno. Isso é 5% da sua água diária (${aguaDiaria} ml). A planta bebe muito menos que você.</p>
+    </div>`;
+  } else if(tipo === 'multipla'){
+    det.innerHTML = `<div class="quiz-step"><h3><span class="step-num">🌿</span> Várias plantas — quantas cabem?</h3>
+      <p class="sub">Informe o espaço e o tipo de sol.</p>
+      <div class="field-grid">
+        <div class="field"><label>Espaço disponível (m²)</label><input type="number" id="espaco_m2" min="0.5" max="500" step="0.5" placeholder="ex.: 10"></div>
+        <div class="field"><label>Sol</label><select id="sol_tipo"><option value="pleno">Sol pleno (6h+)</option><option value="meia">Meia-sombra (3–6h)</option><option value="sombra">Sombra (<3h)</option></select></div>
+      </div>
+      <div class="actions"><button class="btn green" onclick="calcularMultiplas(${aguaDiaria})">Calcular quantas cabem</button></div>
+      <div id="multiplas-result" style="margin-top:14px"></div>
+      <p style="font-size:13px;color:#d4cfc4;line-height:1.7;margin-top:12px"><strong>Regra de ouro:</strong> o espaçamento é a metade do diâmetro adulto. Alecrim 40 cm, tomilho 30 cm, camomila 25 cm, cabelo de milho 80 cm, boldo 1 m, oliveira 3 m.</p>
+      <span class="highlight">A água total da horta é a soma da água de cada planta. A horta consome mais que você — mas produz o que você precisa.</span>
+    </div>`;
+  } else {
+    det.innerHTML = `<div class="quiz-step"><h3><span class="step-num">⚙</span> Horta automatizada — ESP32</h3>
+      <p class="sub">O sistema completo, do encanamento ao código. A água vem da torneira por gravidade.</p>
+      <div class="field-grid">
+        <div class="field"><label>Componente</label><div style="font-size:13px;color:#d4cfc4;line-height:1.6">ESP32 (R$ 45) · Sensor capacitivo (R$ 15) · Válvula solenoide 12V (R$ 40) · Relé (R$ 8) · Fonte 12V (R$ 25) · Filtro 120 mesh (R$ 20) · Redutor 1 bar (R$ 30) · Gotejadores (R$ 2 cada) · Mangueira 4mm (R$ 25)</div></div>
+      </div>
+      <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>Total:</strong> R$ 250–300 para uma horta de 20 plantas.</p>
+      <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>Por que a torneira e não uma bomba:</strong> a torneira já tem pressão. Você só reduz para 1 bar (com o redutor) e controla com a válvula. Sem bomba, sem barulho, sem energia extra.</p>
+      <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>Por que a válvula normalmente fechada:</strong> se faltar luz, ela fecha sozinha. A horta não alaga, a planta não morre afogada.</p>
+      <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>A água da horta é a mesma do corpo:</strong> a sua água diária é ${aguaDiaria} ml. Uma horta de 20 plantas consome cerca de 20 litros por semana (2,8 L/dia). É 40 vezes mais — mas devolve em chá, tempero e medicina.</p>
+      <span class="highlight">O código completo está na seção Montagem, acima. Ele já vem com a lógica de segurança: não rega se choveu, não rega por mais de 2 minutos seguidos, não deixa a válvula aberta sem energia.</span>
+    </div>`;
+  }
+}
+
+function calcularMultiplas(aguaDiaria){
+  const espaco = num('espaco_m2');
+  if(!espaco){ alert('Informe o espaço em m².'); return; }
+  const espacos = {
+    'Alecrim': {cm:40, agua:'baixa'}, 'Tomilho': {cm:30, agua:'baixa'}, 'Sálvia': {cm:40, agua:'baixa'},
+    'Lavanda': {cm:50, agua:'baixa'}, 'Oliveira': {cm:300, agua:'baixa'},
+    'Camomila': {cm:25, agua:'media'}, 'Melissa': {cm:30, agua:'media'}, 'Boldo': {cm:100, agua:'media'},
+    'Espinheira Santa': {cm:100, agua:'media'}, 'Funcho': {cm:40, agua:'media'}, 'Hortelã': {cm:30, agua:'media'},
+    'Poejo': {cm:30, agua:'media'}, 'Guaco': {cm:80, agua:'media'}, 'Mulungu': {cm:150, agua:'media'},
+    'Pata de Vaca': {cm:150, agua:'media'}, 'Carqueja': {cm:60, agua:'media'}, 'Dente-de-Leão': {cm:30, agua:'media'},
+    'Quebra-Pedra': {cm:30, agua:'media'}, 'Cabelo de Milho': {cm:80, agua:'alta'}, 'Hibisco': {cm:100, agua:'alta'},
+    'Gengibre': {cm:30, agua:'alta'}, 'Chá Verde': {cm:80, agua:'alta'}, 'Maracujá': {cm:150, agua:'alta'},
+    'Castanha da Índia': {cm:200, agua:'alta'}, 'Canela': {cm:200, agua:'alta'}
+  };
+  let sugestoes = '';
+  Object.entries(espacos).forEach(([nome, info]) => {
+    const area = (info.cm/100)*(info.cm/100);
+    const qtd = Math.floor(espaco / area);
+    if(qtd > 0) sugestoes += `<li><strong>${nome}</strong> — ${qtd} planta${qtd>1?'s':''} · água ${info.agua} · ${info.cm} cm</li>`;
+  });
+  const result = document.getElementById('multiplas-result');
+  result.innerHTML = `<div class="quiz-step" style="margin:0">
+    <h3>O que cabe em ${espaco} m²</h3>
+    <ul style="font-size:13px;color:#d4cfc4;line-height:1.7">${sugestoes || '<li>Espaço muito pequeno. Considere vasos.</li>'}</ul>
+    <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>Organização da água:</strong> plantas de água baixa em cima, média no meio, alta embaixo. O escoamento desce e alimenta quem precisa.</p>
+    <p style="font-size:13px;color:#d4cfc4;line-height:1.7"><strong>Água da horta:</strong> 500 ml por planta de água alta/dia, 300 ml para média, 150 ml para baixa. Uma horta de 10 plantas médias consome 3 L/dia. A sua água diária é ${aguaDiaria} ml.</p>
+  </div>`;
+}
+
+function limpar(){
+  document.querySelectorAll('input, select').forEach(e => { e.value = ''; });
+  document.getElementById('resultado').style.display = 'none';
+  document.getElementById('horta-detail').innerHTML = '';
+  document.querySelectorAll('.nivel-card').forEach(c => c.classList.remove('active'));
+  [1,2,3].forEach(i => {
+    const f = document.getElementById('form-' + i);
+    if(f) f.classList.add('hidden');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+</script>
+
+</body>
+</html>
