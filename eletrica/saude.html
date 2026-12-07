@@ -269,7 +269,21 @@ const BIBLIOTECA = [
   { id:'couve', nome:'Couve', cientifico:'Brassica oleracea', cat:'alimenticia', agua:'media', esp:50, altura:'40–80 cm', ciclo:'Anual', sol:'pleno', cor:0x4a7a4a, beneficio:'Hortaliça nutritiva.'},
   { id:'tomate', nome:'Tomate', cientifico:'Solanum lycopersicum', cat:'alimenticia', agua:'media', esp:60, altura:'1–2 m', ciclo:'Anual', sol:'pleno', cor:0xc85a4a, beneficio:'Frutífera comestível.'}
 ];
-
+/* ═══════════════════════════════════════════════════════════════
+   MAPA · leitura do corpo → planta proporcional
+   Cada chave é um "foco" identificado em analisarCorpo().
+   A quantidade é proporcional à gravidade do sinal.
+   ═══════════════════════════════════════════════════════════════ */
+const MAPA_PLANTAS_CORPO = {
+  rim:        { id: 'cabelo_milho', qtd: 3, motivo: 'Rim / medo · diurético suave' },
+  figado:     { id: 'salvia',       qtd: 2, motivo: 'Fígado / raiva contida · proteção' },
+  intestino:  { id: 'hortela',      qtd: 3, motivo: 'Intestino / soltar · digestiva' },
+  sono:       { id: 'melissa',      qtd: 2, motivo: 'Nervoso / sono · calmante suave' },
+  pressao:    { id: 'lavanda',      qtd: 2, motivo: 'Coração / pressão · aromática calmante' },
+  glicemia:   { id: 'gengibre',     qtd: 2, motivo: 'Endócrino / glicemia · digestivo' },
+  cabelo:     { id: 'alecrim',      qtd: 2, motivo: 'Queda de cabelo · estímulo circulatório' },
+  circulacao: { id: 'tomilho',      qtd: 2, motivo: 'Membros / movimento travado · cobertura' }
+};
 /* ═══════════════════════════════════════════════════════════════
    PAINEL · GUIA ORIENTADO
    ═══════════════════════════════════════════════════════════════ */
@@ -546,6 +560,7 @@ function analisarCorpo(nivel) {
   state.corpo = { nivel, idade, peso, aguaDiaria, max, freq, fase, reserva, alertas, observacoes, zonas, chas };
   renderCorpoResultado();
   renderPsicoPane();
+  plantarProporcionalAoCorpo();   // ← NOVO
   renderHortaPane();
 }
 
@@ -588,7 +603,93 @@ function renderCorpoResultado() {
   }
   el.innerHTML = html;
 }
+/* ═══════════════════════════════════════════════════════════════
+   PLANTAÇÃO PROPORCIONAL À LEITURA DO CORPO
+   ═══════════════════════════════════════════════════════════════ */
+function plantarProporcionalAoCorpo() {
+  const c = state.corpo;
+  if (!c || !c.fase) return;
 
+  // 1. Detecta focos a partir da leitura
+  const focos = [];
+  const temAlerta = (txt) => (c.alertas || []).some(a => a.includes(txt));
+  const temZona   = (txt) => (c.zonas   || []).some(z => z.zona.includes(txt));
+  const temCha    = (txt) => (c.chas    || []).some(ch => ch.nome.includes(txt));
+  const temObs    = (txt) => (c.observacoes || []).some(o => o.includes(txt));
+
+  if (temZona('Rim') || temCha('Cabelo de Milho'))           focos.push('rim');
+  if (temZona('Fígado') || temCha('Cardo Mariano'))          focos.push('figado');
+  if (temZona('Intestino') || temCha('Psyllium'))            focos.push('intestino');
+  if (temCha('Melissa') || temCha('Camomila') || temObs('Sono ruim')) focos.push('sono');
+  if (temCha('Oliveira'))                                    focos.push('pressao');
+  if (temCha('Pata de Vaca'))                                focos.push('glicemia');
+  if (temObs('Queda de cabelo'))                             focos.push('cabelo');
+  if (temZona('Membros'))                                    focos.push('circulacao');
+
+  // 2. Se nenhum foco foi identificado, não planta nada (evita plantação vazia sem sentido)
+  if (focos.length === 0) {
+    toast('Leitura sem focos claros — nenhuma plantação proporcional gerada.');
+    return;
+  }
+
+  // 3. Limpa a plantação anterior (para a nova leitura substituir a antiga)
+  limparGrupo(plantasGroup);
+  state.plantas = [];
+
+  // 4. Garante que exista pelo menos um canteiro para receber as plantas
+  if (state.canteiros.length === 0) {
+    const L = state.terreno.largura;
+    const w = Math.min(1.2, L / 4);
+    const d = 3;
+    for (let i = 0; i < Math.min(focos.length, 4); i++) {
+      const x = -L / 2 + (i + 0.5) * (L / Math.min(focos.length, 4));
+      criarCanteiro3D(x, 0, w, d);
+      state.canteiros.push({ x, z: 0, w, d });
+    }
+  }
+
+  // 5. Cria as plantas proporcionais
+  const total = focos.reduce((s, f) => s + MAPA_PLANTAS_CORPO[f].qtd, 0);
+  let idx = 0;
+
+  focos.forEach(foco => {
+    const mapa = MAPA_PLANTAS_CORPO[foco];
+    const especie = BIBLIOTECA.find(p => p.id === mapa.id);
+    if (!especie) return;
+
+    for (let k = 0; k < mapa.qtd; k++) {
+      // Posiciona no canteiro (ou vaso, ou terreno) conforme disponibilidade
+      let x, z, y;
+      if (state.canteiros.length > 0) {
+        const ct = state.canteiros[idx % state.canteiros.length];
+        const slot = Math.floor(idx / state.canteiros.length);
+        x = ct.x + ((slot % 3) - 1) * 0.3;
+        z = ct.z + (Math.floor(slot / 3) - 1) * 0.5;
+        y = 0.4;
+      } else if (state.vasos.length > 0) {
+        const v = state.vasos[idx % state.vasos.length];
+        x = v.x; z = v.z; y = 0.6;
+      } else {
+        x = (Math.random() - 0.5) * 4;
+        z = (Math.random() - 0.5) * 4;
+        y = 0;
+      }
+
+      criarPlanta3D(x, z, y, especie.cor);
+      state.plantas.push({
+        ...especie,
+        x, z, y,
+        foco,                       // guarda a origem (rim, figado, ...)
+        motivo: mapa.motivo
+      });
+      idx++;
+    }
+  });
+
+  // 6. Atualiza HUD e Horta
+  atualizarHUD();
+  toast(`Plantação proporcional: ${state.plantas.length} plantas para ${focos.length} foco(s).`);
+}
 /* ═══════════════════════════════════════════════════════════════
    PAINEL · PSICOHOMEOPATIA
    ═══════════════════════════════════════════════════════════════ */
@@ -743,7 +844,45 @@ function renderHortaPane() {
   const c = state.corpo;
   const aguaDiaria = c.aguaDiaria || 2000;
   const el = document.getElementById('p-horta');
+
+  // ── Plantação proporcional à leitura do corpo ─────────────
+  let blocoProporcional = '';
+  if (state.plantas.some(p => p.foco)) {
+    const agrupado = {};
+    state.plantas.forEach(p => {
+      if (!p.foco) return;
+      agrupado[p.foco] = agrupado[p.foco] || { motivo: p.motivo, nomes: [] };
+      agrupado[p.foco].nomes.push(p.nome);
+    });
+
+    const linhas = Object.entries(agrupado).map(([foco, v]) =>
+      `<tr>
+         <td><strong>${foco}</strong></td>
+         <td class="mu">${v.motivo}</td>
+         <td class="r">${v.nomes.length}× ${v.nomes[0]}</td>
+       </tr>`
+    ).join('');
+
+    const total = state.plantas.filter(p => p.foco).length;
+
+    blocoProporcional = `
+      <div class="card pu">
+        <h3>Plantação gerada pela sua leitura</h3>
+        <p class="mu">Cada planta abaixo foi escolhida a partir de um sinal do seu corpo. A quantidade é proporcional ao foco identificado. Total: <strong>${total}</strong> planta(s) em <strong>${Object.keys(agrupado).length}</strong> foco(s).</p>
+        <table>
+          <thead>
+            <tr><th>Foco</th><th>Motivo</th><th class="r">Plantas</th></tr>
+          </thead>
+          <tbody>${linhas}</tbody>
+        </table>
+        <p class="mu" style="margin-top:8px">Refaça a análise na aba <strong>Corpo</strong> para regenerar a plantação. A leitura simbólica não substitui avaliação profissional.</p>
+      </div>
+    `;
+  }
+
   el.innerHTML = `
+    ${blocoProporcional}
+
     <div class="card">
       <h3>Como plantar o seu corpo na terra</h3>
       <p class="mu">Escolha o tamanho da horta. O sistema devolve a quantidade, o espaçamento, a água proporcional e — se quiser — a automação com ESP32 a partir de uma torneira.</p>
