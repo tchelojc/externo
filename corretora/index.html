@@ -499,10 +499,11 @@
     const pastaId = await pastaOrcamentosKPG();
     const gravado = await apiKPG('criarArquivoTexto', { nome: proj.id + '.json', conteudo: JSON.stringify(proj, null, 2), mimeType: 'application/json', pastaId });
     S.projeto = { id: proj.id, analiseId: id, formato: proj.formato, forma: proj.galpao ? 'galpão' : (proj.predio ? proj.predio.tipologia : 'projeto'), arquivo: gravado.arquivo || gravado.result || null, pastaId };
+    try{ const ct=AFContratos.registrar({origem:'corretora',refId:proj.id,nome:($('titulo').value||('Projeto Corretora '+proj.id)),valor:AFContratos.achaValor(proj)||AFContratos.achaValor(S.res),prazoMeses:AFContratos.achaPrazo(proj)||0,local:S.cons||''}); S.projeto.contrato=ct.id; }catch(e){}
     return S.projeto;
   }
   $('proj').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';busy($('proj'),true,'Enviando…');
-   try{const pr=await enviar();e.style.color='var(--ok)';e.textContent='Projeto '+pr.id+' ('+pr.forma+') gravado em KPG › Orçamentos do site. No Projetar, abra Projetos externos e use Atualizar do Drive.';}catch(x){e.textContent=x.message}finally{busy($('proj'),false,'Enviar ao Projetar')}};
+   try{const pr=await enviar();e.style.color='var(--ok)';e.textContent='Projeto '+pr.id+' ('+pr.forma+') gravado em KPG › Orçamentos do site. No Projetar, abra Projetos externos e use Atualizar do Drive.'+(pr.contrato?' Contrato '+pr.contrato+' gerado — confira valor e prazo em Projetar › Contratos & Vistorias (/projetar#contratos/'+pr.contrato+').':'');}catch(x){e.textContent=x.message}finally{busy($('proj'),false,'Enviar ao Projetar')}};
   $('projJson').onclick=async()=>{const e=$('e4');e.style.color='';e.textContent='';try{if(!S.projetoJson){const g=await api('projetar',{id:S.savedId||(await api('salvar',{inputs:inputs(),titulo:$('titulo').value,consulta:S.cons,territorio:S.terr&&S.terr.territorio})).id});S.projetoJson=g.projeto}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.projetoJson,null,2)],{type:'application/json'}));a.download=S.projetoJson.id+'.json';a.click();URL.revokeObjectURL(a.href)}catch(x){e.textContent=x.message}};
   $('imp').onclick=()=>print();
   $('json').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({consulta:S.cons,territorio:S.terr,entradas:S.ent,resultado:S.res,gerado:new Date().toISOString()},null,2)],{type:'application/json'}));a.download='analise-imobiliaria.json';a.click();URL.revokeObjectURL(a.href)};
@@ -935,6 +936,81 @@
     addMsg('Olá! Como podemos ajudar com sua análise imobiliária, CRECI ou dúvidas sobre obras?', 'bot');
   };
 })();
+</script>
+<script>
+/* ═══ ALMAFLUXO · NÚCLEO DE CONTRATOS DE OBRA (compartilhado: KPG, Corretora, Estádio, Projetar, Central de Contratos) ═══
+   Registro único em localStorage ('af_contratos_v1'). Todo projeto criado em qualquer página chama AFContratos.registrar(...)
+   e passa a ter contrato + aba de simulação/vistoria na Central (Projetar › Contratos e Vistorias).        */
+(function(g){
+  if (g.AFContratos) return;
+  var KEY = 'af_contratos_v1';
+  var ETAPAS = {
+    civil: [
+      ['prelim','Serviços preliminares e canteiro',5], ['fund','Fundações',15], ['estr','Estrutura',25],
+      ['veda','Alvenaria e vedações',15], ['cob','Cobertura',10], ['inst','Instalações elétricas e hidráulicas',12],
+      ['acab','Revestimentos e acabamentos',14], ['ent','Limpeza, testes e entrega',4]
+    ],
+    estadio: [
+      ['mob','Mobilização, projeto executivo e canteiro',4], ['fund','Fundações e contenções',18],
+      ['estr','Estrutura das arquibancadas',30], ['cam','Camarotes, vestiários e áreas técnicas',14],
+      ['cob','Cobertura e teto retrátil',16], ['sist','Instalações e sistemas (elétrica, hidráulica, CFTV, som)',12],
+      ['com','Acabamentos, comissionamento e entrega',6]
+    ]
+  };
+  function ler(){ try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.contratos) return d; } catch (e) {} return { v: 1, contratos: {} }; }
+  function gravar(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
+  function num(x){ var n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
+  function limpa(s){ return String(s == null ? '' : s).replace(/[^A-Za-z0-9\-]/g, '-').replace(/-+/g, '-').slice(0, 48); }
+  function hoje(){ return new Date().toISOString().slice(0, 10); }
+  function etapasPadrao(origem){ return (ETAPAS[origem === 'estadio' ? 'estadio' : 'civil']).map(function(e){ return { id: e[0], nome: e[1], peso: e[2], exec: 0 }; }); }
+  /* procura, de forma defensiva, um valor total de orçamento dentro de um objeto devolvido pelo Worker */
+  function achaValor(o, d){
+    d = d || 0; if (!o || typeof o !== 'object' || d > 4) return 0;
+    var re = /^(total|valor|custo(total)?|orcamento(total)?|investimento(total)?|capex|valortotal|totalgeral)$/i, best = 0, k, v;
+    for (k in o) { v = o[k]; if (re.test(k) && num(v) > 1000) { best = num(v); break; } }
+    if (best) return best;
+    for (k in o) { v = o[k]; if (v && typeof v === 'object') { var r = achaValor(v, d + 1); if (r) return r; } }
+    return 0;
+  }
+  function achaPrazo(o, d){
+    d = d || 0; if (!o || typeof o !== 'object' || d > 4) return 0; var k, v;
+    for (k in o) { v = o[k]; if (/^(prazo(meses)?|duracao(meses)?|meses|prazoobra)$/i.test(k) && num(v) >= 1 && num(v) <= 240) return Math.round(num(v)); }
+    for (k in o) { v = o[k]; if (v && typeof v === 'object') { var r = achaPrazo(v, d + 1); if (r) return r; } }
+    return 0;
+  }
+  function registrar(info){
+    info = info || {};
+    var origem = String(info.origem || 'projetar').toLowerCase(), ref = limpa(info.refId || info.nome || Date.now());
+    var id = 'CT-' + origem.toUpperCase() + '-' + ref, db = ler(), c = db.contratos[id], novo = !c;
+    if (novo) {
+      c = db.contratos[id] = {
+        id: id, origem: origem, refId: String(info.refId || ''), nome: info.nome || ('Obra ' + ref), valor: 0, prazoMeses: 12,
+        inicio: info.inicio || hoje(), retencaoPct: 5, contratante: info.contratante || '', contratada: info.contratada || (origem === 'estadio' ? 'ALMAFLUXO / KPG (a definir)' : 'KPG Construções e Engenharia Ltda.'),
+        local: info.local || '', etapas: etapasPadrao(origem), vistorias: [], liberacoes: [], clausulasExtras: [], historico: [],
+        criadoEm: new Date().toISOString()
+      };
+      c.historico.push({ t: new Date().toISOString(), txt: 'Contrato gerado automaticamente a partir de ' + origem.toUpperCase() + (info.refId ? ' (' + info.refId + ')' : '') + '.' });
+    }
+    var mudou = [];
+    if (info.nome && info.nome !== c.nome) { c.nome = info.nome; mudou.push('nome'); }
+    if (num(info.valor) > 0 && Math.round(num(info.valor)) !== Math.round(c.valor)) { c.valor = num(info.valor); mudou.push('valor'); }
+    if (num(info.prazoMeses) > 0 && num(info.prazoMeses) !== c.prazoMeses) { c.prazoMeses = Math.round(num(info.prazoMeses)); mudou.push('prazo'); }
+    if (info.local) c.local = info.local;
+    if (info.contratante) c.contratante = info.contratante;
+    if (!novo && mudou.length) c.historico.push({ t: new Date().toISOString(), txt: 'Projeto de origem atualizado (' + mudou.join(', ') + '); contrato sincronizado.' });
+    gravar(db);
+    try { g.dispatchEvent(new CustomEvent('af-contrato', { detail: c })); } catch (e) {}
+    try { if (g.parent && g.parent !== g) g.parent.postMessage({ afContrato: id }, '*'); } catch (e) {}
+    return c;
+  }
+  g.AFContratos = {
+    KEY: KEY, ler: ler, gravar: gravar, registrar: registrar, achaValor: achaValor, achaPrazo: achaPrazo, etapasPadrao: etapasPadrao, hoje: hoje,
+    listar: function(){ var d = ler(); return Object.keys(d.contratos).map(function(k){ return d.contratos[k]; }); },
+    obter: function(id){ return ler().contratos[id] || null; },
+    url: function(id){ return '/projetar#contratos/' + encodeURIComponent(id); }
+  };
+})(window);
+
 </script>
 </body>
 </html>
