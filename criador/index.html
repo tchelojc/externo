@@ -102,6 +102,75 @@
       section { padding: 24px 0; }
       .quote { padding: 17px 18px; }
     }
+
+    /* Camada narrativa assíncrona — adicionada sem alterar o manifesto existente */
+    .existence-layer {
+      margin: 34px 0;
+      padding: 26px;
+      border: 1px solid rgba(99,179,237,.24);
+      border-radius: 18px;
+      background: linear-gradient(150deg, rgba(13,27,42,.96), rgba(16,35,56,.72));
+    }
+    .existence-layer h2 { margin-bottom: 10px; }
+    .existence-intro { color: var(--muted); max-width: 760px; }
+    .existence-stage {
+      min-height: 150px;
+      margin: 22px 0 18px;
+      padding: 22px;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 12px 12px 0;
+      background: rgba(255,255,255,.035);
+    }
+    .existence-stage p:last-child { margin-bottom: 0; }
+    .existence-kicker {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--blue);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .existence-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .existence-button {
+      appearance: none;
+      border: 1px solid rgba(255,209,102,.42);
+      border-radius: 999px;
+      padding: 11px 18px;
+      background: rgba(255,209,102,.10);
+      color: #fff;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .existence-button:hover { background: rgba(255,209,102,.18); transform: translateY(-1px); }
+    .existence-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .existence-button:disabled { opacity: .55; cursor: wait; transform: none; }
+    .existence-status { color: var(--muted); font-size: .82rem; min-height: 1.5em; }
+    .existence-ending {
+      margin-top: 22px;
+      padding: 24px 12px 8px;
+      text-align: center;
+      color: #fff;
+      font-size: clamp(1.7rem, 5vw, 2.5rem);
+      font-weight: 750;
+      letter-spacing: .04em;
+    }
+    .existence-disclaimer { margin-top: 14px; color: var(--muted); font-size: .82rem; }
+    @media (max-width: 600px) {
+      .existence-layer { padding: 19px; }
+      .existence-stage { padding: 17px; }
+      .existence-actions { align-items: stretch; }
+      .existence-button { width: 100%; }
+    }
+    @media print {
+      .existence-actions, .existence-status { display: none; }
+      .existence-layer { background: #fff; border-color: #bbb; }
+      .existence-stage { background: #fff; }
+    }
+
     @media print {
       :root { color-scheme: light; --text: #111; --muted: #444; --gold: #805900; }
       body { background: #fff; color: #111; }
@@ -132,6 +201,7 @@
       <a href="#construcao">O que construí</a>
       <a href="#palavra">A palavra</a>
       <a href="#frases">Pensamentos</a>
+      <a href="#existencia">Existência</a>
     </div>
   </nav>
 
@@ -256,6 +326,34 @@
       </div>
     </section>
 
+
+    <section id="existencia" class="existence-layer" aria-labelledby="existencia-titulo">
+      <span class="eyebrow">ALMAFLUXO · Observação em movimento</span>
+      <h2 id="existencia-titulo">Existência</h2>
+      <p class="existence-intro">
+        Esta camada acompanha a trajetória apresentada neste manifesto. Não substitui o que já foi escrito:
+        acrescenta uma leitura sobre presença, observação, interação, finitude e aquilo que talvez permaneça.
+        O percurso é assíncrono e só avança quando o visitante desejar.
+      </p>
+
+      <div class="existence-stage" id="existencia-conteudo" aria-live="polite" aria-atomic="true">
+        <span class="existence-kicker">Ponto de partida</span>
+        <p class="lead">Observo: quando não há mais nada a segurar, não há nada a buscar. Só fica o que sempre esteve ali — a existência.</p>
+        <p>Não é um estado que se conquista. É o que resta quando o fluxo para de se espalhar.</p>
+      </div>
+
+      <div class="existence-actions">
+        <button class="existence-button" id="existencia-avancar" type="button">Continuar observando</button>
+        <button class="existence-button" id="existencia-reiniciar" type="button">Recomeçar o percurso</button>
+      </div>
+      <p class="existence-status" id="existencia-status" role="status">O percurso está disponível. Não há pressa nem resposta obrigatória.</p>
+      <p class="existence-disclaimer">
+        A imagem da frequência que permanece é apresentada como crença e metáfora pessoal, não como fato científico.
+        Não afirmamos saber o que acontece após a morte.
+      </p>
+      <div class="existence-ending" id="existencia-final" hidden>Existência.</div>
+    </section>
+
     <section>
       <h2>A prova está no que foi construído</h2>
       <p>Não estou competindo. Estou vivendo, aprendendo, corrigindo e construindo. Não me considero dono de todas as respostas. Continuo questionando porque reconheço que aquilo que sei é apenas parte daquilo que ainda posso aprender.</p>
@@ -270,5 +368,185 @@
       <a href="https://almafluxo.uk/" target="_blank" rel="noopener noreferrer">almafluxo.uk</a>
     </div>
   </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    /*
+      ALMAFLUXO · Motor narrativo assíncrono
+      - Não altera os textos originais do manifesto.
+      - Funciona sozinho, sem API, biblioteca ou serviço externo.
+      - Se um Worker/backend real for conectado futuramente, basta disponibilizar
+        window.ALMAFLUXO_NARRATIVA_BACKEND.proximo(contexto).
+      - O backend externo deve retornar { kicker, paragraphs: [] }.
+    */
+    const percurso = [
+      {
+        kicker: "Observação",
+        paragraphs: [
+          "O que se sente quando se está apenas nisso?",
+          "Talvez não seja ausência de pensamento, mas a percepção de que não é necessário transformar cada instante em uma procura."
+        ]
+      },
+      {
+        kicker: "Existência como fundamento",
+        paragraphs: [
+          "Existência é ponto final. Não existe algo além da própria existência apenas existe observação e interações.",
+          "O entrelaçamento, aqui, é uma imagem para pensar as relações: não uma ponte para outro lugar, mas a existência sendo percebida em mais de um ponto."
+        ]
+      },
+      {
+        kicker: "O sentido no encontro",
+        paragraphs: [
+          "O que muda quando se para de procurar um sentido por trás e se reconhece que o sentido já pode estar no entrelaçar?",
+          "Observar não é dominar aquilo que se observa. Interagir também é ser transformado pelo encontro."
+        ]
+      },
+      {
+        kicker: "Finitude e limite do conhecimento",
+        paragraphs: [
+          "A existência é o trecho que podemos experimentar. A morte marca o limite da experiência que conhecemos.",
+          "Não temos dados suficientes para afirmar o que acontece depois. Não saber não obriga a preencher o desconhecido com uma certeza."
+        ]
+      },
+      {
+        kicker: "A frequência — uma possibilidade imaginada",
+        paragraphs: [
+          "Existe uma imagem que permanece como crença: a frequência da maneira como vivemos talvez continue pairando, semelhante a uma transmissão de rádio.",
+          "Não sabemos se isso acontece literalmente. A metáfora também pode representar aquilo que deixamos nas pessoas, nas relações, nas lembranças, nas ideias e nas consequências das nossas escolhas."
+        ]
+      },
+      {
+        kicker: "Presença",
+        paragraphs: [
+          "Aproveitar o tempo com a existência. Ponto final. Não porque todas as perguntas tenham sido respondidas, mas porque nem toda pergunta precisa continuar aberta para que a vida aconteça.",
+          "O tempo deixa de ser apenas um caminho para chegar a algum lugar. Ele é o próprio espaço em que estamos vivendo."
+        ]
+      },
+      {
+        kicker: "O retorno ao princípio",
+        paragraphs: [
+          "A narrativa termina onde começou. Não em uma explicação sobre tudo, nem em uma afirmação sobre o que não conhecemos.",
+          "O percurso aconteceu entre uma palavra e a mesma palavra. O que houve entre elas foi observação, interação, escolha, memória e vida."
+        ],
+        final: true
+      }
+    ];
+
+    const conteudo = document.getElementById("existencia-conteudo");
+    const avancar = document.getElementById("existencia-avancar");
+    const reiniciar = document.getElementById("existencia-reiniciar");
+    const status = document.getElementById("existencia-status");
+    const final = document.getElementById("existencia-final");
+
+    if (!conteudo || !avancar || !reiniciar || !status || !final) return;
+
+    let indice = 0;
+    let ocupado = false;
+    let requisicao = 0;
+
+    const pausa = (ms) => new Promise(resolve => window.setTimeout(resolve, ms));
+
+    function renderizar(etapa) {
+      const fragmento = document.createDocumentFragment();
+      const kicker = document.createElement("span");
+      kicker.className = "existence-kicker";
+      kicker.textContent = etapa.kicker || "Observação";
+      fragmento.appendChild(kicker);
+
+      (etapa.paragraphs || []).forEach((texto, posicao) => {
+        const p = document.createElement("p");
+        if (posicao === 0) p.className = "lead";
+        p.textContent = texto;
+        fragmento.appendChild(p);
+      });
+
+      conteudo.replaceChildren(fragmento);
+      final.hidden = !etapa.final;
+      if (etapa.final) {
+        status.textContent = "O percurso chegou ao ponto de partida. Você pode permanecer aqui ou recomeçar.";
+        avancar.disabled = true;
+        avancar.textContent = "Percurso concluído";
+      } else {
+        status.textContent = "Etapa " + (indice + 1) + " de " + percurso.length + ". Avance quando desejar.";
+        avancar.disabled = false;
+        avancar.textContent = "Continuar observando";
+      }
+    }
+
+    async function obterEtapa(posicao, token) {
+      const contexto = {
+        etapa: posicao,
+        total: percurso.length,
+        tema: "existência, observação, interação, finitude, incerteza e presença"
+      };
+
+      // Integração opcional com Worker/servidor já existente, sem presumir uma rota.
+      const backend = window.ALMAFLUXO_NARRATIVA_BACKEND;
+      if (backend && typeof backend.proximo === "function") {
+        try {
+          const resposta = await backend.proximo(contexto);
+          if (token !== requisicao) return null;
+          if (resposta && Array.isArray(resposta.paragraphs) && resposta.paragraphs.length) {
+            return {
+              kicker: String(resposta.kicker || percurso[posicao].kicker),
+              paragraphs: resposta.paragraphs.map(item => String(item)),
+              final: Boolean(resposta.final || percurso[posicao].final)
+            };
+          }
+        } catch (erro) {
+          // Falha do backend não interrompe a narrativa: usa o conteúdo local.
+          console.warn("[ALMAFLUXO] Backend narrativo indisponível; usando percurso local.", erro);
+        }
+      }
+
+      await pausa(180);
+      if (token !== requisicao) return null;
+      return percurso[posicao];
+    }
+
+    async function proximo() {
+      if (ocupado || indice >= percurso.length) return;
+      ocupado = true;
+      const token = ++requisicao;
+      avancar.disabled = true;
+      reiniciar.disabled = true;
+      status.textContent = "Observando o próximo movimento…";
+
+      try {
+        const etapa = await obterEtapa(indice, token);
+        if (!etapa || token !== requisicao) return;
+        renderizar(etapa);
+        indice += 1;
+      } finally {
+        ocupado = false;
+        reiniciar.disabled = false;
+        if (indice < percurso.length) avancar.disabled = false;
+      }
+    }
+
+    function reiniciarPercurso() {
+      requisicao += 1;
+      ocupado = false;
+      indice = 0;
+      renderizar({
+        kicker: "Ponto de partida",
+        paragraphs: [
+          "Observo: quando não há mais nada a segurar, não há nada a buscar. Só fica o que sempre esteve ali — a existência.",
+          "Não é um estado que se conquista. É o que resta quando o fluxo para de se espalhar."
+        ]
+      });
+      status.textContent = "O percurso recomeçou. Não há pressa nem resposta obrigatória.";
+      avancar.disabled = false;
+      avancar.textContent = "Continuar observando";
+      reiniciar.disabled = false;
+    }
+
+    avancar.addEventListener("click", proximo);
+    reiniciar.addEventListener("click", reiniciarPercurso);
+  })();
+  </script>
+
 </body>
 </html>
