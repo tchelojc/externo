@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Simulador Matemático — Jogo do Bicho</title>
+<title>Simulador Matemático — Jogo do Bicho · ALMAFLUXO</title>
 <style>
   :root{
     --bg:#0f1115; --card:#171a21; --card2:#1f232c; --txt:#e8eaed;
@@ -68,19 +68,91 @@
   .section-badge{float:right;font-size:.7rem;color:var(--muted);border:1px solid var(--border);
                  border-radius:999px;padding:1px 8px}
   .highlight-row{background:#16222e}
+  /* ---- NOVO: guia, tour, chips, heatmap, Olho de Deus ---- */
+  header .chips{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.75rem;
+        border:1px solid var(--border);background:var(--card2);color:var(--muted)}
+  .chip.ok{color:var(--good);border-color:#2a5a3a;background:#162a1c}
+  .chip.err{color:var(--bad);border-color:#5a2a2a;background:#2a1616}
+  .chip.warn{color:var(--warn);border-color:#5a4a2a;background:#2a2416}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+  .step{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px;cursor:pointer}
+  .step:hover{border-color:var(--accent)}
+  .step .n{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;
+           background:var(--border);color:var(--txt);font-weight:800;font-size:.8rem;margin-right:6px}
+  .step.done .n{background:var(--good);color:#05121f}
+  .step .t{font-weight:700;font-size:.9rem}
+  .step .d{font-size:.75rem;color:var(--muted);margin-top:4px}
+  .tip{background:#0f2236;border:1px solid #1d4468;border-radius:10px;padding:10px 12px;font-size:.82rem;color:#bcd6ee;margin:8px 0}
+  .tip b{color:#fff}
+  .pulse{animation:pulse 1.2s ease-in-out 3;box-shadow:0 0 0 2px var(--accent)}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(77,163,255,.35)}}
+  #tourBox{position:fixed;right:16px;bottom:16px;max-width:340px;z-index:50;background:#10253a;border:1px solid var(--accent);
+           border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none}
+  #tourBox h4{margin:0 0 6px;color:var(--accent);font-size:.95rem}
+  #tourBox p{margin:0 0 10px;font-size:.85rem}
+  #tourBox .row button{min-width:70px;padding:7px 10px}
+  .heat{border-collapse:separate;border-spacing:1px;font-size:.62rem;width:auto}
+  .heat th,.heat td{padding:0;text-align:center;border:none;width:22px;height:20px;min-width:22px}
+  .heat th{color:var(--muted);font-weight:500;background:transparent}
+  .heat td{color:#fff;cursor:default}
+  .heat tr.lastrow td,.heat tr.lastrow th{outline:1px solid var(--warn)}
+  .heatwrap{overflow:auto;max-width:100%;border:1px solid var(--border);border-radius:10px;padding:6px;background:var(--card2)}
+  .pill.g{color:var(--good)} .pill.w{color:var(--warn)} .pill.b{color:var(--accent)}
+  .whytbl td,.whytbl th{padding:4px 6px;font-size:.78rem}
+  .bigbtn{width:100%;padding:14px;font-size:1.02rem;background:var(--good);color:#05121f;font-weight:800}
+  .gauge{height:12px;border-radius:6px;background:linear-gradient(90deg,#ff6b6b,#ffd166,#3ddc84);position:relative;margin:8px 0}
+  .gauge i{position:absolute;top:-4px;width:4px;height:20px;background:#fff;border-radius:2px}
+  .odgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .box.sm .v{font-size:1.05rem}
+  details.gloss dt{color:var(--accent);font-weight:700;margin-top:8px;font-size:.85rem}
+  details.gloss dd{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
 </style>
 </head>
 <body>
 <header>
   <h1>Simulador Matemático — Jogo do Bicho</h1>
-  <p>Configuração · Apostas · Cobertura · Simulação · Histórico · Projeções — módulos assíncronos integrados.</p>
+  <p>Histórico · Puxadas · Análise do dia · Olho de Deus · Cobertura · Simulação · Projeções — tudo integrado ao Worker do ecossistema.</p>
+  <div class="chips"><span class="chip" id="chipServer">🌐 Resultados: aguardando</span><span class="chip" id="chipOD">👁️ Olho de Deus: …</span></div>
 </header>
 
 <div class="wrap grid">
 
   <!-- ============================================================
-       1) CONFIGURAÇÃO
+       0) GUIA INTERATIVO
        ============================================================ -->
+  <section class="card" id="sec0" style="border-color:var(--accent)">
+    <h2>🧭 Guia rápido — como usar em 4 passos <span class="section-badge">Guia</span></h2>
+    <div class="steps" id="guideSteps">
+      <div class="step" data-go="sec5" data-step="hist"><span class="n">1</span><span class="t">Carregar histórico</span>
+        <div class="d">Clique em “Buscar do servidor” (ou cole a tabela do Deu no Poste). Quanto mais registros, melhor a leitura.</div></div>
+      <div class="step" data-go="analysisBox" data-step="last"><span class="n">2</span><span class="t">Confirmar o último bicho</span>
+        <div class="d">O sistema detecta o último 1º prêmio do histórico. Você pode trocar manualmente.</div></div>
+      <div class="step" data-go="analysisBox" data-step="apply"><span class="n">3</span><span class="t">Analisar e aplicar</span>
+        <div class="d">Um clique monta grupos, dezenas e centenas pelas puxadas, vizinhos, espelho e momento.</div></div>
+      <div class="step" data-go="sec6" data-step="sim"><span class="n">4</span><span class="t">Ler projeções</span>
+        <div class="d">Veja custo, EV exato, simulação, leitura do Olho de Deus e o teste contra o acaso.</div></div>
+    </div>
+    <div class="row">
+      <button id="btnTour">▶ Tour guiado (passo a passo na tela)</button>
+      <button class="secondary" id="btnGoAnalyze">⚡ Ir direto para “Analisar o dia”</button>
+    </div>
+    <details class="gloss" style="margin-top:12px">
+      <summary>📖 Glossário (grupo, dezena, centena, puxada, espelho, EV…)</summary>
+      <dl>
+        <dt>Grupo / animal</dt><dd>Cada um dos 25 bichos; cada grupo cobre 4 dezenas (Avestruz 01–04 … Vaca 97–00).</dd>
+        <dt>Dezena (cabeça)</dt><dd>Os 2 últimos algarismos do 1º prêmio. 100 possibilidades.</dd>
+        <dt>Centena</dt><dd>Os 3 últimos algarismos do 1º prêmio. 1000 possibilidades.</dd>
+        <dt>Puxada</dt><dd>Crença de que um bicho que deu na cabeça “chama” outro no sorteio seguinte. Aqui medimos com dados reais (tabela de 180 dias) e, quando existir, com o seu próprio histórico.</dd>
+        <dt>Dezena invertida (espelho)</dt><dd>12 → 21, 01 → 10. A inversão pode cair em outro grupo.</dd>
+        <dt>Vizinhos</dt><dd>Grupo anterior e posterior na tabela (circular: Vaca 25 encosta no Avestruz 01).</dd>
+        <dt>EV (valor esperado)</dt><dd>Quanto, em média, você ganha ou perde por rodada. Com os pagamentos padrão (18× / 60× / 600×) o EV é negativo em qualquer distribuição.</dd>
+        <dt>Olho de Deus (motor)</dt><dd>Motor de leitura de ritmo do ecossistema (entropia, pressão IPC, janela, probabilidade de continuidade). Aqui ele lê a <em>curva de aderência</em> do seu conjunto: quanto ele acertou acima/abaixo do esperado ao longo do histórico.</dd>
+        <dt>Teste contra o acaso</dt><dd>Compara a taxa de acerto da estratégia com a de sortear grupos ao acaso. Se a diferença for menor que ~2 desvios, é indistinguível de sorte.</dd>
+      </dl>
+    </details>
+  </section>
+
   <section class="card" id="sec1">
     <h2>1) Configuração da simulação <span class="section-badge">Configuração</span></h2>
     <div class="grid cols-3">
@@ -124,10 +196,48 @@
   </section>
 
   <!-- ============================================================
-       2) APOSTAS
+       2) APOSTAS + ANÁLISE DO DIA (1 clique)
        ============================================================ -->
   <section class="card" id="sec2">
     <h2>2) Apostas e mecanismo de distribuição <span class="section-badge">Apostas</span></h2>
+
+    <div id="analysisBox" style="padding:14px;background:var(--card2);border:1px solid var(--accent);border-radius:12px;margin-bottom:16px">
+      <h3 style="margin:0 0 6px;color:var(--accent);font-size:1rem;text-transform:none;letter-spacing:0">⚡ Analisar o dia e aplicar distribuição (1 clique)</h3>
+      <p class="note" style="margin:0 0 10px">O sistema lê o histórico, descobre o último bicho, cruza <strong>puxadas</strong> (tabela de 180 dias + seu histórico), <strong>vizinhos</strong>, <strong>dezena invertida</strong> e o <strong>momento</strong>, escolhe grupos/dezenas/centenas, preenche tudo, roda a simulação e chama o Olho de Deus.</p>
+      <div class="grid cols-3">
+        <div>
+          <label>Último bicho sorteado (1º prêmio)</label>
+          <select id="lastDrawnAnimal"></select>
+          <p class="note" id="lastDrawInfo" style="margin-top:4px"></p>
+        </div>
+        <div>
+          <label>Quantidade: grupos / dezenas / centenas</label>
+          <div class="row" style="flex-wrap:nowrap">
+            <input id="nGroupsAuto" type="number" min="1" max="25" value="12" title="grupos">
+            <input id="nDozensAuto" type="number" min="1" max="100" value="4" title="dezenas">
+            <input id="nHundredsAuto" type="number" min="0" max="50" value="5" title="centenas">
+          </div>
+          <p class="note" style="margin-top:4px">Padrão 12 / 4 / 5.</p>
+        </div>
+        <div>
+          <label>Orçamento máximo por rodada (R$) — opcional</label>
+          <input id="budgetMax" type="number" min="0" step="0.5" placeholder="ex.: 17,50 (vazio = sem limite)">
+          <p class="note" style="margin-top:4px">Se passar do limite, o sistema tira primeiro os grupos de menor pontuação.</p>
+        </div>
+      </div>
+      <details style="margin-top:8px">
+        <summary>⚙️ Pesos da análise (avançado)</summary>
+        <div class="grid cols-2" style="margin-top:6px">
+          <div><label>Puxada oficial (tabela 180 dias): <b id="wPuxV">40</b></label><input type="range" id="wPux" min="0" max="100" value="40"></div>
+          <div><label>Vizinhos + espelho: <b id="wVizV">25</b></label><input type="range" id="wViz" min="0" max="100" value="25"></div>
+          <div><label>Momento do seu histórico: <b id="wMomV">20</b></label><input type="range" id="wMom" min="0" max="100" value="20"></div>
+          <div><label>Puxada do seu histórico (precisa de ≥100 transições): <b id="wOwnV">15</b></label><input type="range" id="wOwn" min="0" max="100" value="15"></div>
+        </div>
+      </details>
+      <button class="bigbtn" id="btnAnalyzeApply" style="margin-top:12px">🚀 Analisar o dia e aplicar distribuição</button>
+      <p class="note" id="analysisStatus" style="margin-top:6px"></p>
+    </div>
+
     <div class="grid cols-2">
       <div>
         <h3>Grupos (animais) apostados</h3>
@@ -156,7 +266,7 @@
           <label for="autoFromGroups" style="margin:0">Gerar automaticamente dezenas/centenas a partir dos grupos selecionados (cobertura total do grupo)</label>
         </div>
 
-        <h3 style="margin-top:14px">Sugestão a partir do histórico</h3>
+        <h3 style="margin-top:14px">Sugestão manual a partir do histórico</h3>
         <div class="row">
           <button class="secondary" id="btnSuggestGroups">Sugerir grupos</button>
           <button class="secondary" id="btnSuggestDozeens">Sugerir dezenas</button>
@@ -171,9 +281,6 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       3) COBERTURA E CUSTO
-       ============================================================ -->
   <section class="card" id="sec3">
     <h2>3) Cobertura, sobreposição e custo <span class="section-badge">Cobertura</span></h2>
     <div class="kpi" id="coverageKpi"></div>
@@ -231,9 +338,6 @@
     <p class="note">O cenário ajusta apenas as quantidades exibidas aqui; para alterar a simulação real, use as seleções da seção 2.</p>
   </section>
 
-  <!-- ============================================================
-       4) RESULTADOS
-       ============================================================ -->
   <section class="card" id="sec4">
     <h2>4) Resultados da simulação <span class="section-badge">Simulação</span></h2>
     <div class="kpi" id="resultKpi"></div>
@@ -256,11 +360,11 @@
   </section>
 
   <!-- ============================================================
-       5) COLETA E ANÁLISE DE HISTÓRICO (agora antes das projeções)
+       5) HISTÓRICO + LEITURA DE PADRÕES
        ============================================================ -->
   <section class="card" id="sec5" style="border-color:var(--accent)">
-    <h2>5) Coleta de Resultados e Análise de Padrões <span class="section-badge">Histórico</span></h2>
-    <p class="note">Copie o texto da página “Deu no Poste” (incluindo a tabela de Resultados Anteriores) e cole abaixo. O sistema extrai data, período, milhar e animal automaticamente. Quanto mais dados salvos, mais informativas ficam as sugestões e a projeção ponderada.</p>
+    <h2>5) Coleta de Resultados e Leitura de Padrões <span class="section-badge">Histórico</span></h2>
+    <p class="note">Use <strong>Buscar do servidor</strong> (Worker do ecossistema; acumula o histórico a cada consulta) ou cole a tabela de “Resultados anteriores” do Deu no Poste. O sistema extrai data, período, milhar e animal.</p>
     <p class="note" id="serverStatus" style="margin-top:6px"></p>
 
     <div class="grid cols-2" style="margin-top:12px">
@@ -276,7 +380,7 @@
       <div>
         <h3>📊 Análise de Frequência</h3>
         <div class="kpi" style="margin-top:8px">
-          <div class="box"><div class="v" id="statTotalDraws">0</div><div class="l">Sorteios registrados</div></div>
+          <div class="box"><div class="v" id="statTotalDraws">0</div><div class="l">Registros (1º ao 5º)</div></div>
           <div class="box"><div class="v" id="statTopAnimal">-</div><div class="l">Animal mais frequente</div></div>
           <div class="box"><div class="v" id="statTopPeriod">-</div><div class="l">Período mais sorteado</div></div>
           <div class="box"><div class="v" id="statStrength">-</div><div class="l">Força do padrão</div></div>
@@ -285,6 +389,25 @@
         <div id="lastDrawsList" style="font-size:.85rem;color:var(--muted)"></div>
       </div>
     </div>
+
+    <h3 style="margin-top:18px">📈 Frequência por grupo × esperado</h3>
+    <canvas id="chartFreq" style="height:240px"></canvas>
+    <p class="note">Barras = quantas vezes cada grupo saiu no 1º prêmio. Linha tracejada = esperado (total ÷ 25). Faixa = ±2 desvios (variação normal do acaso). Barra fora da faixa é raridade; dentro, é ruído.</p>
+
+    <div class="grid cols-2" style="margin-top:14px">
+      <div>
+        <h3>🧪 Teste contra o acaso (seu histórico)</h3>
+        <div id="noiseTest"><p class="note">Carregue o histórico para testar.</p></div>
+      </div>
+      <div>
+        <h3>🔁 Backtest das puxadas no seu histórico</h3>
+        <div id="backtestBox"><p class="note">Carregue o histórico para testar.</p></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:18px">🔥 Mapa de puxadas (tabela de 180 dias · 26.836 sorteios)</h3>
+    <p class="note">Linha = bicho que deu na cabeça · coluna = bicho da cabeça no sorteio seguinte. Cor mais forte = mais frequente. A linha do último bicho fica destacada. Passe o mouse/dedo para ver o valor e se foge do ruído.</p>
+    <div class="heatwrap"><div id="heatmapBox"></div></div>
 
     <h3 style="margin-top:18px">Histórico salvo</h3>
     <div style="max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:8px">
@@ -300,28 +423,130 @@
   </section>
 
   <!-- ============================================================
-       6) PROJEÇÕES E CUIDADOS
+       6) DISTRIBUIÇÃO APLICADA, OLHO DE DEUS E PROJEÇÕES
        ============================================================ -->
-  <section class="card danger" id="sec6">
-    <h2>6) Projeções, cuidados e observações <span class="section-badge">Projeções</span></h2>
-    <div id="projections"></div>
-    <details style="margin-top:12px">
-      <summary>Observações importantes (clique para expandir)</summary>
-      <ul class="note" style="margin-top:8px">
-        <li>O jogo do bicho é <strong>ilegal no Brasil</strong> (Lei de Contravenções Penais, art. 58). Este material é estritamente educativo/matemático.</li>
-        <li>Nenhuma combinação de grupos, dezenas ou centenas garante retorno. Sorteios equiprováveis não têm memória.</li>
-        <li>O valor esperado é negativo quando o pagamento é menor que o inverso da probabilidade. Ex.: dezena paga 60×, mas a chance é 1/100 → EV por R$ 1 = 60/100 − 1 = −0,40.</li>
-        <li>Cobertura maior reduz variância, mas aumenta o custo e normalmente piora o EV total se o pagamento não compensar.</li>
-        <li>A análise de frequência histórica <strong>não cria</strong> viés nos sorteios. Ela apenas descreve o passado; o próximo sorteio continua sujeito às mesmas probabilidades (a menos que haja vício comprovado na urna, o que não se assume aqui).</li>
-        <li>O modo “Projeção por histórico” pondera a simulação pela frequência observada — útil para explorar cenários, não como previsão.</li>
-        <li>Use o simulador para entender risco e expectativa, não como estratégia de lucro.</li>
+  <section class="card" id="sec6" style="border-color:var(--accent)">
+    <h2>6) Distribuição Aplicada, Olho de Deus e Projeções <span class="section-badge">Projeções</span></h2>
+
+    <div id="activeDistributionAnalysis" style="background:var(--card2);padding:16px;border-radius:10px;border:1px solid var(--accent);margin-bottom:16px">
+      <h3 style="margin-top:0;color:var(--accent);text-transform:none;letter-spacing:0">🎯 Distribuição ativa</h3>
+      <p id="distBaseAnimal" class="note" style="font-size:1rem;color:var(--txt);margin-bottom:12px">Nenhuma distribuição automática aplicada ainda. Use “Analisar o dia e aplicar” na seção 2.</p>
+      <div class="grid cols-3" style="gap:12px;margin-bottom:12px">
+        <div class="box" style="background:var(--bg);padding:10px;border-radius:8px"><div class="l note">Grupos</div><div id="distGroupsList" style="font-size:.85rem;margin-top:4px;line-height:1.4">-</div></div>
+        <div class="box" style="background:var(--bg);padding:10px;border-radius:8px"><div class="l note">Dezenas</div><div id="distDozensList" style="font-size:.85rem;margin-top:4px;line-height:1.4">-</div></div>
+        <div class="box" style="background:var(--bg);padding:10px;border-radius:8px"><div class="l note">Centenas</div><div id="distHundredsList" style="font-size:.85rem;margin-top:4px;line-height:1.4">-</div></div>
+      </div>
+      <details open><summary>Por que cada grupo foi escolhido</summary><div id="distWhy" style="margin-top:6px"></div></details>
+      <div style="text-align:right;font-size:1.1rem;font-weight:bold;color:var(--good);border-top:1px solid var(--border);padding-top:12px;margin-top:10px">
+        Custo desta distribuição: <span id="distTotalCost">R$ 0,00</span>
+      </div>
+    </div>
+
+    <h3>👁️ Olho de Deus — leitura de ritmo</h3>
+    <div id="odCard" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px">
+      <p class="note" id="odIntro">O motor lê a <strong>curva de aderência</strong> do conjunto aplicado: a cada sorteio do histórico, soma +(1 − p) se o conjunto acertou o grupo e −p se errou (p = grupos ÷ 25). Ele mede entropia, pressão (IPC), janela e continuidade dessa curva.</p>
+      <div class="row"><button id="btnRunOD">👁️ Ler com Olho de Deus</button><button class="secondary" id="btnOdLogin">🔑 Entrar na conta ALMA</button></div>
+      <div id="odResult" style="margin-top:12px"></div>
+      <canvas id="chartAderencia" style="height:200px;margin-top:10px"></canvas>
+      <p class="note">Curva acima de zero = o conjunto acertou mais que o esperado no histórico; abaixo = menos. Isso descreve o passado.</p>
+    </div>
+
+    <h3 style="margin-top:18px">📊 Projeções matemáticas para esta distribuição</h3>
+    <div id="projections"><p class="note">Rode uma simulação (seção 2) para ver as projeções.</p></div>
+  </section>
+
+  <!-- ============================================================
+       7) CUIDADOS
+       ============================================================ -->
+  <section class="card danger" id="sec7">
+    <h2>7) Cuidados e observações importantes <span class="section-badge">Cuidados</span></h2>
+    <details style="margin-top:8px" open>
+      <summary>Leia antes de usar</summary>
+      <ul class="note" style="margin-top:8px;line-height:1.6;padding-left:20px">
+        <li>O jogo do bicho é <strong>ilegal no Brasil</strong> (Lei de Contravenções Penais, art. 58). Este material é educativo e matemático.</li>
+        <li>Nenhuma combinação garante retorno. Sorteios não têm memória: a puxada descreve o passado, não prevê o próximo.</li>
+        <li>O EV é negativo quando o pagamento é menor que o inverso da probabilidade. Ex.: dezena paga 60×, chance 1/100 → EV por R$ 1 = 60/100 − 1 = −0,40. Com 18× / 60× / 600× ele é negativo em todas as modalidades.</li>
+        <li>Cobertura maior reduz a variância, mas aumenta o custo; não melhora o EV.</li>
+        <li>O mapa tem 625 pares; com tantas comparações, algumas ficam acima de 4% só por sorte. Use o “Teste contra o acaso” e o “Backtest” antes de dar peso a qualquer padrão.</li>
+        <li>O Olho de Deus lê o <em>ritmo</em> da curva de aderência; não escolhe animais e não prevê sorteios.</li>
+        <li>Use o simulador para entender risco e expectativa, <strong>não como estratégia de lucro</strong>. Jogue apenas valores que pode perder.</li>
       </ul>
     </details>
   </section>
 
 </div>
 
+<div id="tourBox">
+  <h4 id="tourTitle"></h4>
+  <p id="tourText"></p>
+  <div class="row" style="align-items:center">
+    <span class="note" id="tourPos" style="flex:0 0 auto;min-width:40px"></span>
+    <button class="secondary" id="tourPrev">◀</button>
+    <button id="tourNext">Próximo ▶</button>
+    <button class="secondary" id="tourClose">✕</button>
+  </div>
+</div>
+
 <script>
+/* ============================================================
+   NOVO · DADOS DAS PUXADAS (Bicho Loterias — 180 dias, 26.836 sorteios)
+   PUX_NEXT[g] = 3 grupos que mais vieram na cabeça logo depois de g: [grupo, %]
+   PUX_SAME[g] = 3 grupos que mais vieram do 2º ao 5º prêmio no mesmo sorteio
+   PUX_CASES[g-1] = vezes em que g deu na cabeça com sorteio seguinte
+   PUX_MATRIX[g-1][h-1] = % (arredondada) de h na cabeça logo depois de g
+   ============================================================ */
+const PUX_NEXT = {
+  1:[[3,4.8],[10,4.8],[13,4.8]],  2:[[22,5.8],[16,5.5],[21,4.8]],  3:[[20,5.0],[18,4.7],[21,4.7]],
+  4:[[2,5.2],[23,4.9],[4,4.8]],   5:[[2,4.9],[6,4.9],[18,4.7]],    6:[[6,5.7],[17,5.2],[12,4.7]],
+  7:[[5,5.6],[18,5.1],[10,4.8]],  8:[[24,6.0],[15,5.0],[12,4.8]],  9:[[18,5.2],[21,5.2],[6,4.9]],
+  10:[[4,5.5],[14,4.8],[16,4.8]], 11:[[22,5.0],[23,4.9],[18,4.8]], 12:[[3,4.8],[18,4.7],[23,4.7]],
+  13:[[24,5.1],[14,5.0],[1,4.9]], 14:[[2,4.8],[24,4.8],[15,4.7]],  15:[[23,5.0],[18,4.8],[21,4.7]],
+  16:[[13,5.0],[24,5.0],[8,4.8]], 17:[[16,5.7],[21,5.0],[22,4.7]], 18:[[24,4.8],[2,4.5],[5,4.5]],
+  19:[[7,5.5],[11,5.0],[18,4.9]], 20:[[1,4.8],[4,4.8],[15,4.7]],   21:[[16,5.2],[21,4.8],[18,4.7]],
+  22:[[12,5.3],[23,5.1],[1,4.9]], 23:[[7,5.4],[6,5.1],[10,5.0]],   24:[[16,5.6],[7,4.9],[2,4.6]],
+  25:[[3,4.9],[19,4.8],[10,4.5]]
+};
+const PUX_SAME = {
+  1:[15,19,10], 2:[19,23,4], 3:[18,1,8], 4:[22,16,15], 5:[1,8,2], 6:[20,2,14], 7:[2,10,9],
+  8:[20,13,16], 9:[4,13,12], 10:[13,8,21], 11:[5,6,7], 12:[14,18,16], 13:[23,22,15],
+  14:[20,8,6], 15:[2,1,10], 16:[8,20,12], 17:[1,24,13], 18:[1,20,4], 19:[1,11,22],
+  20:[11,9,23], 21:[22,14,13], 22:[15,11,14], 23:[1,16,2], 24:[22,11,1], 25:[7,2,13]
+};
+const PUX_CASES = [1024,1151,1053,1076,951,1098,1062,1069,1032,1082,1050,1073,1046,1061,1055,1128,1033,1181,1091,1038,1138,1065,1128,1122,1006];
+const PUX_MATRIX = [
+ [4,4,5,5,3,3,4,4,4,5,4,3,5,3,4,4,4,4,5,4,3,5,4,4,4],
+ [3,4,4,4,3,3,3,4,5,4,3,3,5,4,4,5,4,4,4,3,5,6,4,4,4],
+ [4,4,3,4,3,4,4,4,4,4,4,4,4,4,4,4,3,5,4,5,5,4,4,4,4],
+ [4,5,5,5,4,4,3,4,4,4,5,4,4,4,4,4,3,3,4,4,4,4,5,3,4],
+ [4,5,4,3,3,5,4,3,5,4,3,5,4,4,4,4,3,5,5,3,5,5,4,4,3],
+ [4,4,3,4,4,6,3,4,3,3,4,5,4,4,4,3,5,4,4,4,4,4,5,4,4],
+ [3,4,3,4,6,5,4,4,4,5,4,5,5,4,4,4,4,5,4,4,3,3,3,5,3],
+ [4,3,3,5,3,4,4,3,4,3,4,5,3,4,5,4,3,5,3,5,4,5,3,6,4],
+ [3,4,5,4,5,5,3,3,3,4,3,4,4,4,3,4,4,5,4,5,5,3,4,4,3],
+ [3,4,4,6,4,3,4,4,3,4,4,4,3,5,3,5,4,4,5,4,4,4,5,4,5],
+ [5,5,3,4,4,4,5,4,3,4,4,5,5,4,4,3,3,5,4,4,4,5,5,5,4],
+ [4,4,5,4,3,4,4,4,4,4,4,4,3,4,3,4,4,5,4,4,4,4,5,4,3],
+ [5,4,5,2,4,4,4,4,3,5,3,4,3,5,3,4,4,4,4,4,4,3,5,5,4],
+ [4,5,4,3,4,4,4,4,4,4,4,4,5,4,5,3,4,3,5,4,5,4,4,5,4],
+ [4,4,4,3,3,4,4,4,3,4,4,3,4,4,4,4,4,5,5,4,5,4,5,3,4],
+ [3,5,4,5,3,4,3,5,3,4,4,4,5,4,5,4,3,5,4,4,4,5,4,5,4],
+ [4,4,3,4,4,4,4,4,4,5,4,4,3,4,4,6,3,5,4,4,5,5,4,3,4],
+ [4,4,4,4,4,4,4,4,4,4,4,3,4,3,4,4,4,4,4,3,4,3,4,5,4],
+ [3,5,4,3,3,3,5,4,4,3,5,4,4,3,4,5,4,5,4,4,5,3,4,4,3],
+ [5,4,4,5,4,5,4,4,5,4,4,4,3,5,5,4,4,4,3,3,4,4,4,3,4],
+ [3,4,4,4,3,3,4,5,4,4,4,4,3,4,4,5,4,5,5,4,5,4,5,4,3],
+ [5,4,4,4,3,5,3,4,5,3,4,5,4,3,3,4,4,4,4,4,4,2,5,5,4],
+ [3,5,4,4,3,5,5,4,4,5,2,3,3,4,4,5,4,4,3,4,4,4,4,4,3],
+ [4,5,5,4,3,4,5,4,4,4,4,3,4,4,4,6,4,4,4,3,4,3,4,4,4],
+ [4,4,5,4,3,4,4,4,4,4,4,4,4,4,3,4,4,3,5,4,4,4,4,4,3]
+];
+const PERIOD_RANK = {PPT:1,PTM:2,PT:3,PTV:4,PTN:5,COR:6,CORUJINHA:6,FED:7,FEDERAL:7};
+const API_BASE = /(^|\.)almafluxo\.uk$/.test(location.hostname) ? "" : "https://almafluxo.uk";
+const LOCAL_SERVER = "http://localhost:3000/api/results";
+const APPLIED_KEY = "jb_applied_v1";
+const fmtPct = (x,d=1) => Number(x).toFixed(d).replace(".",",");
+
+
 /* ============================================================
    0) EVENT BUS — comunicação assíncrona entre módulos
    ============================================================ */
@@ -371,10 +596,11 @@ const fmtBRL = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const pad2 = n => String(n).padStart(2,"0");
 const pad3 = n => String(n).padStart(3,"0");
 const HISTORY_KEY = 'jb_historical_data_v2';
-const SERVER_URL = "http://localhost:3000/api/results";
 const state = {
   selectedGroups: new Set(),
   lastRun: null,
+  applied: null,
+  lastManual: false,
 };
 
 function setServerStatus(msg, kind = "note") {
@@ -388,63 +614,6 @@ function setServerStatus(msg, kind = "note") {
   el.textContent = msg;
 }
 
-async function fetchFromServer() {
-  const btn = $("btnFetchServer");
-  if (btn) { btn.disabled = true; btn.textContent = "⏳ Buscando..."; }
-  setServerStatus("Conectando ao servidor local…");
-
-  try {
-    const res = await fetch(SERVER_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-
-    if (!data.records || !data.records.length) {
-      throw new Error("Servidor respondeu, mas sem registros. O layout do site pode ter mudado.");
-    }
-
-    // Converte o formato do servidor para o formato interno
-    const converted = [];
-    const yearGuess = new Date().getFullYear().toString();
-
-    for (const rec of data.records) {
-      const [day, month] = rec.date.split("/");
-      const fullDate = `${yearGuess}-${month.padStart(2,"0")}-${day.padStart(2,"0")}`;
-      rec.milhares.forEach((milhar, idx) => {
-        if (milhar === "0000") return;
-        const dezena = milhar.slice(-2);
-        const grupo = DZ_TO_GROUP[dezena] || 0;
-        const animalObj = GROUP_TO_ANIMAL[grupo];
-        converted.push({
-          date: rec.date,
-          fullDate,
-          period: rec.period,
-          premio: (idx + 1) + "º",
-          milhar,
-          dezena,
-          grupo,
-          animal: animalObj ? animalObj.name : "Desconhecido",
-        });
-      });
-    }
-
-    const added = saveHistory(converted);
-    setServerStatus(
-      `✅ Servidor OK — ${data.records.length} linhas lidas, ${added} novos registros salvos.`,
-      "ok"
-    );
-    // saveHistory já emite "history:updated", então tabela/KPIs/sugestões
-    // se atualizam automaticamente via EventBus.
-  } catch (err) {
-    const dica =
-      err.name === "TypeError"
-        ? "Servidor offline? Rode `node server.js` na pasta do projeto e verifique http://localhost:3000/api/health"
-        : err.message;
-    setServerStatus("❌ " + dica, "err");
-    alert("Falha ao buscar do servidor:\n" + dica);
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "🌐 Buscar do servidor"; }
-  }
-}
 /* ============================================================
    2) PERSISTÊNCIA E HISTÓRICO
    ============================================================ */
@@ -523,7 +692,7 @@ function parsePastedText(text){
   const lines = text.split('\n');
   const yearMatch = text.match(/de\s+\w+\s+de\s+(\d{4})/i);
   const currentYear = yearMatch ? yearMatch[1] : new Date().getFullYear().toString();
-  const rowRegex = /^(\d{1,2}\/\d{1,2})\s+(PPT|PTM|PT|PTV|PTN|COR|FED|LOT|LOTERIA)\s+(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})/i;
+  const rowRegex = /^(\d{1,2}\/\d{1,2})\s+(PPT|PTM|PTV|PTN|PT|CORUJINHA|COR|FEDERAL|FED|LOT|LOTERIA)\s+(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})/i;
   lines.forEach(line=>{
     const m = line.match(rowRegex);
     if(!m) return;
@@ -984,39 +1153,6 @@ function renderCharts(){
     ctx.fillStyle="#9aa0a6"; ctx.font="11px system-ui";
     ctx.fillText(fmtBRL(min),2,h-8); ctx.fillText(fmtBRL(max),w-70,h-8);
   }
-}
-
-/* ============================================================
-   9) PROJEÇÕES
-   ============================================================ */
-function renderProjections(){
-  const r = state.lastRun; if(!r) return;
-  const el = $("projections");
-  const ev = r.avgProfit;
-  const perdaHora = ev*60;
-
-  let alert = "";
-  if(ev < 0){
-    alert = `<p class="bad"><strong>Alerta:</strong> o valor esperado é negativo (${fmtBRL(ev)} por rodada). Em média, você perde dinheiro a cada rodada. Quanto mais joga, mais a perda se acumula.</p>`;
-  } else if(ev > 0){
-    alert = `<p class="good"><strong>Atenção:</strong> o EV calculado é positivo com os pagamentos informados, mas isso não garante lucro real. Verifique a tabela da banca e considere a variância.</p>`;
-  } else {
-    alert = `<p class="warn">O EV é aproximadamente zero; a variância ainda pode causar perdas relevantes.</p>`;
-  }
-
-  el.innerHTML = `
-    ${alert}
-    <table><thead><tr><th>Projeção</th><th>Estimativa</th></tr></thead><tbody>
-      <tr><td>Resultado médio por rodada</td><td>${fmtBRL(ev)}</td></tr>
-      <tr><td>Resultado médio por 10 rodadas</td><td>${fmtBRL(ev*10)}</td></tr>
-      <tr><td>Resultado médio por 100 rodadas</td><td>${fmtBRL(ev*100)}</td></tr>
-      <tr><td>Resultado médio por 1 hora (60 rodadas)</td><td>${fmtBRL(perdaHora)}</td></tr>
-      <tr><td>Custo por 1 hora</td><td>${fmtBRL(r.cost*60)}</td></tr>
-      <tr><td>Probabilidade de lucro em uma rodada</td><td>${r.winRate.toFixed(2)}%</td></tr>
-      <tr><td>Desvio padrão por rodada</td><td>${fmtBRL(r.sd)}</td></tr>
-      <tr><td>IC 95% da média por rodada</td><td>${fmtBRL(r.avgProfit - r.ci95)} a ${fmtBRL(r.avgProfit + r.ci95)}</td></tr>
-    </tbody></table>
-    <p class="note" style="margin-top:10px">Projeções meramente matemáticas. Sorteios não têm memória; resultados passados não aumentam a chance de acerto futuro.</p>`;
 }
 
 /* ============================================================
@@ -1510,7 +1646,7 @@ function bindUI(){
     $("autoFromGroups").checked = false; $("seed").value = "";
     renderAnimals(); refreshCoverage();
     $("coverageKpi").innerHTML = ""; $("resultKpi").innerHTML = "";
-    $("statsTable").innerHTML = ""; $("projections").innerHTML = "";
+    $("statsTable").innerHTML = ""; $("projections").innerHTML = "<p class=\"note\">Rode uma simulação (seção 2) para ver as projeções.</p>"; state.applied = null; state.lastRun = null; try{ localStorage.removeItem(APPLIED_KEY); }catch(e){}
     $("overlapTable").innerHTML = "";
     ["chartCum","chartHist"].forEach(id=>{
       const c = $(id); if(c) c.getContext("2d").clearRect(0,0,c.width,c.height);
@@ -1564,16 +1700,693 @@ EventBus.on("history:updated", ()=>{
   $("histWeightNote").textContent = "Histórico atualizado. A próxima simulação usará os novos pesos se o modo ponderado estiver ativo.";
 });
 
+
 /* ============================================================
-   14) INIT
+   14) INIT (núcleo)
    ============================================================ */
 window.addEventListener("DOMContentLoaded", ()=>{
   renderAnimals();
   bindUI();
   refreshCoverage();
   renderHistory();
-  window.addEventListener("resize", ()=>{ if(state.lastRun) renderCharts(); });
 });
+
+/* ============================================================
+   NOVO · UTILIDADES ESTATÍSTICAS
+   ============================================================ */
+function erf(x){
+  const s = Math.sign(x); x = Math.abs(x);
+  const t = 1/(1+0.3275911*x);
+  const y = 1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y;
+}
+const normCdf = z => 0.5*(1+erf(z/Math.SQRT2));
+function chi2P(x,k){ // aproximação de Wilson–Hilferty
+  const z = (Math.pow(x/k,1/3)-(1-2/(9*k)))/Math.sqrt(2/(9*k));
+  return 1-normCdf(z);
+}
+function wilson(h,n){
+  const z=1.96, p=h/n, d=1+z*z/n, c=p+z*z/(2*n);
+  const m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));
+  return [(c-m)/d,(c+m)/d];
+}
+function getNeighbors(g){ return [g===1?25:g-1, g===25?1:g+1]; }
+const invDz = d => d[1]+d[0];
+
+/* ============================================================
+   NOVO · SEQUÊNCIA CRONOLÓGICA E ÚLTIMO SORTEIO
+   ============================================================ */
+function chronoFirst(list, includeFed=false){
+  return list
+    .filter(r => r.premio==="1º" && r.grupo>0 && (includeFed || !/^FED/.test(r.period)))
+    .sort((a,b)=> a.fullDate<b.fullDate?-1 : a.fullDate>b.fullDate?1
+                 : (PERIOD_RANK[a.period]||0)-(PERIOD_RANK[b.period]||0));
+}
+function lastDraw(){
+  const s = chronoFirst(getHistory());
+  return s.length ? s[s.length-1] : null;
+}
+function ownTransitions(){
+  const s = chronoFirst(getHistory());
+  const T = Array.from({length:26},()=>new Array(26).fill(0));
+  let n = 0;
+  for(let i=1;i<s.length;i++){ T[s[i-1].grupo][s[i].grupo]++; n++; }
+  return {T,n};
+}
+
+/* ============================================================
+   NOVO · PONTUAÇÃO DOS GRUPOS (puxada + vizinhos/espelho + momento + próprio)
+   ============================================================ */
+function scoreGroups(lastG, lastDz, W, opts={}){
+  const P = {};
+  ANIMALS.forEach(a => P[a.g] = {pux:0,viz:0,mom:0,own:0,why:[]});
+
+  // 1) puxada oficial: matriz normalizada (50%) + bônus de top-3 (até 50%)
+  const row = PUX_MATRIX[lastG-1];
+  const mx = Math.max(...row), mn = Math.min(...row);
+  row.forEach((p,i)=>{ P[i+1].pux = 0.5*(p-mn)/((mx-mn)||1); });
+  [0.5,0.4,0.3].forEach((b,k)=>{
+    const [g,pct] = PUX_NEXT[lastG][k];
+    P[g].pux += b;
+    P[g].why.push(`puxa ${fmtPct(pct)}% (${k+1}º)`);
+  });
+
+  // 2) vizinhos + espelho
+  const setViz = (g,v,txt)=>{ if(!P[g]) return; if(v>P[g].viz) P[g].viz=v; P[g].why.push(txt); };
+  getNeighbors(lastG).forEach(g=>setViz(g,0.8,"vizinho do último"));
+  if(lastDz){ const g = DZ_TO_GROUP[invDz(lastDz)]; if(g) setViz(g,1,`espelho ${lastDz}→${invDz(lastDz)}`); }
+  GROUP_TO_ANIMAL[lastG].dz.forEach(d=>{
+    const g = DZ_TO_GROUP[invDz(d)]; if(g) setViz(g,0.5,`espelho ${d}→${invDz(d)}`);
+  });
+  getNeighbors(PUX_NEXT[lastG][0][0]).forEach(g=>setViz(g,0.3,"vizinho do 1º puxado"));
+
+  // 3) momento e 4) puxada do seu histórico (não usados no backtest para não vazar futuro)
+  let momOn = false, ownOn = false;
+  if(!opts.skipHist){
+    const hist = getHistory();
+    const cm = calcGroupMetrics(hist);
+    if(cm.total >= 10){
+      momOn = true;
+      const mxm = Math.max(...Object.values(cm.metrics).map(m=>m.freqMomento)) || 1;
+      Object.values(cm.metrics).forEach(m=>{
+        P[m.g].mom = m.freqMomento/mxm;
+        if(m.freqMomento>=2) P[m.g].why.push(`quente (${m.freqMomento}× no momento)`);
+      });
+    }
+    const {T,n} = ownTransitions();
+    const rs = T[lastG].reduce((a,b)=>a+b,0);
+    if(n>=100 && rs>=20){
+      ownOn = true;
+      const mxo = Math.max(...T[lastG]) || 1;
+      for(let g=1;g<=25;g++){
+        P[g].own = T[lastG][g]/mxo;
+        if(T[lastG][g]/rs >= 0.07) P[g].why.push(`seu histórico: ${fmtPct(T[lastG][g]/rs*100)}%`);
+      }
+    }
+  }
+  const act = { pux:W.pux, viz:W.viz, mom: momOn?W.mom:0, own: ownOn?W.own:0 };
+  const tot = (act.pux+act.viz+act.mom+act.own) || 1;
+  const out = ANIMALS.map(a=>{
+    const p = P[a.g];
+    const score = (p.pux*act.pux + p.viz*act.viz + p.mom*act.mom + p.own*act.own)/tot;
+    return { g:a.g, score, parts:p, why:[...new Set(p.why)] };
+  }).sort((a,b)=>b.score-a.score);
+  out.meta = { momOn, ownOn };
+  return out;
+}
+
+function pickDozens(ranked, lastG, lastDz, D){
+  const gs = {}; ranked.forEach(r=>gs[r.g]=r.score);
+  const mxs = Math.max(...ranked.map(r=>r.score)) || 1;
+  const cand = [];
+  for(let i=0;i<100;i++){
+    const dz = pad2(i), g = DZ_TO_GROUP[dz];
+    let s = 0.5*(gs[g]/mxs); const why=[];
+    if(lastDz && dz===invDz(lastDz)){ s+=1; why.push("espelho da última dezena"); }
+    if(GROUP_TO_ANIMAL[lastG].dz.some(d=>invDz(d)===dz)){ s+=0.4; why.push("espelho do grupo"); }
+    PUX_NEXT[lastG].forEach(([pg],k)=>{
+      if(GROUP_TO_ANIMAL[pg].dz.some(d=>invDz(d)===dz)){ s+=0.5-0.1*k; why.push("espelho de puxado"); }
+    });
+    cand.push({dz,g,s,why:[...new Set(why)]});
+  }
+  return cand.sort((a,b)=>b.s-a.s).slice(0,Math.max(0,D));
+}
+
+function pickHundreds(dozens, lastMilhar, H){
+  if(H<=0 || !dozens.length) return [];
+  const cnt = {};
+  getHistory().forEach(r=>{ const h=r.milhar.slice(-3); cnt[h]=(cnt[h]||0)+1; });
+  const pivot = lastMilhar ? parseInt(lastMilhar[1],10) : 0;
+  const lists = dozens.map(d=>{
+    const l=[];
+    for(let p=0;p<10;p++){ const h=String(p)+d.dz; l.push({h, s:(cnt[h]||0) - ((p-pivot+10)%10)*0.001}); }
+    return l.sort((a,b)=>b.s-a.s);
+  });
+  const out=[], seen=new Set();
+  for(let round=0; out.length<H && round<10; round++){
+    for(const l of lists){
+      if(out.length>=H) break;
+      const c=l[round]; if(c && !seen.has(c.h)){ seen.add(c.h); out.push(c.h); }
+    }
+  }
+  return out;
+}
+
+/* ============================================================
+   NOVO · ANALISAR O DIA E APLICAR (1 clique)
+   ============================================================ */
+function readWeights(){
+  return { pux:Number($("wPux").value)||0, viz:Number($("wViz").value)||0,
+           mom:Number($("wMom").value)||0, own:Number($("wOwn").value)||0 };
+}
+function setAnalysisStatus(msg, kind="note"){
+  const el = $("analysisStatus"); if(!el) return;
+  el.style.color = kind==="ok"?"var(--good)":kind==="err"?"var(--bad)":kind==="warn"?"var(--warn)":"var(--muted)";
+  el.innerHTML = msg;
+}
+
+function analisarEAplicar(){
+  const lastG = parseInt($("lastDrawnAnimal").value,10);
+  if(!lastG){
+    setAnalysisStatus("Selecione o último bicho sorteado (ou carregue o histórico para detectar automaticamente).","err");
+    $("lastDrawnAnimal").classList.add("pulse"); return;
+  }
+  const rec = lastDraw();
+  const auto = rec && rec.grupo===lastG;
+  const lastDz = auto ? rec.dezena : null;
+  const lastMilhar = auto ? rec.milhar : null;
+
+  let nG = Math.max(1,Math.min(25,parseInt($("nGroupsAuto").value,10)||12));
+  let nD = Math.max(0,Math.min(100,parseInt($("nDozensAuto").value,10)||0));
+  let nH = Math.max(0,Math.min(50,parseInt($("nHundredsAuto").value,10)||0));
+  const budget = Number(String($("budgetMax").value).replace(",","."))||0;
+  const bets = getBets();
+  const custo = () => nG*bets.group + nD*bets.dozen + nH*bets.hundred;
+  if(budget>0){
+    while(custo()>budget && nG>3) nG--;
+    while(custo()>budget && nH>0) nH--;
+    while(custo()>budget && nD>1) nD--;
+    while(custo()>budget && nG>1) nG--;
+  }
+
+  const W = readWeights();
+  const ranked = scoreGroups(lastG,lastDz,W);
+  const groups = ranked.slice(0,nG);
+  const dozens = pickDozens(ranked,lastG,lastDz,nD);
+  const hundreds = pickHundreds(dozens,lastMilhar,nH);
+
+  // aplica na interface
+  state.selectedGroups = new Set(groups.map(x=>x.g));
+  $("dozenInput").value = dozens.map(d=>d.dz).join(",");
+  $("hundredInput").value = hundreds.join(",");
+  $("autoFromGroups").checked = false;
+  renderAnimals();
+  refreshCoverage();
+
+  state.applied = {
+    lastG, lastDz, lastMilhar, auto, W, at:new Date().toISOString(),
+    groups: groups.map(x=>({g:x.g,score:x.score,why:x.why})),
+    dozens: dozens.map(d=>({dz:d.dz,why:d.why})),
+    hundreds, budget, meta:ranked.meta, trimmed: (nG<(parseInt($("nGroupsAuto").value,10)||12))
+  };
+  try{ localStorage.setItem(APPLIED_KEY, JSON.stringify(state.applied)); }catch(e){}
+
+  runSimulation();           // chama renderProjections()
+  renderDistribuicao();
+  renderHeatmap();
+  runOD(true);
+  updateGuide();
+
+  const notas = [];
+  if(!ranked.meta.momOn) notas.push("momento não usado (histórico &lt; 10 registros)");
+  if(!ranked.meta.ownOn) notas.push("puxada do seu histórico não usada (precisa de ≥ 100 transições)");
+  setAnalysisStatus(`✅ Aplicado com base no <strong>${pad2(lastG)} ${GROUP_TO_ANIMAL[lastG].name}</strong>`
+    + (auto?` (último do histórico: ${rec.date} ${rec.period} ${rec.milhar})`:" (escolhido manualmente)")
+    + `: ${groups.length} grupos, ${dozens.length} dezenas, ${hundreds.length} centenas. `
+    + (notas.length?`<br><span class="note">${notas.join(" · ")}.</span>`:""), "ok");
+  document.getElementById("sec6").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ============================================================
+   NOVO · SEÇÃO 6 — DISTRIBUIÇÃO ATIVA
+   ============================================================ */
+function renderDistribuicao(){
+  const a = state.applied;
+  if(!a) return;
+  const nome = g => `${pad2(g)} ${GROUP_TO_ANIMAL[g].name}`;
+  $("distBaseAnimal").innerHTML = `Estratégia aplicada com base no último sorteio: <strong style="color:var(--accent);font-size:1.1em">${nome(a.lastG)}</strong>`
+    + (a.lastMilhar?` <span class="pill">milhar ${a.lastMilhar}</span>`:"")
+    + `<br><span class="note">Aplicada em ${new Date(a.at).toLocaleString("pt-BR")}</span>`;
+  $("distGroupsList").textContent = a.groups.map(x=>nome(x.g)).join(", ") || "-";
+  $("distDozensList").textContent = a.dozens.map(d=>d.dz).join(", ") || "-";
+  $("distHundredsList").textContent = a.hundreds.join(", ") || "-";
+  const maxS = Math.max(...a.groups.map(x=>x.score)) || 1;
+  $("distWhy").innerHTML = `<table class="whytbl"><thead><tr><th>Grupo</th><th>Pontos</th><th>Motivos</th></tr></thead><tbody>`
+    + a.groups.map(x=>`<tr><td>${nome(x.g)}</td><td><div class="bar" style="width:90px;display:inline-block;margin:0 6px 0 0"><span style="width:${(x.score/maxS*100).toFixed(0)}%"></span></div>${fmtPct(x.score*100,0)}</td><td class="note">${x.why.join(" · ")||"—"}</td></tr>`).join("")
+    + `</tbody></table>`
+    + (a.dozens.length?`<p class="note" style="margin-top:6px"><strong>Dezenas:</strong> ${a.dozens.map(d=>d.dz+(d.why.length?` (${d.why.join(", ")})`:"")).join(" · ")}</p>`:"")
+    + (a.hundreds.length?`<p class="note"><strong>Centenas:</strong> sem sinal estatístico próprio — distribuídas sobre as dezenas escolhidas (e priorizadas pelas já vistas no histórico).</p>`:"");
+  const b = getBets();
+  $("distTotalCost").textContent = fmtBRL(a.groups.length*b.group + a.dozens.length*b.dozen + a.hundreds.length*b.hundred);
+}
+
+/* ============================================================
+   NOVO · PROJEÇÕES (substitui a versão antiga)
+   ============================================================ */
+function renderProjections(){
+  const r = state.lastRun; if(!r) return;
+  const el = $("projections");
+  const b = r.bets, p = r.pays;
+  const retEq = b.group*p.group*r.groups/25 + b.dozen*p.dozen*r.dozeens/100 + b.hundred*p.hundred*r.hundreds/1000;
+  const evEq = retEq - r.cost;
+  const evEqPct = r.cost>0 ? evEq/r.cost*100 : 0;
+  const ev = r.avgProfit;
+
+  let alerta;
+  if(evEq < 0) alerta = `<p class="bad" style="background:rgba(255,107,107,.1);padding:12px;border-radius:8px;border-left:4px solid var(--bad)"><strong>⚠️ EV negativo:</strong> em média você perde ${fmtBRL(-evEq)} por rodada (${fmtPct(evEqPct)}% do custo) mesmo com a melhor distribuição possível. As puxadas não mudam isso.</p>`;
+  else if(evEq > 0) alerta = `<p class="good" style="background:rgba(61,220,132,.1);padding:12px;border-radius:8px;border-left:4px solid var(--good)"><strong>✅ EV positivo</strong> com os pagamentos informados. Confira a tabela real da banca e a variância antes de confiar.</p>`;
+  else alerta = `<p class="warn">EV ≈ 0; a variância ainda pode causar perdas.</p>`;
+
+  const fair = { g:25, d:100, h:1000 };
+  const margem = (pay,f) => fmtPct((1-pay/f)*100,0);
+
+  el.innerHTML = `
+    ${alerta}
+    <table style="margin-top:12px"><thead><tr><th>Projeção</th><th style="text-align:right">Estimativa</th></tr></thead><tbody>
+      <tr><td>EV exato por rodada (sorteio equiprovável)</td><td style="text-align:right;font-weight:700" class="${evEq>=0?'good':'bad'}">${fmtBRL(evEq)} (${fmtPct(evEqPct)}%)</td></tr>
+      <tr><td>Resultado médio simulado${r.weighted?" (ponderado pelo histórico)":""}</td><td style="text-align:right">${fmtBRL(ev)}</td></tr>
+      <tr><td>Chance de acertar o grupo (${r.groups}/25)</td><td style="text-align:right">${fmtPct(r.groups/25*100)}%</td></tr>
+      <tr><td>Resultado médio em 10 / 100 rodadas</td><td style="text-align:right">${fmtBRL(evEq*10)} / ${fmtBRL(evEq*100)}</td></tr>
+      <tr><td>Custo e resultado médio em 1 hora (60 rodadas)</td><td style="text-align:right">${fmtBRL(r.cost*60)} / ${fmtBRL(evEq*60)}</td></tr>
+      <tr><td>Probabilidade de lucro em uma rodada (simulada)</td><td style="text-align:right">${r.winRate.toFixed(2)}%</td></tr>
+      <tr><td>Desvio padrão por rodada</td><td style="text-align:right">${fmtBRL(r.sd)}</td></tr>
+      <tr><td>IC 95% da média simulada</td><td style="text-align:right">${fmtBRL(r.avgProfit-r.ci95)} a ${fmtBRL(r.avgProfit+r.ci95)}</td></tr>
+      <tr><td>Pagamento justo (EV = 0) × pagamento informado</td><td style="text-align:right">grupo ${fair.g}× vs ${p.group}× · dezena ${fair.d}× vs ${p.dozen}× · centena ${fair.h}× vs ${p.hundred}×</td></tr>
+      <tr><td>Margem embutida a favor da banca</td><td style="text-align:right">grupo ${margem(p.group,fair.g)}% · dezena ${margem(p.dozen,fair.d)}% · centena ${margem(p.hundred,fair.h)}%</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:10px;font-style:italic">Projeções matemáticas. Sorteios não têm memória; o EV exato vale para qualquer escolha de grupos/dezenas/centenas, porque todas têm a mesma probabilidade.</p>`;
+  if($("distTotalCost")) $("distTotalCost").textContent = fmtBRL(r.cost);
+}
+
+/* ============================================================
+   NOVO · SESSÃO ALMA + OLHO DE DEUS (motor do Worker: POST /proxy/motor)
+   ============================================================ */
+function getSession(){
+  let u = {};
+  try{ u = JSON.parse(localStorage.getItem("almafluxo_usuario")||"{}")||{}; }catch(e){}
+  const a = window.ALMA_SESSION || {};
+  return { email:String(a.email||u.email||"").trim().toLowerCase(),
+           sessionToken:String(a.sessionToken||u.sessionToken||u.token||"").trim() };
+}
+function updateChips(){
+  const s = getSession(), el = $("chipOD");
+  if(!el) return;
+  if(s.email && s.sessionToken){ el.className="chip ok"; el.textContent="👁️ Olho de Deus: conta "+s.email; }
+  else { el.className="chip warn"; el.textContent="👁️ Olho de Deus: sem login (usando leitura local)"; }
+}
+
+/* Curva de aderência: +(1-p) se o conjunto acertou o grupo, -p se errou */
+function aderenciaSeries(groupsSel){
+  const seq = chronoFirst(getHistory()).slice(-120);
+  const p = groupsSel.length/25;
+  let cum = 0; const v=[0];
+  seq.forEach(r=>{ cum += (groupsSel.includes(r.grupo)?1:0)-p; v.push(cum); });
+  return { v, n:seq.length, p };
+}
+
+async function chamarMotor(v){
+  const s = getSession();
+  if(!s.email || !s.sessionToken) return {ok:false, motivo:"login"};
+  const H = 200, mn = Math.min(...v), mx = Math.max(...v), rng = (mx-mn)||1;
+  const pts = v.map(x=>({ x:0, y: H-20-((x-mn)/rng)*(H-40) }));
+  const deltaY = Math.abs(pts[0].y-pts[pts.length-1].y);
+  const deltaVal = Math.abs(v[v.length-1]-v[0]);
+  const angulo = Math.atan2(pts[0].y-pts[pts.length-1].y, pts.length*2)*180/Math.PI;
+  const entrada = { pts, canvasH:H, isPartida:false, minuto:0, deltaY, deltaVal, angulo,
+                    intervaloStr:"1h", forca:"MODERADA", ctx:{chartMode:false,candles:[]} };
+  try{
+    const res = await fetch(API_BASE+"/proxy/motor",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ email:s.email, sessionToken:s.sessionToken, entrada })
+    });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok || !data.ok) return {ok:false, motivo: data.error || ("HTTP "+res.status)};
+    return {ok:true, versao:data.versao, r:data.resultado};
+  }catch(e){
+    return {ok:false, motivo:"Sem conexão com o Worker"};
+  }
+}
+
+/* Leitura local aproximada (mesma ideia do motor: entropia de Shannon em 8 faixas + subidas/descidas) */
+function leituraLocal(v){
+  const mn = Math.min(...v), mx = Math.max(...v), rng = (mx-mn)||1;
+  const bins = new Array(8).fill(0);
+  v.forEach((x,i)=>{ const idx = Math.min(7,Math.floor((x-mn)/rng*8)); bins[idx] += 1+i/v.length*2; });
+  const soma = bins.reduce((a,b)=>a+b,0)||1;
+  let H = 0; bins.forEach(b=>{ if(b>0){ const p=b/soma; H -= p*Math.log2(p); } });
+  H = H/3;
+  let alta=0, baixa=0;
+  for(let i=1;i<v.length;i++){ if(v[i]>v[i-1]) alta++; else if(v[i]<v[i-1]) baixa++; }
+  const raw = (alta+1)/(alta+baixa+2);
+  const prob = 0.5+(raw-0.5)*(1-0.5*H);
+  return { H, probSubida:prob, contagemAlta:alta, contagemBaixa:baixa };
+}
+
+async function runOD(silencioso){
+  const a = state.applied;
+  const box = $("odResult");
+  if(!a){ if(!silencioso) box.innerHTML = `<p class="note">Aplique uma distribuição primeiro (seção 2).</p>`; return; }
+  const groups = a.groups.map(x=>x.g);
+  const {v,n,p} = aderenciaSeries(groups);
+  drawAderencia(v);
+  if(n < 10){
+    box.innerHTML = `<p class="warn">Histórico insuficiente para o Olho de Deus (${n} sorteios; mínimo 10). Busque mais resultados na seção 5.</p>`;
+    return;
+  }
+  const esperadoSd = Math.sqrt(n*p*(1-p));
+  const z = esperadoSd>0 ? v[v.length-1]/esperadoSd : 0;
+  const zTxt = `Curva final ${v[v.length-1]>=0?"+":""}${v[v.length-1].toFixed(2)} acertos vs. esperado (z = ${z.toFixed(2)}) — ${Math.abs(z)<2?"dentro da variação do acaso":"fora da variação típica, mas isso descreve só o passado"}.`;
+  box.innerHTML = `<p class="note">⏳ Consultando o motor…</p>`;
+  const mot = await chamarMotor(v);
+  let html = "";
+  if(mot.ok){
+    const r = mot.r;
+    const ps = Math.round(r.probSubida*100);
+    html = `
+      <div class="chip ok" style="margin-bottom:8px">Motor: ${mot.versao}</div>
+      <div class="odgrid">
+        <div class="box sm"><div class="v">${r.H.toFixed(2)}</div><div class="l">Entropia (0 ordem · 1 caos)</div></div>
+        <div class="box sm"><div class="v">${r.ipc.toFixed(3)}</div><div class="l">IPC (pressão)</div></div>
+        <div class="box sm"><div class="v">${r.dSdt.toFixed(3)}</div><div class="l">dS/dt (produção entrópica)</div></div>
+        <div class="box sm"><div class="v">${r.tempoFormatado}</div><div class="l">Janela estimada (${r.janela} passos)</div></div>
+        <div class="box sm"><div class="v ${ps>=50?"good":"warn"}">${ps}%</div><div class="l">Curva continuar subindo</div></div>
+        <div class="box sm"><div class="v">${r.contagemAlta}↑ / ${r.contagemBaixa}↓</div><div class="l">Subidas / descidas</div></div>
+      </div>
+      <div class="gauge"><i style="left:calc(${ps}% - 2px)"></i></div>
+      <p class="note">${r.statusSistema}</p>`;
+  } else {
+    const l = leituraLocal(v), ps = Math.round(l.probSubida*100);
+    html = `
+      <div class="chip warn" style="margin-bottom:8px">${mot.motivo==="login"?"Sem login ALMA — leitura local aproximada":"Motor indisponível ("+mot.motivo+") — leitura local aproximada"}</div>
+      <div class="odgrid">
+        <div class="box sm"><div class="v">${l.H.toFixed(2)}</div><div class="l">Entropia (0 ordem · 1 caos)</div></div>
+        <div class="box sm"><div class="v ${ps>=50?"good":"warn"}">${ps}%</div><div class="l">Curva continuar subindo</div></div>
+        <div class="box sm"><div class="v">${l.contagemAlta}↑ / ${l.contagemBaixa}↓</div><div class="l">Subidas / descidas</div></div>
+      </div>
+      <div class="gauge"><i style="left:calc(${ps}% - 2px)"></i></div>
+      <p class="note">Entre na conta ALMA para usar o motor completo do Olho de Deus (IPC, dS/dt, janela).</p>`;
+  }
+  box.innerHTML = html + `<p class="note" style="margin-top:6px">${zTxt}</p>
+    <p class="note"><strong>Como ler:</strong> o motor mede o <em>ritmo</em> da curva de acertos do seu conjunto. Entropia alta = sem padrão sustentado. “Continuar subindo” não é previsão do próximo sorteio.</p>`;
+}
+
+/* ============================================================
+   NOVO · GRÁFICOS
+   ============================================================ */
+function drawAderencia(v){
+  const cv = $("chartAderencia"); if(!cv) return;
+  const {ctx,w,h} = setupCanvas(cv);
+  ctx.clearRect(0,0,w,h);
+  if(!v || v.length<2){ ctx.fillStyle="#9aa0a6"; ctx.font="12px system-ui"; ctx.fillText("Sem dados",10,20); return; }
+  const pad=36, mn=Math.min(0,...v), mx=Math.max(0,...v), rng=(mx-mn)||1;
+  const x = i => pad+(i/(v.length-1))*(w-pad-8);
+  const y = val => h-pad-((val-mn)/rng)*(h-pad-12);
+  ctx.strokeStyle="#9aa0a6"; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(pad,y(0)); ctx.lineTo(w-8,y(0)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle="#4da3ff"; ctx.lineWidth=2; ctx.beginPath();
+  v.forEach((val,i)=>{ i?ctx.lineTo(x(i),y(val)):ctx.moveTo(x(i),y(val)); }); ctx.stroke();
+  ctx.fillStyle="#9aa0a6"; ctx.font="11px system-ui";
+  ctx.fillText("+"+mx.toFixed(1),4,12); ctx.fillText(mn.toFixed(1),4,h-8); ctx.fillText("sorteios →",w-70,h-8);
+}
+
+function drawFreqChart(){
+  const cv = $("chartFreq"); if(!cv) return;
+  const {ctx,w,h} = setupCanvas(cv);
+  ctx.clearRect(0,0,w,h);
+  const seq = chronoFirst(getHistory(), true);
+  const n = seq.length;
+  ctx.fillStyle="#9aa0a6"; ctx.font="12px system-ui";
+  if(n<5){ ctx.fillText("Carregue o histórico para ver a frequência por grupo.",12,24); return; }
+  const cnt = new Array(26).fill(0); seq.forEach(r=>cnt[r.grupo]++);
+  const e = n/25, sd = Math.sqrt(n*(1/25)*(24/25));
+  const mx = Math.max(...cnt, e+2*sd)*1.1 || 1;
+  const padL=30, padB=26, padT=10, bw=(w-padL-8)/25;
+  const y = v => h-padB-(v/mx)*(h-padB-padT);
+  ctx.fillStyle="rgba(77,163,255,.12)";
+  ctx.fillRect(padL, y(e+2*sd), w-padL-8, y(Math.max(0,e-2*sd))-y(e+2*sd));
+  for(let g=1;g<=25;g++){
+    const out = Math.abs(cnt[g]-e) > 2*sd;
+    ctx.fillStyle = out ? "#ffd166" : "#4da3ff";
+    const bh = h-padB-y(cnt[g]);
+    ctx.fillRect(padL+(g-1)*bw+1, y(cnt[g]), Math.max(2,bw-2), bh);
+    ctx.fillStyle="#9aa0a6"; ctx.font="10px system-ui";
+    ctx.fillText(pad2(g), padL+(g-1)*bw+Math.max(0,bw/2-8), h-10);
+  }
+  ctx.strokeStyle="#e8eaed"; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(padL,y(e)); ctx.lineTo(w-8,y(e)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle="#9aa0a6"; ctx.font="11px system-ui";
+  ctx.fillText("esperado "+e.toFixed(1), padL+4, 12);
+  ctx.fillText("n = "+n, w-60, 12);
+}
+
+function renderHeatmap(){
+  const box = $("heatmapBox"); if(!box) return;
+  const last = state.applied ? state.applied.lastG : (parseInt($("lastDrawnAnimal").value,10)||0);
+  let html = `<table class="heat"><thead><tr><th></th>`;
+  for(let c=1;c<=25;c++) html += `<th>${pad2(c)}</th>`;
+  html += `</tr></thead><tbody>`;
+  for(let r=1;r<=25;r++){
+    html += `<tr class="${r===last?'lastrow':''}"><th title="${GROUP_TO_ANIMAL[r].name}">${pad2(r)}</th>`;
+    const n = PUX_CASES[r-1];
+    for(let c=1;c<=25;c++){
+      const p = PUX_MATRIX[r-1][c-1];
+      const t = Math.max(0,Math.min(1,(p-2)/4));
+      const bg = `rgba(77,163,255,${(0.08+t*0.85).toFixed(2)})`;
+      const z = (p/100-0.04)/Math.sqrt(0.04*0.96/n);
+      const ruido = Math.abs(z)<3.5 ? "dentro do ruído" : "foge do ruído";
+      html += `<td style="background:${bg}" title="${GROUP_TO_ANIMAL[r].name} → ${GROUP_TO_ANIMAL[c].name}: ${p}% (esperado 4%) · z≈${z.toFixed(1)} · ${ruido}">${p}</td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table>`;
+  box.innerHTML = html;
+}
+
+/* ============================================================
+   NOVO · TESTE CONTRA O ACASO + BACKTEST
+   ============================================================ */
+function renderNoiseTest(){
+  const el = $("noiseTest"); if(!el) return;
+  const seq = chronoFirst(getHistory(), true), n = seq.length;
+  if(n<30){ el.innerHTML = `<p class="note">Poucos registros (${n}). Mínimo útil: 125 sorteios (≈5 por grupo). Continue buscando — o servidor acumula a cada consulta.</p>`; return; }
+  const cnt = new Array(26).fill(0); seq.forEach(r=>cnt[r.grupo]++);
+  const e = n/25;
+  let chi = 0; for(let g=1;g<=25;g++) chi += (cnt[g]-e)*(cnt[g]-e)/e;
+  const pv = chi2P(chi,24);
+  const sd = Math.sqrt(n*(1/25)*(24/25));
+  let top=1; for(let g=2;g<=25;g++) if(Math.abs(cnt[g]-e)>Math.abs(cnt[top]-e)) top=g;
+  const zTop = (cnt[top]-e)/sd;
+  let H=0; for(let g=1;g<=25;g++){ if(cnt[g]){ const p=cnt[g]/n; H-=p*Math.log2(p); } }
+  const Hrel = H/Math.log2(25);
+  const small = n<125;
+  const veredito = pv>0.05
+    ? `<span class="good">Indistinguível de sorteio uniforme</span> (p ≈ ${fmtPct(pv,2)}): nenhuma preferência real detectada.`
+    : `<span class="warn">Desvio estatístico</span> (p ≈ ${fmtPct(pv,3)}): pode indicar fonte mista de bancas/períodos ou amostra enviesada — investigue antes de apostar em cima.`;
+  el.innerHTML = `
+    <table><tbody>
+      <tr><td>Sorteios (1º prêmio)</td><td>${n}</td></tr>
+      <tr><td>Qui-quadrado (24 gl)</td><td>${chi.toFixed(1)}</td></tr>
+      <tr><td>p-valor aproximado</td><td>${fmtPct(pv,3)}</td></tr>
+      <tr><td>Maior desvio</td><td>${pad2(top)} ${GROUP_TO_ANIMAL[top].name}: ${cnt[top]} vs ${e.toFixed(1)} esperado (z = ${zTop.toFixed(2)})</td></tr>
+      <tr><td>Entropia relativa</td><td>${fmtPct(Hrel*100,1)}% do máximo</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:6px">${veredito}${small?" <em>(amostra pequena: resultado pouco confiável)</em>":""}</p>`;
+}
+
+function renderBacktest(){
+  const el = $("backtestBox"); if(!el) return;
+  const seq = chronoFirst(getHistory());
+  const N = Math.max(1,Math.min(25,parseInt($("nGroupsAuto").value,10)||12));
+  const W = Object.assign(readWeights(),{mom:0,own:0});
+  if(seq.length<20){ el.innerHTML = `<p class="note">Poucos sorteios consecutivos (${seq.length}). Mínimo: 20; ideal: 300+.</p>`; return; }
+  let hits=0, n=0;
+  for(let i=1;i<seq.length;i++){
+    const ranked = scoreGroups(seq[i-1].grupo, seq[i-1].dezena, W, {skipHist:true});
+    const sel = ranked.slice(0,N).map(x=>x.g);
+    if(sel.includes(seq[i].grupo)) hits++;
+    n++;
+  }
+  const p0 = N/25, rate = hits/n;
+  const z = (hits-n*p0)/Math.sqrt(n*p0*(1-p0));
+  const [lo,hi] = wilson(hits,n);
+  const veredito = Math.abs(z)<2
+    ? `<span class="good">Sem vantagem detectável</span> sobre escolher ${N} grupos ao acaso.`
+    : (z>0 ? `<span class="warn">Acima do acaso</span> (z = ${z.toFixed(2)}). Valide com mais dados antes de confiar.` : `<span class="bad">Abaixo do acaso</span> (z = ${z.toFixed(2)}).`);
+  el.innerHTML = `
+    <table><tbody>
+      <tr><td>Pares testados</td><td>${n}</td></tr>
+      <tr><td>Taxa de acerto da estratégia (${N} grupos)</td><td>${fmtPct(rate*100)}% (IC95 ${fmtPct(lo*100)}–${fmtPct(hi*100)}%)</td></tr>
+      <tr><td>Taxa esperada ao acaso</td><td>${fmtPct(p0*100)}%</td></tr>
+      <tr><td>Diferença (z)</td><td>${z.toFixed(2)}</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:6px">${veredito}<br>Usa puxada oficial + vizinhos/espelho (sem “momento” para não vazar o futuro). A tabela oficial foi calculada em período que se sobrepõe ao seu histórico, então o teste é otimista.</p>`;
+}
+
+function renderPatterns(){
+  drawFreqChart(); renderNoiseTest(); renderBacktest(); renderHeatmap();
+}
+
+/* ============================================================
+   NOVO · ÚLTIMO BICHO (auto-detecção) E GUIA
+   ============================================================ */
+function refreshLastSelect(){
+  const sel = $("lastDrawnAnimal"); if(!sel) return;
+  const atual = sel.value;
+  sel.innerHTML = `<option value="">Selecione o bicho…</option>` +
+    ANIMALS.map(a=>`<option value="${a.g}">${pad2(a.g)} - ${a.name}</option>`).join("");
+  const rec = lastDraw();
+  if(state.lastManual && atual) sel.value = atual;
+  else if(rec) sel.value = String(rec.grupo);
+  $("lastDrawInfo").innerHTML = rec
+    ? `Detectado no histórico: <strong>${rec.date} ${rec.period} · ${rec.milhar} · ${rec.animal}</strong>`
+    : "Sem histórico: escolha manualmente ou carregue os resultados.";
+}
+
+function updateGuide(){
+  const done = {
+    hist: getHistory().length>0,
+    last: !!($("lastDrawnAnimal") && $("lastDrawnAnimal").value),
+    apply: !!state.applied,
+    sim: !!state.lastRun
+  };
+  document.querySelectorAll("#guideSteps .step").forEach(st=>{
+    st.classList.toggle("done", !!done[st.dataset.step]);
+  });
+}
+function goTo(id){
+  const el = document.getElementById(id); if(!el) return;
+  el.scrollIntoView({behavior:"smooth",block:"center"});
+  el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse");
+  setTimeout(()=>el.classList.remove("pulse"),4000);
+}
+
+const TOUR = [
+  {id:"sec5", t:"1. Carregue o histórico", d:"Clique em “Buscar do servidor” ou cole a tabela do Deu no Poste. O servidor acumula resultados a cada consulta."},
+  {id:"lastDrawnAnimal", t:"2. Último bicho", d:"O sistema detecta o último 1º prêmio. Se quiser, troque manualmente."},
+  {id:"btnAnalyzeApply", t:"3. Analisar e aplicar", d:"Um clique: pontua os 25 grupos, escolhe dezenas e centenas, preenche tudo e roda a simulação."},
+  {id:"sec3", t:"4. Cobertura e custo", d:"Veja quanto custa a rodada e quanto da tabela você cobre. Os controles deslizantes mostram cenários."},
+  {id:"sec4", t:"5. Simulação", d:"Monte Carlo com gráficos de retorno acumulado e histograma de lucro/prejuízo."},
+  {id:"activeDistributionAnalysis", t:"6. Distribuição ativa", d:"Mostra o bicho-base, os grupos escolhidos com o motivo de cada um, dezenas, centenas e custo."},
+  {id:"btnRunOD", t:"7. Olho de Deus", d:"Lê o ritmo da curva de aderência do seu conjunto. Com login ALMA usa o motor completo do Worker."},
+  {id:"noiseTest", t:"8. Teste contra o acaso", d:"Antes de confiar em qualquer padrão, veja se ele sobrevive ao teste e ao backtest."}
+];
+let tourI = -1;
+function tourShow(i){
+  if(i<0||i>=TOUR.length){ tourClose(); return; }
+  tourI = i; const s = TOUR[i];
+  $("tourBox").style.display = "block";
+  $("tourTitle").textContent = s.t; $("tourText").textContent = s.d;
+  $("tourPos").textContent = (i+1)+" / "+TOUR.length;
+  goTo(s.id);
+}
+function tourClose(){ tourI=-1; $("tourBox").style.display="none"; }
+
+/* ============================================================
+   NOVO · BUSCAR DO SERVIDOR (Worker primeiro, servidor local como reserva)
+   ============================================================ */
+function recordsToHistory(recs){
+  const hoje = new Date(), anoAtual = hoje.getFullYear();
+  const out = [];
+  recs.forEach(rec=>{
+    const [d,m] = String(rec.date).split("/");
+    let fullDate = rec.fullDate;
+    if(!fullDate){
+      let ano = anoAtual;
+      if(parseInt(m,10) > hoje.getMonth()+1+1) ano = anoAtual-1;
+      fullDate = `${ano}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    }
+    rec.milhares.forEach((milhar,idx)=>{
+      if(milhar==="0000") return;
+      const dezena = milhar.slice(-2), grupo = DZ_TO_GROUP[dezena]||0;
+      out.push({ date:rec.date, fullDate, period:String(rec.period).toUpperCase(), premio:(idx+1)+"º",
+                 milhar, dezena, grupo, animal: GROUP_TO_ANIMAL[grupo]?GROUP_TO_ANIMAL[grupo].name:"Desconhecido" });
+    });
+  });
+  return out;
+}
+function setChipServer(txt, kind){ const el=$("chipServer"); if(el){ el.className="chip "+kind; el.textContent=txt; } }
+
+async function fetchFromServer(){
+  const btn = $("btnFetchServer");
+  if(btn){ btn.disabled = true; btn.textContent = "⏳ Buscando..."; }
+  setServerStatus("Conectando ao Worker do ecossistema…");
+  let origem = "", recs = null, aviso = "";
+  try{
+    const res = await fetch(API_BASE+"/api/bicho/resultados?historico=1",{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error||"resposta inválida");
+    recs = (data.historico && data.historico.length) ? data.historico : data.records;
+    origem = "Worker" + (data.historicoCount?` (histórico acumulado: ${data.historicoCount} sorteios)`:"");
+    if(data.erros && data.erros.length) aviso = " Avisos: "+data.erros.join("; ");
+  }catch(e1){
+    try{
+      setServerStatus("Worker indisponível, tentando servidor local…","warn");
+      const res = await fetch(LOCAL_SERVER,{cache:"no-store"});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const data = await res.json();
+      recs = data.records; origem = "servidor local (node server.js)";
+    }catch(e2){
+      setServerStatus("❌ Não consegui buscar: Worker ("+e1.message+") e servidor local ("+e2.message+"). Cole a tabela manualmente.","err");
+      setChipServer("🌐 Resultados: indisponível","err");
+      if(btn){ btn.disabled=false; btn.textContent="🌐 Buscar do servidor"; }
+      return;
+    }
+  }
+  if(!recs || !recs.length){
+    setServerStatus("Servidor respondeu sem registros. O layout da fonte pode ter mudado.","err");
+  } else {
+    const added = saveHistory(recordsToHistory(recs));
+    setServerStatus(`✅ ${origem}: ${recs.length} sorteios lidos, ${added} novos registros salvos.${aviso}`,"ok");
+    setChipServer("🌐 Resultados: "+origem.split(" ")[0],"ok");
+  }
+  if(btn){ btn.disabled=false; btn.textContent="🌐 Buscar do servidor"; }
+}
+
+/* ============================================================
+   NOVO · LIGAÇÕES DE INTERFACE
+   ============================================================ */
+function bindNewUI(){
+  $("btnAnalyzeApply").addEventListener("click", analisarEAplicar);
+  $("btnGoAnalyze").addEventListener("click", ()=>goTo("analysisBox"));
+  $("btnTour").addEventListener("click", ()=>tourShow(0));
+  $("tourNext").addEventListener("click", ()=>tourShow(tourI+1));
+  $("tourPrev").addEventListener("click", ()=>tourShow(tourI-1));
+  $("tourClose").addEventListener("click", tourClose);
+  $("btnRunOD").addEventListener("click", ()=>runOD(false));
+  $("btnOdLogin").addEventListener("click", ()=>window.open("https://almafluxo.uk/pagamentos/","_blank"));
+  $("lastDrawnAnimal").addEventListener("change", ()=>{ state.lastManual = true; updateGuide(); renderHeatmap(); });
+  [["wPux","wPuxV"],["wViz","wVizV"],["wMom","wMomV"],["wOwn","wOwnV"]].forEach(([a,b])=>{
+    $(a).addEventListener("input", ()=>{ $(b).textContent = $(a).value; renderBacktest(); });
+  });
+  $("nGroupsAuto").addEventListener("input", renderBacktest);
+  document.querySelectorAll("#guideSteps .step").forEach(st=>{
+    st.addEventListener("click", ()=>goTo(st.dataset.go));
+  });
+  window.addEventListener("storage", updateChips);
+}
+
+EventBus.on("history:updated", ()=>{ refreshLastSelect(); renderPatterns(); updateGuide(); });
+EventBus.on("simulation:done", ()=>updateGuide());
+
+window.addEventListener("DOMContentLoaded", ()=>{
+  bindNewUI();
+  refreshLastSelect();
+  try{ const s = JSON.parse(localStorage.getItem(APPLIED_KEY)||"null"); if(s && s.groups){ state.applied = s; renderDistribuicao(); } }catch(e){}
+  renderPatterns();
+  updateChips();
+  updateGuide();
+  window.addEventListener("resize", ()=>{ drawFreqChart(); if(state.applied){ const g=state.applied.groups.map(x=>x.g); drawAderencia(aderenciaSeries(g).v); } });
+});
+
 </script>
 </body>
 </html>
