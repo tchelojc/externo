@@ -2321,6 +2321,7 @@ async function fetchFromServer(){
   let origem = "", recs = null, aviso = "";
   try{
     const res = await fetch(API_BASE+"/api/bicho/resultados?historico=1",{cache:"no-store"});
+    if(res.status===404) throw new Error("rota /api/bicho/resultados não existe no Worker publicado — publique o worker.js atualizado");
     if(!res.ok) throw new Error("HTTP "+res.status);
     const data = await res.json();
     if(!data.ok) throw new Error(data.error||"resposta inválida");
