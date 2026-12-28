@@ -656,8 +656,14 @@ pre{background:#06122c;border:1px solid #1d4a73;border-radius:10px;padding:12px;
   function msg(t, cls) { var e = $('st'); e.textContent = t || ''; e.className = cls || 'mut'; }
   function post(url, c) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
-      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Resposta inválida.' }; }); })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'O servidor respondeu sem dados (erro ' + r.status + ').' }; }); })
       .catch(function () { return { ok: false, error: 'Sem conexão.' }; });
+  }
+  function falhou(texto, tentar) {
+    msg(texto + ' ', 'er');
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Tentar de novo';
+    b.addEventListener('click', function () { msg('Tentando…'); tentar(); });
+    $('st').appendChild(b);
   }
   function lerUsuario() {
     try { var u = JSON.parse(localStorage.getItem('almafluxo_usuario') || 'null'); return u && u.email && u.sessionToken ? u : null; } catch (e) { return null; }
@@ -690,7 +696,8 @@ pre{background:#06122c;border:1px solid #1d4a73;border-radius:10px;padding:12px;
         try { localStorage.removeItem('almafluxo_usuario'); } catch (e) {}
         mostrarLogin('Sua sessão expirou. Entre de novo.');
       } else {
-        $('sub').textContent = r.error || 'Não foi possível carregar o curso.';
+        $('sub').textContent = 'O curso não abriu.';
+        falhou(r.error || 'Não foi possível carregar o curso.', iniciar);
       }
     });
   }
@@ -732,7 +739,7 @@ pre{background:#06122c;border:1px solid #1d4a73;border-radius:10px;padding:12px;
         try { localStorage.removeItem('almafluxo_usuario'); } catch (e) {}
         mostrarLogin('Sua sessão expirou. Entre de novo.');
       } else {
-        msg(r.error || 'Não foi possível abrir o módulo.', 'er');
+        falhou(r.error || 'Não foi possível abrir o módulo.', function () { abrir(id); });
       }
     });
   }
@@ -811,6 +818,8 @@ pre{background:#06122c;border:1px solid #1d4a73;border-radius:10px;padding:12px;
       $('sn').value = ''; msg(''); iniciar();
     });
   };
+
+  $('sn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('bEntrar').disabled) $('bEntrar').click(); });
 
   iniciar();
 })();
