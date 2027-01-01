@@ -18,7 +18,6 @@ async function callBackend(acao, dados = {}, timeoutSegundos = 45) {
     const formData = new URLSearchParams();
     formData.append('data', JSON.stringify({ acao, dados }));
     formData.append('s', localStorage.getItem('alma_marido_token') || '');
-    formData.append('ac', localStorage.getItem('alma_admin_master_v1') || '');
 
     const response = await fetch(BACKEND_URL, {
       method: "POST",
