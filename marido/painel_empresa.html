@@ -360,8 +360,12 @@
       if (resultado && resultado.ok && resultado.id) {
         return resultado.id;
       }
+      const porId = await callBackend("buscar_empresa_por_id", { id: sess.usuarioId });
+      if (porId && porId.id) return porId.id;
+      toast('Empresa não encontrada. Saia e entre de novo.', 'error');
       return null;
     } catch (err) {
+      toast(err.message, 'error');
       console.error('Erro ao buscar empresa:', err);
       return null;
     }
