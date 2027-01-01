@@ -1,17 +1,47 @@
-/* Entrar no Marido com o cadastro ALMAFLUXO (requer integracao.js) */
+/* Entrada única com três portas: Cliente, Profissional e Empresa (requer integracao.js) */
 (()=>{
-const d=document.createElement('details');d.style.cssText='position:fixed;right:12px;bottom:12px;z-index:999;background:#fff;color:#123;padding:10px;border-radius:10px;box-shadow:0 4px 16px #0004';
-d.innerHTML='<summary>Entrar com ALMAFLUXO</summary><form><p><input type="email" placeholder="E-mail" required></p><p><input type="password" placeholder="Senha" required></p><button>Entrar</button><div></div></form>';
-document.body.appendChild(d);
-const f=d.querySelector('form'),st=f.querySelector('div');
-const paginas={cliente:'painel_do_cliente.html',profissional:'painel_profissional.html',empresa:'painel_empresa.html'};
-f.onsubmit=async e=>{e.preventDefault();const [i,s]=f.querySelectorAll('input'),email=i.value.trim().toLowerCase();st.textContent='Entrando…';
-try{
-  const r=await(await fetch('/proxy/central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email,senha:s.value})})).json();
+const btn=document.getElementById('btnAuth'),mail=document.getElementById('authEmail'),senha=document.getElementById('authSenha'),msg=document.getElementById('authMsg');
+if(!btn||!mail||!senha)return;
+const PERFIS={cliente:['👤 Cliente','painel_do_cliente.html'],profissional:['🔧 Profissional','painel_profissional.html'],empresa:['🏢 Empresa','painel_empresa.html']};
+let perfil=null;
+const barra=document.createElement('div');barra.style.cssText='display:flex;gap:6px;margin-bottom:12px';
+const aviso=t=>{msg.textContent=t};
+const escolher=p=>{perfil=p;[...barra.children].forEach(b=>{const on=b.dataset.p===p;b.style.background=on?'#2b4c7c':'#fff';b.style.color=on?'#fff':'#2b4c7c';b.setAttribute('aria-pressed',on)});btn.textContent='Entrar como '+p;aviso('')};
+for(const [p,[nome]] of Object.entries(PERFIS)){const b=document.createElement('button');b.type='button';b.dataset.p=p;b.textContent=nome;b.style.cssText='flex:1;padding:10px 4px;border:1px solid #2b4c7c;border-radius:12px;font-size:.8rem';b.onclick=()=>escolher(p);barra.appendChild(b);}
+mail.before(barra);
+
+const abrir=(email,id)=>{salvarSessao(email,perfil,id);location.href=PERFIS[perfil][1]};
+
+// 1ª tentativa: senha cadastrada no Marido
+async function pelaSenhaDoMarido(email,s){
+  const r=await callBackend(perfil==='empresa'?'autenticar_empresa':'autenticar',{email,senha:s});
+  const u=r.precisaEscolher?r[perfil]:(r.tipo===perfil?r.usuario:null);
+  return u&&u.id;
+}
+// 2ª tentativa: senha do ALMAFLUXO (mesmo e-mail)
+async function pelaSenhaAlmafluxo(email,s){
+  const r=await(await fetch('/proxy/central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email,senha:s})})).json();
   const sessionToken=r.sessionToken||r.token||(r.usuario&&r.usuario.sessionToken);
-  if(!r.ok||!sessionToken)throw new Error(r.error||'E-mail ou senha incorretos.');
-  const perfis=(await callBackend('sessao_central',{email,sessionToken})).id.perfis;
-  st.textContent=Object.keys(perfis).length?'Escolha o perfil:':'Você ainda não tem perfil no Marido. Faça o cadastro com este mesmo e-mail.';
-  for(const [tipo,u] of Object.entries(perfis)){const b=document.createElement('button');b.type='button';b.textContent=tipo;b.onclick=()=>{salvarSessao(email,tipo,u.id);location.href=paginas[tipo]};st.appendChild(b);}
-}catch(err){st.textContent=err.message}};
+  if(!r.ok||!sessionToken)return {erro:'E-mail ou senha incorretos.'};
+  const u=(await callBackend('sessao_central',{email,sessionToken})).id.perfis[perfil];
+  return u?{id:u.id}:{erro:'Este e-mail ainda não tem cadastro de '+perfil+'.'};
+}
+btn.onclick=async()=>{
+  const email=mail.value.trim().toLowerCase(),s=senha.value;
+  if(!perfil)return aviso('Escolha acima: Cliente, Profissional ou Empresa.');
+  if(!email||!s)return aviso('Preencha e-mail e senha.');
+  btn.disabled=true;aviso('Entrando…');
+  try{
+    const id=await pelaSenhaDoMarido(email,s).catch(()=>null);
+    if(id)return abrir(email,id);
+    const r=await pelaSenhaAlmafluxo(email,s);
+    if(r.id)return abrir(email,r.id);
+    aviso(r.erro);
+  }catch(e){aviso(e.message)}finally{btn.disabled=false}
+};
+senha.onkeydown=e=>{if(e.key==='Enter')btn.click()};
+
+// Link direto: marido_aluguel.html?entrar=empresa
+const pedido=new URLSearchParams(location.search).get('entrar');
+if(PERFIS[pedido]){document.getElementById('authModal').style.display='flex';escolher(pedido);}
 })();
