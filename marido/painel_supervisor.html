@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel do Supervisor / Mestre de Obra</title>
+<style>body{font-family:system-ui;max-width:640px;margin:auto;padding:16px;background:#f4f6f9;color:#1b2733}label{display:block;margin-top:10px;font-weight:600}input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #b8c2cf;border-radius:8px}button{margin-top:14px;padding:12px 18px;border:0;border-radius:8px;background:#14365c;color:#fff}</style>
+<script src="dados.js"></script><script src="integracao.js"></script></head><body>
+<h1>Supervisor / Mestre de obra</h1><p><a href="painel_profissional.html">Voltar ao meu painel</a></p><p id="st">Verificando…</p>
+<form id="f" hidden><label>Obra<select id="vinculo"></select></label><label>Nome do profissional<input id="nome" required></label><label>E-mail cadastrado do profissional<input id="email" type="email" required></label><label>Função exercida<input id="funcao" required></label><label>Início<input id="inicio" type="date" required></label><label>Conclusão<input id="fim" type="date" required></label><label>Situação do prazo<select id="prazo"><option>Concluído no prazo</option><option>Atraso justificado, sem responsabilidade do profissional</option><option>Concluído com atraso</option></select></label><label>Atividades, quantidades (m²) e qualidade<textarea id="atividades" rows="4" required></textarea></label><button>Enviar para a empresa aprovar</button></form>
+<script>
+(async()=>{const st=document.getElementById('st'),f=document.getElementById('f'),sel=document.getElementById('vinculo'),s=obterSessao();
+if(!s||s.tipo!=='profissional'){location.href='marido_aluguel.html';return}
+try{const v=(await callBackend('padrao_sou_supervisor',{email:s.email})).id;
+if(!v.length){st.textContent='Nenhuma empresa designou você como supervisor.';return}
+v.forEach((x,i)=>sel.add(new Option(x.obra+' — '+x.empresaNome,i)));st.textContent='Registre apenas obra concluída e conferida.';f.hidden=false;
+f.onsubmit=async e=>{e.preventDefault();const d={supervisorEmail:s.email,empresaId:v[sel.value].empresaId,obra:v[sel.value].obra};['nome','email','funcao','inicio','fim','prazo','atividades'].forEach(k=>d[k]=document.getElementById(k).value.trim());
+try{await callBackend('padrao_emitir',d);f.reset();st.textContent='Enviado. A empresa precisa aprovar.'}catch(err){st.textContent=err.message}};
+}catch(e){st.textContent='Falha: '+e.message}})();
+</script></body></html>
