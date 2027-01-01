@@ -423,6 +423,7 @@ async function callBackend(acao, dados = {}, timeoutSegundos = 45) {
     const formData = new URLSearchParams();
     formData.append('data', JSON.stringify({ acao, dados }));
     formData.append('s', localStorage.getItem('alma_marido_token') || '');
+    formData.append('ac', localStorage.getItem('alma_admin_master_v1') || '');
 
     const response = await fetch(BACKEND_URL, {
       method: "POST",
@@ -838,6 +839,18 @@ async function fazerLoginAutomatico() {
 }
 
 async function verificarAdminExistente() {
+  // Quem já entrou em /administrador/ não faz login de novo (o worker confirma a sessão)
+  let m = null; try { m = JSON.parse(localStorage.getItem('alma_admin_master_v1') || 'null'); } catch (e) {}
+  if (m && m.master && m.sessionToken) {
+    const r = await callBackend('admin_info', {}).catch(() => null);
+    if (r && r.ok) {
+      adminLogado = true;
+      document.getElementById('adminStatusText').textContent = 'Admin ALMAFLUXO ✅';
+      document.getElementById('btnLoginAdmin').style.display = 'none';
+      await carregarTodosDados();
+      return true;
+    }
+  }
   const sess = obterSessao();
   if (!sess) return false;
   

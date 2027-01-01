@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liberação de pagamentos</title>
+<style>body{font-family:system-ui;max-width:640px;margin:auto;padding:16px}article{border:1px solid #ccd;border-radius:10px;padding:12px;margin:10px 0}button{padding:10px 16px}</style><script src="integracao.js"></script></head><body>
+<h1>Liberação de pagamentos</h1><p>Entre antes em <a href="/administrador/">/administrador/</a>. Confira o serviço antes de liberar.</p><div id="l">Carregando…</div>
+<script>
+const l=document.getElementById('l');
+async function ver(){try{const f=(await callBackend('admin_liberacoes',{})).id;l.textContent=f.length?'':'Nada pendente.';
+for(const x of f){const a=document.createElement('article'),p=document.createElement('p'),b=document.createElement('button');
+p.textContent=`${x.valor} ALMA para ${x.tipo} ${x.usuarioId} · pedido por ${x.por} em ${new Date(x.data).toLocaleString('pt-BR')}`;b.textContent='Liberar';
+b.onclick=async()=>{if(!confirm('Liberar este pagamento?'))return;b.disabled=true;try{await callBackend('admin_liberar',{id:x.id});ver()}catch(e){alert(e.message);b.disabled=false}};a.append(p,b);l.append(a);}
+}catch(e){l.textContent=e.message}}
+ver();
+</script></body></html>
