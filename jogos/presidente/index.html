@@ -21,30 +21,60 @@ button{background:var(--ouro);color:#14100a;border:0;border-radius:8px;padding:1
 <div id="log" aria-live="polite"></div>
 <form id="f"><input id="t" placeholder="O que você faz?" maxlength="400" autocomplete="off"><button id="b">Agir</button></form>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-const $=i=>document.getElementById(i);let estado=sessionStorage.getItem('pres'),peao,alvo=0;
-// Tabuleiro 3D: três praças (fases) entre as casas do morro
-function cena3d(){if(!window.THREE)return;
- const p=$('palco'),r=new THREE.WebGLRenderer({alpha:true,antialias:true}),s=new THREE.Scene(),c=new THREE.PerspectiveCamera(45,1,.1,100);p.prepend(r.domElement);r.domElement.style.position='absolute';
- s.add(new THREE.HemisphereLight(0xffd9a0,0x202040,1));
- const caixa=(w,h,d,cor,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:cor}));m.position.set(x,y,z);s.add(m);return m};
- const cores=[0xc96f4a,0x4a8fa8,0xd9a441,0x8a6fb0,0x6a9a63];
- for(let i=0;i<70;i++){const x=(i%14-6.5)*1.1,f=Math.floor(i/14),h=.5+(i*37%10)/12;caixa(.9,h,.9,cores[i%5],x,f*.55+h/2-.6,-2.2-f*1.1)}
- [-3,0,3].forEach(x=>caixa(1.6,.12,1.6,0xd9b45b,x,-.5,0));peao=caixa(.35,.9,.35,0xffffff,-3,0,0);
- const medir=()=>{r.setSize(p.clientWidth,p.clientHeight,false);c.aspect=p.clientWidth/p.clientHeight;c.updateProjectionMatrix()};addEventListener('resize',medir);medir();
- (function anima(t){peao.position.x+=(alvo-peao.position.x)*.04;peao.rotation.y+=.02;c.position.set(Math.sin((t||0)/4000)*1.2,3,7.5);c.lookAt(0,.4,-1.5);r.render(s,c);requestAnimationFrame(anima)})();}
-const api=async d=>{const r=await(await fetch('/proxy/presidente',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})).json();if(!r.ok)throw Error(r.erro);if(r.estado)estado=r.estado;return r};
+const $=i=>document.getElementById(i);let estado;
+// Um cenário 3D por etapa; os rostos passam a sorrir quando o projeto é aceito
+let cena,cam,grupo,bocas=[],feliz=0;
+const CEUS=[0x2a2f55,0x5a3f52,0x8a5a44,0x35506b,0x4a6b7a,0x2f4858,0x3d3558,0x1d3a6b];
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+const add=(g,c,x,y,z,pai=grupo)=>{const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);pai.add(m);return m};
+const bloco=(w,h,d,c,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z);
+// Personagens em blocos (Kenney, CC0) da pasta personagens/; sem eles, usa os bonecos simples
+let modelos=[],mixers=[],vez=0,caras=[],etapa=1;const relogio=()=>performance.now()/1000;let antes=0;
+function carregarPersonagens(){if(!window.THREE||!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
+ 'abcdefgh'.split('').forEach(l=>L.load(`personagens/character-${l}.glb`,g=>{const cx=new THREE.Box3().setFromObject(g.scene);g.escala=1.35/(cx.max.y-cx.min.y||1);modelos.push(g);if(modelos.length===8)montar(etapa)},undefined,()=>{}))}
+function clonar(o){const c=o.clone(true),nos={};c.traverse(n=>nos[n.name]=n);c.traverse(n=>{if(n.isSkinnedMesh){const ossos=n.skeleton.bones.map(b=>nos[b.name]);n.bind(new THREE.Skeleton(ossos,n.skeleton.boneInverses),n.bindMatrix)}});return c}
+function animar(p,re){const clip=p.clips.find(c=>re.test(c.name));if(!clip)return;p.mix.stopAllAction();p.mix.clipAction(clip).play()}
+function balao(txt){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.font='48px serif';x.textAlign='center';x.fillText(txt,32,50);return new THREE.CanvasTexture(cv)}
+function pessoa(x,z,cor){
+ if(modelos.length){const g=modelos[vez++%modelos.length],o=clonar(g.scene);o.scale.setScalar(g.escala);o.position.set(x,0,z);grupo.add(o);const mix=new THREE.AnimationMixer(o),p={mix,clips:g.animations};mixers.push(mix);animar(p,/idle/i);
+  p.s=new THREE.Sprite(new THREE.SpriteMaterial({map:balao('😐')}));p.s.scale.set(.45,.45,1);p.s.position.set(x,1.75,z);grupo.add(p.s);caras.push(p);return}const g=new THREE.Group();g.position.set(x,0,z);grupo.add(g);
+ add(new THREE.CylinderGeometry(.22,.3,.8,10),cor,0,.4,0,g);add(new THREE.SphereGeometry(.26,18,14),0xb9805a,0,1.05,0,g);
+ [-.09,.09].forEach(e=>add(new THREE.SphereGeometry(.03,8,8),0x111111,e,1.12,.24,g));
+ const b=add(new THREE.TorusGeometry(.09,.018,6,14,Math.PI),0x3a1010,0,.92,.245,g);bocas.push(b)}
+function morro(){const c=[0xc96f4a,0x4a8fa8,0xd9a441,0x8a6fb0,0x6a9a63];for(let i=0;i<48;i++){const h=.5+(i*37%10)/12,f=Math.floor(i/12);bloco(.9,h,.9,c[i%5],(i%12-5.5)*1.1,f*.6+h/2,-4-f)}}
+function predio(x,z,w,h,c){bloco(w,h,1,c,x,h/2,z);for(let i=0;i<4;i++)for(let j=.5;j<h-.3;j+=.55)bloco(.14,.22,.02,0xffe9a8,x-w*.33+i*w*.22,j,z+.51)}
+const CENARIOS=[
+ ()=>{morro();bloco(1.6,.7,.7,0x8b5a2b,-1.6,.35,0);bloco(1.9,.1,1,0x3f6fd1,-1.6,1.8,0);[-2.4,-.8].forEach(x=>bloco(.07,1.8,.07,0x555555,x,.9,.4));pessoa(-1.6,-.5,0x3f6fd1);pessoa(1.2,1,0x777777)},
+ ()=>{morro();bloco(1,.4,.6,0xaaaaaa,-2,.2,0);[[-2,.3,0xd97b29],[0,-.4,0xa8436b],[.7,0,0xe6c229],[2.4,.6,0x2f9e77]].forEach(a=>pessoa(...a))},
+ ()=>{morro();predio(0,-2,3.4,1.6,0xc9b18a);bloco(2,.1,.8,0x9a6b3f,0,.6,0);[-2.4,-1.2,0,1.2,2.4].forEach((x,i)=>pessoa(x,.8-i%2*.5,0x4a8fa8+i*999999))},
+ ()=>{predio(0,-2.5,5,2,0xe8e0cf);add(new THREE.SphereGeometry(1,20,10,0,7,0,1.57),0xd9b45b,0,2,-2.5);[-2,-.7,.7,2].forEach((x,i)=>pessoa(x,.5,0x303a55+i*111111))},
+ ()=>{[-4,-2,0,2,4].forEach((x,i)=>predio(x,-3,1.5,1.5+i%3,0x8d99ae));bloco(12,.05,1.4,0x333333,0,.02,-.6);bloco(1.6,.7,.7,0xe6b422,-2,.45,-.6);[-1,.5,2].forEach(x=>pessoa(x,1,0x7a4fa3))},
+ ()=>{[-5,-3.5,3.5,5].forEach((x,i)=>predio(x,-3,1.2,2+i%2,0x6c7a89));predio(0,-3,3,2.4,0xd8d2c0);for(let i=0;i<7;i++)pessoa(i-3,.4+i%2*.7,0x2f6f5e+i*70000)},
+ ()=>{for(let i=-3;i<=3;i++)add(new THREE.CylinderGeometry(.15,.15,2.4,12),0xeeeeee,i,1.2,-2.5);bloco(7,.3,1,0xd9b45b,0,2.55,-2.5);for(let i=0;i<6;i++){const a=i/6*6.28;pessoa(Math.cos(a)*1.8,Math.sin(a)*.8,0x222a44+i*200000)}},
+ ()=>{morro();predio(-3,-2,1.6,3,0xe8e0cf);predio(3,-2,1.6,3,0xe8e0cf);for(let i=0;i<15;i++)pessoa((i%5-2)*1.1,Math.floor(i/5)*.9-.5,0x884422+i*654321%0xffffff)}];
+function montar(n){etapa=n;if(!cena)return;mixers=[];caras=[];vez=0;if(grupo)cena.remove(grupo);grupo=new THREE.Group();cena.add(grupo);bocas=[];
+ bloco(14,.1,8,0x4b3f36,0,-.05,-1);CENARIOS[n-1]();cena.background=new THREE.Color(CEUS[n-1]);feliz=0;sorrir(0)}
+function sorrir(q){feliz=Math.max(feliz,q);bocas.forEach((b,i)=>{const s=i<feliz*bocas.length;b.rotation.z=s?Math.PI:0;b.position.y=s?.99:.9});caras.forEach((p,i)=>{if(i<feliz*caras.length&&!p.ok){p.ok=1;p.s.material.map=balao('🙂');animar(p,/yes|cheer|jump/i)}})}
+function cena3d(){if(!window.THREE)return;const p=$('palco'),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));p.prepend(r.domElement);r.domElement.style.position='absolute';
+ cena=new THREE.Scene();cam=new THREE.PerspectiveCamera(45,1,.1,100);cena.add(new THREE.HemisphereLight(0xffe0b0,0x303060,.9));const sol=new THREE.DirectionalLight(0xffffff,.5);sol.position.set(3,6,4);cena.add(sol);
+ const medir=()=>{r.setSize(p.clientWidth,p.clientHeight,false);cam.aspect=p.clientWidth/p.clientHeight;cam.fov=cam.aspect<1?65:45;cam.updateProjectionMatrix()};addEventListener('resize',medir);medir();montar(1);
+ (function anima(t){cam.position.set(Math.sin((t||0)/5000)*1.5,2.6,6.5);cam.lookAt(0,.8,-1);const ag=relogio(),dt=Math.min(.1,ag-antes);antes=ag;mixers.forEach(m=>m.update(dt));r.render(cena,cam);requestAnimationFrame(anima)})()}
+const api=async d=>{const r=await(await fetch('/proxy/presidente',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})).json();if(!r.ok)throw Error(r.erro);if(r.estado){estado=r.estado;localStorage.setItem('presidente',estado)}return r};
 const diz=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';$('log').append(p);$('log').scrollTop=1e9};
-function fase(x){$('titulo').textContent=x.titulo;$('missao').textContent=x.missao;alvo=(x.fase-2)*3;
+function fase(x){$('titulo').textContent=x.titulo+' ('+x.fase+'/'+x.total+')';$('missao').textContent=x.missao;montar(x.cena);
  const img=new Image(),u=`assets/cena_00${x.fase}.webp`;img.onload=()=>$('palco').style.backgroundImage=`url(${u})`;img.src=u;}
-document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{try{const r=await api({acao:'iniciar',civil:b.dataset.c,humor:$('humor').value});$('intro').remove();fase(r);
- diz('São sete da manhã. Dona Lúcia abre a barraca de café, como há doze anos. Hoje ela não olhou para ninguém. Na parede atrás dela há um retrato virado. O que você faz?')}catch(e){$('aviso').textContent=e.message}});
+const pedirMissao=()=>{$('t').value='Qual é a minha missão nesta página?';$('f').requestSubmit()};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{try{const r=await api({acao:'iniciar',civil:b.dataset.c,humor:$('humor').value});$('intro').remove();fase(r);pedirMissao()}catch(e){$('aviso').textContent=e.message}});
+const salvo=localStorage.getItem('presidente');
+if(salvo){const v=document.createElement('button');v.textContent='Continuar de onde parei';v.onclick=async()=>{try{const r=await api({acao:'retomar',estado:salvo});$('intro').remove();fase(r);pedirMissao()}catch(e){$('aviso').textContent=e.message}};$('aviso').before(v)}
 $('f').onsubmit=async ev=>{ev.preventDefault();const t=$('t').value.trim();if(!t)return;$('b').disabled=true;diz(t,'eu');$('t').value='';
- try{const j=await api({acao:'jogar',estado,texto:t});$('dado').textContent='🎲 '+j.dado;
+ try{const j=await api({acao:'jogar',estado,texto:t});$('dado').textContent='🎲 '+j.dado+' · ⚡'+j.energia;sorrir(.2);
   let r;for(let i=0;i<45;i++){r=await api({acao:'consultar',estado});if(!r.pendente)break;await new Promise(o=>setTimeout(o,2000))}
   if(r.pendente)throw Error('O mestre demorou demais. Tente outra ação.');
-  diz(r.narrativa);if(r.passou){if(r.fim)diz('✨ Fim do primeiro capítulo. Alguém voltou a sorrir.','eu');else{diz('— '+r.titulo+' —','eu');fase(r)}}
+  diz(r.narrativa);if(r.passou){sorrir(1);await new Promise(o=>setTimeout(o,3500));if(r.fim)diz('✨ Você chegou ao fim. Os sorrisos ficaram.','eu');else{diz('— '+r.titulo+' —','eu');fase(r);setTimeout(pedirMissao,100)}}
  }catch(e){diz(e.message)}finally{$('b').disabled=false;$('t').focus()}};
 fetch('carta.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>$('carta').textContent=t).catch(()=>$('carta').textContent='A carta não foi encontrada.');
-cena3d();
+cena3d();carregarPersonagens();
 </script></body></html>
